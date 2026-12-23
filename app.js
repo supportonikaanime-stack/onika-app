@@ -186,8 +186,20 @@ async function handleLogin() {
         if (error) throw error;
         oaUseSession(data.session);
         hideAuthScreen();
-    } catch {
-        showAuthError('Неверный email или пароль');
+    } catch (error) {
+        const status = Number(error?.status || 0);
+        const retryable = error?.name === 'AuthRetryableFetchError' ||
+            /network|fetch|timeout/i.test(String(error?.name || '') + ' ' + String(error?.message || ''));
+
+        if (!navigator.onLine || retryable) {
+            showAuthError('Не удалось связаться с сервисом авторизации. Проверьте подключение и попробуйте снова.');
+        } else if (status === 429) {
+            showAuthError('Слишком много попыток. Подождите немного и попробуйте снова.');
+        } else if (status >= 500) {
+            showAuthError('Сервис авторизации временно недоступен. Попробуйте позже.');
+        } else {
+            showAuthError('Неверный email или пароль');
+        }
     } finally {
         oaResetAuthCaptcha();
         btn.disabled = false; btn.textContent = 'Войти';
