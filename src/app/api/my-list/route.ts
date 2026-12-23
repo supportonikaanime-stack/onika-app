@@ -32,6 +32,17 @@ async function enrichEntries(entries: ListEntry[]) {
 }
 
 export async function POST(request: Request) {
+  const requestOrigin = request.headers.get("origin");
+  const configuredOrigin = process.env.ONIKA_WEB_ORIGIN;
+  if (requestOrigin && configuredOrigin) {
+    try {
+      if (new URL(requestOrigin).origin !== new URL(configuredOrigin).origin) {
+        return NextResponse.json({ error: "origin_not_allowed" }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ error: "origin_not_allowed" }, { status: 403 });
+    }
+  }
   const input = await request.json().catch(() => null);
   const parsed = requestSchema.safeParse(input);
   if (!parsed.success) return NextResponse.json({ error: "invalid_input" }, { status: 400 });
