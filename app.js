@@ -5005,14 +5005,15 @@ async function rateAnime(animeId, rating) {
         return false;
     }
     const account = MY_ID;
+    const storedAnimeId = `shikimori_${normalizedAnimeId}`;
     try {
         const list = supabaseClient.from('user_lists');
-        const { data: entry, error: readError } = await list.select('id').eq('user_id', account).eq('anime_id', normalizedAnimeId).maybeSingle();
+        const { data: entry, error: readError } = await list.select('id').eq('user_id', account).eq('anime_id', storedAnimeId).maybeSingle();
         if (MY_ID !== account) return false;
         if (readError) throw readError;
         const { error } = entry
             ? await list.update({ rating }).eq('id', entry.id).eq('user_id', account)
-            : await list.insert({ user_id: account, anime_id: normalizedAnimeId, status: 'planned', rating });
+            : await list.insert({ user_id: account, anime_id: storedAnimeId, status: 'planned', rating });
         if (MY_ID !== account) return false;
         if (error) throw error;
         showToast(`Оценка ${rating}`);
@@ -5131,13 +5132,14 @@ async function setAnimeStatus(status) {
         const list = supabaseClient.from('user_lists');
         let result;
         if (!status) {
-            result = await list.delete().eq('id', entry.id).eq('user_id', userId);
+            result = await list.delete().eq('id', entry.id).eq('user_id', userId).select('id').maybeSingle();
         } else if (entry) {
-            result = await list.update({ status }).eq('id', entry.id).eq('user_id', userId);
+            result = await list.update({ status }).eq('id', entry.id).eq('user_id', userId).select('id').maybeSingle();
         } else {
-            result = await list.insert({ user_id: userId, anime_id: id, status });
+            result = await list.insert({ user_id: userId, anime_id: id, status }).select('id').maybeSingle();
         }
         if (result.error) throw result.error;
+        if (!result.data?.id) throw new Error('Изменение не подтверждено базой данных');
     } catch (error) {
         console.error(error);
         statusSaving = false;
