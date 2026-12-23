@@ -190,12 +190,16 @@ export function AnimePlayer({ animeId, title }: { animeId: string; title: string
     const timer = window.setInterval(() => {
       if (!video.paused && !video.ended) void saveProgress();
     }, 10000);
+    const onPause = () => { void saveProgress(); };
+    const onEnded = () => { void saveProgress(true); };
     video.addEventListener("timeupdate", onTime);
-    video.addEventListener("pause", () => { void saveProgress(); });
-    video.addEventListener("ended", () => { void saveProgress(true); });
+    video.addEventListener("pause", onPause);
+    video.addEventListener("ended", onEnded);
     return () => {
       window.clearInterval(timer);
       video.removeEventListener("timeupdate", onTime);
+      video.removeEventListener("pause", onPause);
+      video.removeEventListener("ended", onEnded);
     };
   }, [accountReady, saveProgress]);
 
