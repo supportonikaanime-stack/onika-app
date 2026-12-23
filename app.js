@@ -3532,17 +3532,22 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
         const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
         if (!stillHere() || oldPlayer !== oaActivePlayer) return;
         const release = data?.data ?? data;
+        // A server sync may have refreshed this episode while the release was loading.
+        // Re-read the newest local row immediately before handing progress to the player.
+        const progressKey = oaProgressSyncKey(row);
+        const latestRow = progressKey ? oaProgress()[progressKey] : null;
+        const resumeRow = latestRow && Number(latestRow.updated) > Number(row.updated) ? latestRow : row;
         const episodes = getAniLibertyEpisodes(release);
-        const index = episodes.findIndex((episode,i) => String(oaOrdinal(episode,i)) === String(row.ordinal));
+        const index = episodes.findIndex((episode,i) => String(oaOrdinal(episode,i)) === String(resumeRow.ordinal));
         if (index < 0) throw new Error('Серия отсутствует');
         const streams = getAniLibertyStreams(episodes[index]);
         if (!streams.length) throw new Error('Нет источника видео');
-        currentAnimeForPlayer = {id:row.animeId, shikimoriId:row.shikimoriId, title_ru:row.title, poster:row.poster, kind:row.kind, status:row.status, episodes:row.total};
+        currentAnimeForPlayer = {id:resumeRow.animeId, shikimoriId:resumeRow.shikimoriId, title_ru:resumeRow.title, poster:resumeRow.poster, kind:resumeRow.kind, status:resumeRow.status, episodes:resumeRow.total};
         currentAniLibertyRelease = release;
         currentAniLibertyEpisodes = episodes;
         const epsTitle = document.getElementById('eps-title');
-        if (epsTitle) epsTitle.textContent = `${row.title} — серии`;
-        openAniLibertyPlayer(streams, row.ordinal, episodes[index], backTab === 'home', {backTab, saved:row});
+        if (epsTitle) epsTitle.textContent = `${resumeRow.title} — серии`;
+        openAniLibertyPlayer(streams, resumeRow.ordinal, episodes[index], backTab === 'home', {backTab, saved:resumeRow});
     } catch (_) {
         if (stillHere()) showToast('Не удалось открыть сохранённую серию. Попробуйте ещё раз.');
     } finally {
