@@ -26,7 +26,22 @@ const saveSchema = z.object({ items: z.array(progressItem).min(1).max(12) }).str
 
 async function authenticatedRequest(path: string, method: "POST", body: unknown) {
   const base = process.env.ONIKA_API_BASE_URL;
-  if (!base) return NextResponse.json({ error: "service_unavailable" }, { status: 503 });
+  const webOrigin = process.env.ONIKA_WEB_ORIGIN;
+  if (!base || !webOrigin) {
+    return NextResponse.json({ error: "service_unavailable" }, { status: 503 });
+  }
+
+  let backendUrl: URL;
+  let allowedOrigin: string;
+  try {
+    backendUrl = new URL(base);
+    allowedOrigin = new URL(webOrigin).origin;
+    if (backendUrl.protocol !== "https:" || allowedOrigin !== webOrigin || new URL(webOrigin).protocol !== "https:") {
+      throw new Error("Invalid service origin configuration");
+    }
+  } catch {
+    return NextResponse.json({ error: "service_unavailable" }, { status: 503 });
+  }
 
   const supabase = await createSupabaseServerClient();
   const [{ data: userData, error: userError }, { data: sessionData }] = await Promise.all([
@@ -37,8 +52,8 @@ async function authenticatedRequest(path: string, method: "POST", body: unknown)
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const url = new URL(path, base);
-  if (url.origin !== new URL(base).origin) {
+  const url = new URL(path, backendUrl);
+  if (url.origin !== backendUrl.origin) {
     return NextResponse.json({ error: "service_unavailable" }, { status: 503 });
   }
 
@@ -50,6 +65,7 @@ async function authenticatedRequest(path: string, method: "POST", body: unknown)
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        Origin: allowedOrigin,
         Authorization: `Bearer ${sessionData.session.access_token}`
       },
       body: JSON.stringify(body)
