@@ -1592,7 +1592,8 @@ async function oaEquipOwnedItem(type, itemId) {
         p_item: itemId == null ? null : Number(itemId)
     });
     if (error) throw error;
-    if (MY_ID !== account || data?.ok !== true) return false;
+    if (MY_ID !== account) return false;
+    if (data?.ok !== true) throw new Error('equip_failed');
     await loadProfileData();
     return MY_ID === account;
 }
@@ -1659,7 +1660,7 @@ async function buyBanner(bannerId) {
     try {
         if (!await oaXPCall('oa_xp_buy', {p_type:'banner', p_item:String(bannerId)}) || account !== MY_ID) return;
         if (account !== MY_ID) return;
-        await oaEquipOwnedItem('banner', bannerId);
+        if (!await oaEquipOwnedItem('banner', bannerId)) return;
         showToast('Баннер надет!');
         switchShopView('inventory');
     } catch (error) {
