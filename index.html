@@ -1649,6 +1649,51 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .upcoming-meta>.oa-age,.seasonal-meta>.oa-age{font-size:9px;padding:1px 4px}
 :is(#popular-list,#oa-collection-grid) .popular-card>.oa-age--top-right{padding:4px 7px;border-radius:8px;font-size:11px;line-height:1.1;font-weight:900;pointer-events:none}
 </style>
+
+<style id="oa-crimson-constellation-theme">
+:root {
+  --oa-crimson: #C50337;
+  --oa-crimson-deep: #5b0824;
+  --oa-crimson-glow: rgba(197, 3, 55, .28);
+  --oa-accent-gradient: linear-gradient(118deg, #02060E 0%, #260817 38%, #7d082e 70%, #C50337 100%);
+}
+html, body { background: #02060E !important; }
+body { background-color: #02060E !important; }
+#bg-canvas {
+  position: fixed !important; inset: 0 !important;
+  width: 100vw !important; height: 100vh !important;
+  z-index: 0 !important; opacity: .9 !important;
+  pointer-events: none !important;
+}
+.screen, .screen.active { position: relative; z-index: 1; background: transparent !important; }
+.bottom-nav {
+  background: rgba(2, 6, 14, .94) !important;
+  border: 1px solid rgba(197, 3, 55, .42) !important;
+  box-shadow: 0 0 18px rgba(197, 3, 55, .12), 0 12px 34px rgba(0,0,0,.48) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.bottom-nav .nav-item.active {
+  color: #fff !important;
+  background: linear-gradient(135deg, #260817 0%, #7d082e 62%, #C50337 100%) !important;
+  border: 1px solid rgba(255, 116, 153, .24) !important;
+  box-shadow: 0 5px 20px rgba(197, 3, 55, .24) !important;
+}
+.bottom-nav .nav-item.active .nav-icon { color: #ffd1df !important; }
+.auth-btn, .auth-tab.active, .btn-primary,
+#oa-guest-login .oa-guest-login-pill {
+  background: linear-gradient(118deg, #02060E 0%, #260817 34%, #7d082e 68%, #C50337 100%) !important;
+  background-image: linear-gradient(118deg, #02060E 0%, #260817 34%, #7d082e 68%, #C50337 100%) !important;
+  border: 1px solid rgba(255, 116, 153, .5) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 24px rgba(197, 3, 55, .27) !important;
+}
+.auth-input:focus { border-color: #C50337 !important; }
+.auth-link { color: #ff789b !important; }
+@media (prefers-reduced-motion: reduce) {
+  #bg-canvas { opacity: .72 !important; }
+}
+</style>
 </head>
 <body>
 
@@ -2373,38 +2418,113 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </nav>
 
     <script>
-        (function initNeuralBackground() {
-            const canvas = document.getElementById('bg-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            let width, height, particles = [];
-            const particleCount = 40, maxDistance = 120, speed = 0.5;
-            const dotColor = 'rgba(180, 120, 255, 0.8)';
-            function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
-            function createParticles() { particles = []; for (let i = 0; i < particleCount; i++) { particles.push({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * speed, vy: (Math.random() - 0.5) * speed }); } }
-            function animate() {
-                ctx.clearRect(0, 0, width, height);
-                particles.forEach(p => {
-                    p.x += p.vx; p.y += p.vy;
-                    if (p.x < 0 || p.x > width) p.vx *= -1;
-                    if (p.y < 0 || p.y > height) p.vy *= -1;
-                    ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); ctx.fillStyle = dotColor; ctx.fill();
-                });
-                for (let i = 0; i < particles.length; i++) {
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < maxDistance) {
-                            ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.strokeStyle = `rgba(140, 80, 255, ${0.4 * (1 - dist / maxDistance)})`; ctx.lineWidth = 1; ctx.stroke();
-                        }
-                    }
-                }
-                requestAnimationFrame(animate);
+      (() => {
+        const canvas = document.getElementById('bg-canvas');
+        const context = canvas?.getContext('2d', { alpha: true });
+        if (!canvas || !context) return;
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const groups = [
+          [[.07,.23],[.19,.30],[.30,.24],[.42,.33],[.52,.27]],
+          [[.61,.20],[.72,.25],[.82,.22],[.93,.29]],
+          [[.10,.55],[.23,.60],[.35,.54],[.47,.62]],
+          [[.59,.66],[.71,.60],[.83,.68],[.93,.62]],
+          [[.27,.83],[.39,.79],[.51,.85],[.64,.80]]
+        ];
+        let width = 0, height = 0, dpr = 1, frame = 0, lastFrame = 0;
+        const points = [];
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          canvas.style.width = width + 'px';
+          canvas.style.height = height + 'px';
+          context.setTransform(dpr, 0, 0, dpr, 0, 0);
+          points.length = 0;
+          groups.forEach((group, groupIndex) => {
+            group.forEach(([x, y], index) => {
+              points.push({
+                x: x * width, y: y * height,
+                baseX: x * width, baseY: y * height,
+                phase: groupIndex * .8 + index * .65,
+                group: groupIndex, index
+              });
+            });
+          });
+          draw(0);
+        }
+
+        function draw(time) {
+          context.clearRect(0, 0, width, height);
+          const drift = reducedMotion ? 0 : time * .00012;
+          for (const point of points) {
+            point.x = point.baseX + Math.sin(drift + point.phase) * (width * .008);
+            point.y = point.baseY + Math.cos(drift * .8 + point.phase) * (height * .006);
+          }
+
+          groups.forEach((group, groupIndex) => {
+            const members = points.filter(point => point.group === groupIndex);
+            for (let index = 0; index < members.length - 1; index++) {
+              const a = members[index], b = members[index + 1];
+              const gradient = context.createLinearGradient(a.x, a.y, b.x, b.y);
+              gradient.addColorStop(0, 'rgba(197, 3, 55, .58)');
+              gradient.addColorStop(1, 'rgba(92, 8, 36, .34)');
+              context.beginPath();
+              context.moveTo(a.x, a.y);
+              context.lineTo(b.x, b.y);
+              context.strokeStyle = gradient;
+              context.lineWidth = 1;
+              context.stroke();
             }
-            window.addEventListener('resize', () => { resize(); createParticles(); });
-            resize(); createParticles(); animate();
-        })();
+            if (members.length > 3) {
+              const a = members[0], b = members[2];
+              context.beginPath();
+              context.moveTo(a.x, a.y);
+              context.lineTo(b.x, b.y);
+              context.strokeStyle = 'rgba(197, 3, 55, .16)';
+              context.lineWidth = .7;
+              context.stroke();
+            }
+          });
+
+          points.forEach(point => {
+            const pulse = reducedMotion ? 1 : .78 + (Math.sin(time * .0014 + point.phase) + 1) * .11;
+            context.beginPath();
+            context.arc(point.x, point.y, 1.35 * pulse, 0, Math.PI * 2);
+            context.fillStyle = 'rgba(255, 226, 236, .92)';
+            context.shadowColor = 'rgba(197, 3, 55, .45)';
+            context.shadowBlur = 5;
+            context.fill();
+          });
+          context.shadowBlur = 0;
+        }
+
+        function animate(time) {
+          if (document.hidden) { frame = 0; return; }
+          if (time - lastFrame >= 40) {
+            draw(time);
+            lastFrame = time;
+          }
+          if (!reducedMotion) frame = requestAnimationFrame(animate);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (frame) cancelAnimationFrame(frame);
+            frame = 0;
+          } else if (!reducedMotion && !frame) {
+            frame = requestAnimationFrame(animate);
+          } else {
+            draw(performance.now());
+          }
+        });
+        window.addEventListener('resize', resize, { passive: true });
+        resize();
+        if (!reducedMotion) frame = requestAnimationFrame(animate);
+      })();
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
