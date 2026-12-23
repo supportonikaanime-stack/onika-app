@@ -1367,19 +1367,35 @@ function startPreview(type, item, isOwned = false) {
     const btn = document.getElementById('preview-btn-buy');
     if (!bar || !btn) return;
     const stats = getStats();
-    const isOwnedBanner = type === 'banner' && isOwned === true;
-    const isActiveBanner = isOwnedBanner && String(stats.active_banner ?? '') === String(item.id);
-    btn.textContent = isActiveBanner
-        ? 'Установлен'
-        : isOwnedBanner
+    const activeFieldByType = {
+        banner: 'active_banner',
+        title: 'active_title',
+        frame: 'active_frame',
+        effect: 'active_effect',
+        badge: 'active_badge'
+    };
+    const activeLabelByType = {
+        banner: 'Установлен',
+        title: 'Надет',
+        frame: 'Надета',
+        effect: 'Активен',
+        badge: 'Активен'
+    };
+    const activeField = activeFieldByType[type];
+    const isActiveOwnedItem = isOwned === true &&
+        activeField &&
+        String(stats[activeField] ?? '') === String(item.id);
+    btn.textContent = isActiveOwnedItem
+        ? activeLabelByType[type]
+        : isOwned === true
             ? 'Надеть'
-            : item.price === 0
+            : Number(item.price || 0) === 0
                 ? 'Получить'
                 : `Купить и надеть · ${item.price}`;
-    btn.disabled = isActiveBanner;
-    btn.style.opacity = isActiveBanner
+    btn.disabled = Boolean(isActiveOwnedItem);
+    btn.style.opacity = isActiveOwnedItem
         ? '0.65'
-        : (!isOwnedBanner && Number(stats.coins || 0) < Number(item.price || 0) ? '0.5' : '1');
+        : (isOwned !== true && Number(stats.coins || 0) < Number(item.price || 0) ? '0.5' : '1');
     bar.classList.add('active');
 }
 
@@ -1437,25 +1453,48 @@ async function executePreview() {
     if (!isPreviewMode || !previewItem) return;
     const { type, item, isOwned = false } = previewItem;
     const stats = getStats();
-    const isOwnedBanner = type === 'banner' && isOwned === true;
-    const isActiveBanner = isOwnedBanner && String(stats.active_banner ?? '') === String(item.id);
-    if (isActiveBanner) return;
-    if (!isOwnedBanner && Number(stats.coins || 0) < Number(item.price || 0)) {
+    const activeFieldByType = {
+        banner: 'active_banner',
+        title: 'active_title',
+        frame: 'active_frame',
+        effect: 'active_effect',
+        badge: 'active_badge'
+    };
+    const isActiveOwnedItem = isOwned === true &&
+        activeFieldByType[type] &&
+        String(stats[activeFieldByType[type]] ?? '') === String(item.id);
+    if (isActiveOwnedItem) return;
+    if (isOwned !== true && Number(stats.coins || 0) < Number(item.price || 0)) {
         showToast('Недостаточно монет!');
         return;
     }
+
     document.getElementById('previewBar')?.classList.remove('active');
     isPreviewMode = false;
     previewItem = null;
-    if (type === 'banner') {
-        if (isOwnedBanner) await applyBanner(item.id, false);
-        else await buyBanner(item.id, item.price);
+
+    if (isOwned === true) {
+        const equipOwnedItem = {
+            banner: () => applyBanner(item.id, false),
+            title: () => applyTitle(item.id),
+            frame: () => applyFrame(item.id),
+            effect: () => applyEffect(item.id),
+            badge: () => applyBadge(item.id)
+        }[type];
+        if (!equipOwnedItem) {
+            showToast('Неизвестный тип предмета');
+            return;
+        }
+        await equipOwnedItem();
+    } else if (type === 'banner') {
+        await buyBanner(item.id, item.price);
     } else {
         await buyItem(type, item.id, item.price);
     }
+
     savedStats = null;
     switchTab('shop');
-    switchShopView(type === 'banner' ? 'inventory' : 'catalog');
+    switchShopView('inventory');
     await loadProfileData();
 }
 
@@ -1552,14 +1591,14 @@ async function renderTitlesInShop(container) {
             let btnHtml = isActive
                 ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Надет</div>`
                 : isOwned
-                    ? `<div style="font-size:12px; color:#ffd700; font-weight:bold; margin-top:5px;">Надеть</div>`
+                    ? `<button type="button" class="ripple-btn" aria-label="Надеть титул ${escapeHTML(t.name)}" onclick="event.stopPropagation(); applyTitle(${Number(t.id)});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
                     : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${t.price}</div>`;
             if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetTitle();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
             const titleHtml = t.is_animated
                 ? `<div class="user-title-display animated-title" data-title="${escapeHTML(t.animation_key || 'gold')}" style="position:relative; font-size:11px; padding: 3px 10px;"><span class="title-text">${escapeHTML(t.name)}</span></div>`
                 : `<div class="user-title-display" style="color:${escapeHTML(t.color)}; border-color:${escapeHTML(t.color)}; font-size:11px; padding: 3px 10px;">${escapeHTML(t.name)}</div>`;
             const key = cachePreviewItem(t);
-            html += `<div class="shop-item" onclick="startPreviewById('title', '${key}')"><div class="shop-img" style="background: #111; display:flex; align-items:center; justify-content:center; padding: 10px; box-sizing: border-box; overflow: hidden;">${titleHtml}</div><div class="shop-info"><div class="shop-name">${escapeHTML(t.name)}${t.is_animated ? ' *' : ''}</div>${btnHtml}</div></div>`;
+            html += `<div class="shop-item" onclick="startPreviewById('title', '${key}', ${isOwned})"><div class="shop-img" style="background: #111; display:flex; align-items:center; justify-content:center; padding: 10px; box-sizing: border-box; overflow: hidden;">${titleHtml}</div><div class="shop-info"><div class="shop-name">${escapeHTML(t.name)}${t.is_animated ? ' *' : ''}</div>${btnHtml}</div></div>`;
         });
         container.innerHTML = html || `<div style="grid-column: 1/-1; text-align: center; color: #888;">${currentShopView === 'inventory' ? 'В инвентаре пусто' : 'Пока нет титулов'}</div>`;
     } catch (e) {
@@ -1587,11 +1626,11 @@ async function renderFramesInShop(container) {
             let btnHtml = isActive
                 ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Надета</div>`
                 : isOwned
-                    ? `<div style="font-size:12px; color:#ffd700; font-weight:bold; margin-top:5px;">Надеть</div>`
+                    ? `<button type="button" class="ripple-btn" aria-label="Надеть рамку ${escapeHTML(f.name)}" onclick="event.stopPropagation(); applyFrame(${Number(f.id)});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
                     : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${f.price}</div>`;
             if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); applyFrame(null);" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
             const key = cachePreviewItem(f);
-            html += `<div class="shop-item" onclick="startPreviewById('frame', '${key}')"><div class="shop-img" style="background-image: url('${safeUrl(f.image_url)}')"></div><div class="shop-info"><div class="shop-name">${escapeHTML(f.name)}</div>${btnHtml}</div></div>`;
+            html += `<div class="shop-item" onclick="startPreviewById('frame', '${key}', ${isOwned})"><div class="shop-img" style="background-image: url('${safeUrl(f.image_url)}')"></div><div class="shop-info"><div class="shop-name">${escapeHTML(f.name)}</div>${btnHtml}</div></div>`;
         });
         container.innerHTML = html || `<div style="grid-column: 1/-1; text-align: center; color: #888;">${currentShopView === 'inventory' ? 'В инвентаре пусто' : 'Пока нет рамок'}</div>`;
     } catch (e) {
@@ -1619,11 +1658,11 @@ async function renderEffectsInShop(container) {
             let btnHtml = isActive
                 ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Активен</div>`
                 : isOwned
-                    ? `<div style="font-size:12px; color:#ffd700; font-weight:bold; margin-top:5px;">Надеть</div>`
+                    ? `<button type="button" class="ripple-btn" aria-label="Надеть эффект ${escapeHTML(e.name)}" onclick="event.stopPropagation(); applyEffect(${Number(e.id)});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
                     : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${e.price}</div>`;
             if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetEffect();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
             const key = cachePreviewItem(e);
-            html += `<div class="shop-item" onclick="startPreviewById('effect', '${key}')"><div class="shop-img ${e.css_class}" style="background: #111; display:flex; align-items:center; justify-content:center;"><div class="avatar" style="width:40px; height:40px; font-size:12px; background:#333; border:1px solid #555;">AA</div></div><div class="shop-info"><div class="shop-name">${escapeHTML(e.name)}</div>${btnHtml}</div></div>`;
+            html += `<div class="shop-item" onclick="startPreviewById('effect', '${key}', ${isOwned})"><div class="shop-img ${e.css_class}" style="background: #111; display:flex; align-items:center; justify-content:center;"><div class="avatar" style="width:40px; height:40px; font-size:12px; background:#333; border:1px solid #555;">AA</div></div><div class="shop-info"><div class="shop-name">${escapeHTML(e.name)}</div>${btnHtml}</div></div>`;
         });
         container.innerHTML = html || `<div style="grid-column: 1/-1; text-align: center; color: #888;">${currentShopView === 'inventory' ? 'В инвентаре пусто' : 'Пока нет эффектов'}</div>`;
     } catch (e) {
@@ -1661,11 +1700,11 @@ async function renderBadgesInShop(container) {
                 let btnHtml = isActive
                     ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Активен</div>`
                     : isOwned
-                        ? `<div style="font-size:12px; color:#ffd700; font-weight:bold; margin-top:5px;">Надеть</div>`
+                        ? `<button type="button" class="ripple-btn" aria-label="Надеть значок ${escapeHTML(b.name)}" onclick="event.stopPropagation(); applyBadge(${Number(b.id)});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
                         : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${b.price}</div>`;
                 if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetBadge();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
                 const key = cachePreviewItem(b);
-                html += `<div class="shop-item" onclick="startPreviewById('badge', '${key}')"><div class="shop-img" style="background: #222; display:flex; align-items:center; justify-content:center;"><img src="${safeUrl(b.image_url)}" style="width:50px; height:50px; object-fit:contain;"></div><div class="shop-info"><div class="shop-name">${escapeHTML(b.name)}</div>${btnHtml}</div></div>`;
+                html += `<div class="shop-item" onclick="startPreviewById('badge', '${key}', ${isOwned})"><div class="shop-img" style="background: #222; display:flex; align-items:center; justify-content:center;"><img src="${safeUrl(b.image_url)}" style="width:50px; height:50px; object-fit:contain;"></div><div class="shop-info"><div class="shop-name">${escapeHTML(b.name)}</div>${btnHtml}</div></div>`;
             });
         });
         container.innerHTML = html || `<div style="grid-column: 1/-1; text-align: center; color: #888;">${currentShopView === 'inventory' ? 'В инвентаре пусто' : 'Пока нет значков'}</div>`;
