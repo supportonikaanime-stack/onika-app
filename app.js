@@ -2897,12 +2897,14 @@ function renderPlayerSelection() {
 }
 
 let oaEpisodeStatus = '';
+let oaEpisodeError = '';
 async function loadAniLibertyRelease(release) {
     const key = getAniLibertyReleaseKey(release);
     if (key == null) { showToast('Не удалось определить релиз'); return; }
     const request = ++oaRecentRequest;
     currentAniLibertyRelease = release;
     currentAniLibertyEpisodes = [];
+    oaEpisodeError = '';
     oaEpisodeStatus = 'loading';
     const context = document.getElementById('oa-release-name');
     if (context) context.textContent = getAniLibertyReleaseTitle(release);
@@ -2914,8 +2916,9 @@ async function loadAniLibertyRelease(release) {
         currentAniLibertyRelease = data?.data ?? data;
         currentAniLibertyEpisodes = getAniLibertyEpisodes(currentAniLibertyRelease);
         oaEpisodeStatus = '';
-    } catch (_) {
+    } catch (error) {
         if (request !== oaRecentRequest) return;
+        oaEpisodeError = String(error?.message || 'Неизвестная ошибка').slice(0, 180);
         oaEpisodeStatus = 'error';
     }
     renderEpisodesSelection();
@@ -2927,7 +2930,13 @@ function renderEpisodesSelection() {
     const c = document.getElementById('episodes-list');
     if (!c) return;
     if (oaEpisodeStatus === 'loading') { c.innerHTML = '<div class="oa-al-loading">Загружаем серии…</div>'; return; }
-    if (oaEpisodeStatus === 'error') { c.innerHTML = '<div class="oa-al-error">Не удалось загрузить серии. Вернитесь и выберите озвучку ещё раз.</div>'; return; }
+    if (oaEpisodeStatus === 'error') {
+        const error = document.createElement('div');
+        error.className = 'oa-al-error';
+        error.textContent = 'Не удалось загрузить серии. ' + (oaEpisodeError || 'Попробуйте ещё раз.');
+        c.replaceChildren(error);
+        return;
+    }
     if (!currentAniLibertyEpisodes.length) {
         c.innerHTML = '<div class="oa-al-empty">Серии не загружены. Вернитесь и выберите озвучку.</div>';
         return;
