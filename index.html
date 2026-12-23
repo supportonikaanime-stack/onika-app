@@ -1674,6 +1674,40 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         @media (prefers-reduced-motion: reduce) {
             #bg-canvas { opacity: 0.42; }
         }
+
+        /* Independent visible star layer; does not depend on canvas execution. */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            opacity: .9;
+            background-image:
+                radial-gradient(2px 2px at 7% 13%, rgba(235,225,255,.95) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 19% 34%, rgba(151,180,255,.9) 50%, transparent 100%),
+                radial-gradient(2px 2px at 31% 8%, rgba(255,220,245,.9) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 43% 27%, rgba(210,190,255,.9) 50%, transparent 100%),
+                radial-gradient(2px 2px at 56% 15%, rgba(235,225,255,.95) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 68% 39%, rgba(151,180,255,.9) 50%, transparent 100%),
+                radial-gradient(2px 2px at 79% 11%, rgba(255,220,245,.9) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 91% 29%, rgba(210,190,255,.9) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 13% 61%, rgba(151,180,255,.85) 50%, transparent 100%),
+                radial-gradient(2px 2px at 27% 82%, rgba(235,225,255,.9) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 49% 69%, rgba(255,220,245,.85) 50%, transparent 100%),
+                radial-gradient(2px 2px at 64% 88%, rgba(210,190,255,.9) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 84% 73%, rgba(151,180,255,.9) 50%, transparent 100%),
+                radial-gradient(2px 2px at 95% 91%, rgba(235,225,255,.9) 50%, transparent 100%);
+            animation: oa-star-twinkle 4.8s ease-in-out infinite alternate;
+        }
+        @keyframes oa-star-twinkle {
+            from { opacity: .48; }
+            to { opacity: 1; }
+        }
+        .bottom-nav { position: relative; z-index: 5; }
+        @media (prefers-reduced-motion: reduce) {
+            body::before { animation: none; opacity: .8; }
+        }
     </style>
 </head>
 <body>
