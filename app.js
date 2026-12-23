@@ -878,10 +878,12 @@ let activeBottomTab = 'home';
 function switchTab(tabName) {
     if (OA_PRIVATE_TABS.has(tabName) && !oaRequireAccount()) return;
     if (tabName !== 'home' && document.getElementById('screen-home')?.classList.contains('active')) ++oaHomeVisit;
-    if (tabName !== 'watch') disposeAniLibertyPlayer();
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const scr = document.getElementById(`screen-${tabName}`);
     if (scr) scr.classList.add('active');
+    // Reveal the destination screen before tearing down media resources; on
+    // mobile, video.load()/HLS cleanup can otherwise delay the Back transition.
+    if (tabName !== 'watch') disposeAniLibertyPlayer();
 
     const nav = document.querySelector('.bottom-nav');
     if (nav) {
@@ -4286,7 +4288,12 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             releaseWake();
         } else keepAwake();
     });
-    on(stage,'pointermove',() => { stage.classList.add('oa-pointer'); reveal(); });
+    on(stage,'pointermove',event => {
+        stage.classList.add('oa-pointer');
+        // Touch pointermove can continue during Android's synthesized gesture
+        // sequence; do not keep postponing the controls auto-hide timer.
+        if (event.pointerType !== 'touch') reveal();
+    });
     on(stage,'pointerdown',event => {
         if (!event.target.closest('.oa-panel,button')) {
             toggleMenu(false);
