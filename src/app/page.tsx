@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { fetchCatalog } from "@/lib/catalog";
+import { fetchCatalog, type CatalogAnime } from "@/lib/catalog";
 
 export default async function HomePage() {
-  let picks = [];
+  let picks: CatalogAnime[] = [];
   let unavailable = false;
   try {
     picks = await fetchCatalog("api/animes?order=popularity&limit=8");
