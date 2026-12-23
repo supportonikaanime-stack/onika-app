@@ -14,7 +14,7 @@ try {
 
 let MY_ID = null, MY_PUBLIC_ID = null, MY_NAME = 'Гость', MY_PHOTO_URL = '';
 const OA_PUBLIC_USER_FIELDS = 'id,public_id,name,avatar_url,xp,coins,minutes_watched,episodes_watched,days_streak,unlocked_achievements,last_watched,active_banner,active_title,active_effect,active_badge,active_frame,created_at,updated_at';
-let ACTIVE_BANNER_URL = '', ACTIVE_TITLE_DATA = null, ACTIVE_EFFECT_CSS = '', ACTIVE_BADGE_URL = '';
+let ACTIVE_BANNER_URL = '', ACTIVE_TITLE_DATA = null, ACTIVE_EFFECT_CSS = '', ACTIVE_BADGE_URL = '', ACTIVE_FRAME_URL = '';
 let PENDING_VERIFY_EMAIL = '';
 let currentFriendsTab = 'friends';
 
@@ -1000,6 +1000,32 @@ function shareMyId() {
     else navigator.clipboard.writeText(text).then(() => showToast('Текст скопирован!')).catch(() => {});
 }
 
+function renderProfileAvatarFrame() {
+    const avatar = document.getElementById('tg-avatar');
+    const container = avatar?.parentElement;
+    if (!container) return;
+
+    let frame = container.querySelector('#user-frame-img');
+    if (!ACTIVE_FRAME_URL) {
+        frame?.remove();
+        return;
+    }
+
+    if (!frame) {
+        frame = document.createElement('img');
+        frame.id = 'user-frame-img';
+        frame.className = 'user-frame-overlay';
+        frame.alt = '';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.decoding = 'async';
+        frame.draggable = false;
+        frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:5;';
+        container.appendChild(frame);
+    }
+
+    if (frame.src !== ACTIVE_FRAME_URL) frame.src = ACTIVE_FRAME_URL;
+}
+
 async function loadProfileData() {
     const account = MY_ID;
     if (!account) return;
@@ -1034,6 +1060,18 @@ async function loadProfileData() {
                         ? `<img src="${safeUrl(u)}" style="width:100%;height:100%;object-fit:cover;">`
                         : `<span>${escapeHTML((dbUser.name || '?')[0].toUpperCase())}</span>`;
                 }
+
+                ACTIVE_FRAME_URL = '';
+                if (dbUser.active_frame) {
+                    const { data: frame } = await supabaseClient
+                        .from('frames')
+                        .select('image_url')
+                        .eq('id', dbUser.active_frame)
+                        .maybeSingle();
+                    if (account !== MY_ID) return;
+                    if (frame?.image_url) ACTIVE_FRAME_URL = safeUrl(frame.image_url);
+                }
+                renderProfileAvatarFrame();
 
                 if (dbUser.active_banner) {
                     stats.active_banner = dbUser.active_banner;
