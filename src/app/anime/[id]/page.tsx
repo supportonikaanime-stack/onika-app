@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { fetchAnimeDetail } from "@/lib/anime";
+import { AnimeListControl } from "@/components/anime-list-control";
 
 export default async function AnimePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -29,7 +30,7 @@ export default async function AnimePage({ params }: { params: Promise<{ id: stri
           </div>
           {anime.genres?.length ? <p>{anime.genres.join(" · ")}</p> : null}
           {anime.description && <p>{anime.description}</p>}
-          <Link className="button" href={`/watch/${id}`}>Смотреть</Link>
+          <div className="anime-actions"><Link className="button" href={`/watch/${id}`}>Смотреть</Link><AnimeListControl animeId={id} /></div>
         </div>
       </section>
     );
