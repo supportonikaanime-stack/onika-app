@@ -3127,7 +3127,7 @@ function oaSaved(key) { return oaProgress()[key]; }
 // remains responsible for row ownership.
 const OA_PROGRESS_SYNC_BATCH_SIZE = 12;
 const OA_PROGRESS_SYNC_DEBOUNCE_MS = 900;
-const OA_PROGRESS_SYNC_POLL_MS = 15000;
+const OA_PROGRESS_SYNC_POLL_MS = 5000;
 const OA_PROGRESS_SYNC_MAX_RETRY_MS = 30000;
 const oaProgressPendingByAccount = new Map();
 let oaProgressSyncTimer = null;
