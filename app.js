@@ -917,7 +917,13 @@ function switchTab(tabName) {
         loadFriends();
     }
     if (tabName === 'achievements') { renderAchievementsPage(); void oaRefreshAchievements(); }
-    if (tabName === 'history') { renderWatchHistory(); renderOaPlayerHistory(); }
+    if (tabName === 'history') {
+        renderWatchHistory();
+        renderOaPlayerHistory();
+        void oaSyncPlayerProgress().then(() => {
+            if (MY_ID && document.getElementById('screen-history')?.classList.contains('active')) renderOaPlayerHistory();
+        });
+    }
     if (tabName === 'shop') {
         currentShopView = 'catalog';
         switchShopView('catalog');
@@ -3196,12 +3202,9 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
     const pending = oaPendingPlayerProgress(account);
     if (!pending.size) return;
     if (oaProgressSyncPromise) {
-        if (oaProgressSyncAccount === account) {
-            await oaProgressSyncPromise.catch(() => {});
-            return;
-        }
         await oaProgressSyncPromise.catch(() => {});
         if (MY_ID !== account) return;
+        if (!pending.size) return;
     }
 
     const useKeepalive = oaProgressSyncKeepalive;
@@ -3537,7 +3540,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     let disposed = false, loaded = false, seekingBar = false, wantedPosition = saved?.done ? 0 : Math.max(0, Number(saved?.position) || 0);
     let latestProgressStamp = Number(saved?.updated) || 0;
     let sessionStarted = false, done = Boolean(saved?.done), lastSaved = 0;
-    let completionHandled = false, endTransitionTimer = null;
+    let completionHandled = false, endTransitionTimer = null, progressSaveTimer = null;
     const xpAccount = playbackAccount, xpAnime = getAnimeShikimoriId(anime), xpEpisode = Number(ordinal);
     let xpPrev = null, xpIntervals = [], xpSkips = [], xpMs = 0, viewedIntervals = [];
     let idleTimer, feedbackTimer, wake, wakePending = false, gesture, tap, activeSegment, openDrawer = '';
@@ -3678,16 +3681,17 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             }, 5000);
         }
     }
-    function finishEpisode() {
+    async function finishEpisode(nativeEnded = false) {
         if (completionHandled || disposed) return;
         completionHandled = true;
         flushPlaybackXP(true);
-        if (watchedCoverage() >= 0.8) done = true;
+        if (nativeEnded || video.ended || watchedCoverage() >= 0.8) done = true;
         if (!video.paused) video.pause();
         writeProgress();
         renderDrawer();
-        void oaFlushPlayerProgressSync(playbackAccount);
-        showEpisodeEndCard(done);
+        try { await oaFlushPlayerProgressSync(playbackAccount); }
+        catch (error) { console.warn('Не удалось сохранить завершение серии:', error); }
+        if (!disposed) showEpisodeEndCard(done);
     }
     function renderDrawer() {
         episodeButton.setAttribute('aria-expanded',String(openDrawer === 'episodes'));
@@ -4188,7 +4192,16 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         updateProgress();
     });
     on(video,'playing',() => {
-        if (!sessionStarted) { sessionStarted = true; writeProgress(); }
+        if (!sessionStarted) {
+            sessionStarted = true;
+            writeProgress();
+            if (!progressSaveTimer) {
+                progressSaveTimer = setInterval(() => {
+                    if (sessionStarted && loaded && !video.paused && !video.seeking &&
+                        Date.now() - lastSaved >= 3000) writeProgress();
+                }, 3000);
+            }
+        }
         recordPlaybackXP();
         setStatus(''); mediaSession('playing'); keepAwake(); refreshButtons();
     });
@@ -4206,12 +4219,17 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         recordPlaybackXP();
         updateProgress();
         if (sessionStarted && Date.now()-lastSaved>4000) writeProgress();
+        // HLS streams and mobile browsers may omit the native ended event.
+        // Show the end controls from playback position even when anti-seek coverage
+        // is insufficient to award the completed flag.
         if (!completionHandled && !video.seeking && duration() > 0 &&
-            video.currentTime >= duration() - 0.75 && watchedCoverage() >= 0.8) finishEpisode();
+            video.currentTime >= duration() - Math.max(2, duration() * 0.001)) {
+            void finishEpisode(Boolean(video.ended));
+        }
     });
     on(video,'seeking',() => { xpPrev = null; });
     on(video,'seeked',writeProgress);
-    on(video,'ended',finishEpisode);
+    on(video,'ended',() => { void finishEpisode(true); });
     on(window,'pagehide',() => {
         flushPlaybackXP(true);
         writeProgress();
@@ -4345,6 +4363,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         writeProgress();
         controller.abort(); sourceController?.abort();
         clearTimeout(idleTimer); clearTimeout(feedbackTimer); clearTimeout(endTransitionTimer);
+        clearInterval(progressSaveTimer); progressSaveTimer = null;
         releaseWake(); resetPreview();
         if (advertisedMedia) {
             for (const action of Object.keys(mediaHandlers)) try { navigator.mediaSession.setActionHandler(action,null); } catch (_) {}
