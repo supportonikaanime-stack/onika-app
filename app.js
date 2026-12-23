@@ -1351,7 +1351,16 @@ async function uploadAvatar(event) {
         let s = getStats(); s.avatar_url = publicUrl; saveStats(s);
 
         const avatarEl = document.getElementById('tg-avatar');
-        if (avatarEl) avatarEl.innerHTML = `<img src="${publicUrl}" style="width:100%; height:100%; object-fit:cover;">`;
+        const safeAvatarUrl = safeUrl(publicUrl);
+        if (!safeAvatarUrl) throw new Error('Некорректная ссылка на аватар');
+        if (avatarEl) {
+            const avatarImage = document.createElement('img');
+            avatarImage.alt = '';
+            avatarImage.decoding = 'async';
+            avatarImage.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+            avatarImage.src = safeAvatarUrl;
+            avatarEl.replaceChildren(avatarImage);
+        }
 
         showToast('Аватарка обновлена!');
     } catch (error) {
