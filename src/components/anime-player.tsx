@@ -201,6 +201,7 @@ export function AnimePlayer({ animeId, title }: { animeId: string; title: string
       }
     };
     video.addEventListener("loadedmetadata", onLoadedMetadata);
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) onLoadedMetadata();
     const timer = window.setInterval(() => {
       if (!video.paused && !video.ended) void saveProgress();
     }, 10000);
