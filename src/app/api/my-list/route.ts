@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { fetchAnimeDetail } from "@/lib/anime";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,27 @@ const requestSchema = z.object({
   status: z.enum(["all", "watching", "planned", "completed", "favorite", "dropped"]).default("all"),
   offset: z.number().int().min(0).max(100000).default(0)
 }).strict();
+
+type ListEntry = { anime_id: string | number; status: string; rating: number | null };
+async function enrichEntries(entries: ListEntry[]) {
+  const results: Array<Awaited<ReturnType<typeof fetchAnimeDetail>> | null> = Array(entries.length).fill(null);
+  let cursor = 0;
+  const worker = async () => {
+    while (true) {
+      const index = cursor++;
+      if (index >= entries.length) return;
+      const rawId = String(entries[index].anime_id).replace(/^shikimori_/, "");
+      if (!/^[1-9][0-9]{0,14}$/.test(rawId)) continue;
+      try {
+        results[index] = await fetchAnimeDetail(rawId);
+      } catch {
+        results[index] = null;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, entries.length) }, () => worker()));
+  return entries.map((entry, index) => ({ ...entry, anime: results[index] }));
+}
 
 export async function POST(request: Request) {
   const input = await request.json().catch(() => null);
@@ -51,7 +73,23 @@ export async function POST(request: Request) {
       body: JSON.stringify(parsed.data)
     });
     const payload: unknown = await upstream.json().catch(() => ({ error: "invalid_upstream_response" }));
-    return NextResponse.json(payload, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
+    if (!upstream.ok) {
+      return NextResponse.json(payload, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
+    }
+    const responseSchema = z.object({
+      items: z.array(z.object({
+        anime_id: z.union([z.string(), z.number()]),
+        status: z.string(),
+        rating: z.number().nullable()
+      })).max(51),
+      nextOffset: z.number().int().nullable()
+    });
+    const validated = responseSchema.safeParse(payload);
+    if (!validated.success) return NextResponse.json({ error: "invalid_upstream_response" }, { status: 502 });
+    const items = await enrichEntries(validated.data.items.slice(0, 50));
+    return NextResponse.json({ items, nextOffset: validated.data.nextOffset }, {
+      headers: { "Cache-Control": "no-store" }
+    });
   } catch {
     return NextResponse.json({ error: "library_service_unavailable" }, { status: 502 });
   }
