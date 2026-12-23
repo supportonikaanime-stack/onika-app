@@ -1221,7 +1221,7 @@ async function loadProfileStats(userId = null, isFriend = false) {
         const stops = [];
         if (counts.completed > 0) { stops.push(`#5b5bff ${acc}% ${acc + pCompleted}%`); acc += pCompleted; }
         if (counts.watching > 0) { stops.push(`#6b8e23 ${acc}% ${acc + pWatching}%`); acc += pWatching; }
-        if (counts.planned > 0) { stops.push(`#a259ff ${acc}% ${acc + pPlanned}%`); acc += pPlanned; }
+        if (counts.planned > 0) { stops.push(`#5959ff ${acc}% ${acc + pPlanned}%`); acc += pPlanned; }
         if (counts.favorite > 0) { stops.push(`#ff69b4 ${acc}% ${acc + pFavorite}%`); acc += pFavorite; }
         if (counts.dropped > 0) { stops.push(`#e74c3c ${acc}% ${acc + pDropped}%`); acc += pDropped; }
 
@@ -1284,8 +1284,8 @@ async function loadGenreChart(userId, isFriend) {
         container.innerHTML = sortedGenres.map(([genre, count], index) => {
             const heightPx = Math.max(28, (count / maxCount) * maxBarHeight);
             const isTop = index === 0;
-            const bgColor = 'linear-gradient(180deg, #8A2BE2 0%, #5b5bff 100%)';
-            const glow = 'box-shadow: 0 0 15px rgba(138,43,226,0.6);';
+            const bgColor = 'linear-gradient(180deg, #2b2be2 0%, #5b5bff 100%)';
+            const glow = 'box-shadow: 0 0 15px rgba(43, 43, 226,0.6);';
 
             const ruMap = {
                 'Slice of Life': 'Повседневность', 'Sci-Fi': 'Фантастика', 'Action': 'Экшен',
@@ -1626,7 +1626,7 @@ async function renderBannersInShop(container) {
         const rarities = [
             { key: 'common', name: 'Обычные', color: '#ccc', class: 'common' },
             { key: 'rare', name: 'Редкие', color: '#00d2ff', class: 'rare' },
-            { key: 'epic', name: 'Эпические', color: '#b44aff', class: 'epic' },
+            { key: 'epic', name: 'Эпические', color: '#4a4aff', class: 'epic' },
             { key: 'legendary', name: 'Легендарные', color: '#ffd700', class: 'legendary' }
         ];
         rarities.forEach(rarity => {
@@ -1770,7 +1770,7 @@ async function renderBadgesInShop(container) {
         const rarities = [
             { key: 'common', name: 'Обычные', color: '#ccc', class: 'common' },
             { key: 'rare', name: 'Редкие', color: '#00d2ff', class: 'rare' },
-            { key: 'epic', name: 'Эпические', color: '#b44aff', class: 'epic' },
+            { key: 'epic', name: 'Эпические', color: '#4a4aff', class: 'epic' },
             { key: 'legendary', name: 'Легендарные', color: '#ffd700', class: 'legendary' }
         ];
         rarities.forEach(rarity => {
@@ -2269,7 +2269,7 @@ async function openFriendProfile(id, name = '') {
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px;">
                             <div style="flex: 1; display: flex; flex-direction: column; gap: 12px;">
                                 <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #6b8e23; box-shadow: 0 0 8px rgba(107,142,35,0.6);"></div><span style="color: #aaa; flex: 1;">Смотрю</span><span style="color: #fff; font-weight: 700;" id="friend-stat-watching">0</span></div>
-                                <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #a259ff; box-shadow: 0 0 8px rgba(162,89,255,0.6);"></div><span style="color: #aaa; flex: 1;">В планах</span><span style="color: #fff; font-weight: 700;" id="friend-stat-planned">0</span></div>
+                                <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #5959ff; box-shadow: 0 0 8px rgba(89, 89, 255,0.6);"></div><span style="color: #aaa; flex: 1;">В планах</span><span style="color: #fff; font-weight: 700;" id="friend-stat-planned">0</span></div>
                                 <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #5b5bff; box-shadow: 0 0 8px rgba(91,91,255,0.6);"></div><span style="color: #aaa; flex: 1;">Просмотрено</span><span style="color: #fff; font-weight: 700;" id="friend-stat-completed">0</span></div>
                                 <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #ff69b4; box-shadow: 0 0 8px rgba(255,105,180,0.6);"></div><span style="color: #aaa; flex: 1;">Любимое</span><span style="color: #fff; font-weight: 700;" id="friend-stat-favorite">0</span></div>
                                 <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #e74c3c; box-shadow: 0 0 8px rgba(231,76,60,0.6);"></div><span style="color: #aaa; flex: 1;">Заброшено</span><span style="color: #fff; font-weight: 700;" id="friend-stat-dropped">0</span></div>
@@ -4818,7 +4818,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
             const airDate = new Date(airingAt);
             const dateStr = airDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
             const timeStr = airDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-            nextEpisodeHtml = `<div style="background: linear-gradient(135deg, rgba(91,91,255,0.15), rgba(180,74,255,0.15)); border: 1px solid rgba(91,91,255,0.4); border-radius: 16px; padding: 15px 20px; margin-bottom: 25px; display: flex; align-items: center; justify-content: space-between;"><div><div style="font-size: 12px; color: #a29bfe; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px;">Следующая серия</div><div style="font-size: 18px; font-weight: 800; color: #fff;">Серия ${anime.nextAiringEpisode.episode}</div><div style="font-size: 13px; color: #ccc; margin-top: 2px;">${dateStr} в ${timeStr}</div></div><div style="background: rgba(91,91,255,0.3); color: #fff; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px;"><svg style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2;"><use href="#oa-clock"></use></svg>${timeText}</div></div>`;
+            nextEpisodeHtml = `<div style="background: linear-gradient(135deg, rgba(91,91,255,0.15), rgba(74, 74, 255,0.15)); border: 1px solid rgba(91,91,255,0.4); border-radius: 16px; padding: 15px 20px; margin-bottom: 25px; display: flex; align-items: center; justify-content: space-between;"><div><div style="font-size: 12px; color: #a29bfe; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px;">Следующая серия</div><div style="font-size: 18px; font-weight: 800; color: #fff;">Серия ${anime.nextAiringEpisode.episode}</div><div style="font-size: 13px; color: #ccc; margin-top: 2px;">${dateStr} в ${timeStr}</div></div><div style="background: rgba(91,91,255,0.3); color: #fff; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px;"><svg style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2;"><use href="#oa-clock"></use></svg>${timeText}</div></div>`;
         }
 
         const frames = selectDetailFrames(anime);
@@ -5421,7 +5421,7 @@ async function loadTopUsers() {
             const badgeHtml = badgeUrl
                 ? `<img src="${escapeHTML(badgeUrl)}" alt="Значок ${escapeHTML(badge.name || '')}" title="${escapeHTML(badge.name || 'Значок')}" style="width:18px;height:18px;object-fit:contain;flex-shrink:0;display:inline-block;vertical-align:middle;background:transparent;padding:0;border:0;border-radius:0;">`
                 : '';
-            const titleColor = title && /^#[0-9a-f]{3,8}$/i.test(String(title.color || '')) ? title.color : '#c4b5fd';
+            const titleColor = title && /^#[0-9a-f]{3,8}$/i.test(String(title.color || '')) ? title.color : '#b5b5fd';
             const titleChip = title
                 ? `<span style="display:inline-flex;align-items:center;margin-top:4px;padding:2px 6px;border-radius:999px;border:1px solid ${escapeHTML(titleColor)}55;background:${escapeHTML(titleColor)}14;color:${escapeHTML(titleColor)};font-size:10px;line-height:1.2;max-width:100%;">${escapeHTML(title.name || 'Титул')}</span>`
                 : '';
@@ -5429,13 +5429,13 @@ async function loadTopUsers() {
             const streak = Math.max(0, Number(user.days_streak) || 0);
             return `<div style="margin-top:4px;">
                 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px;color:#c7c7d1;">
-                    <span style="padding:2px 5px;border-radius:6px;background:rgba(139,92,246,.16);color:#c4b5fd;font-weight:700;">Ур. ${level}</span>
+                    <span style="padding:2px 5px;border-radius:6px;background:rgba(92, 92, 246,.16);color:#b5b5fd;font-weight:700;">Ур. ${level}</span>
                     <span>${level === 999 ? 'Макс. уровень' : `${currentXp} / 100 XP`}</span>
                     <span style="color:#888;">🏆 ${achievements} ${achievements === 1 ? 'достижение' : 'достижений'}</span>
                     <span style="color:#ffb86b;">🔥 ${streak} дн.</span>
                 </div>
                 <div aria-label="Прогресс до следующего уровня" style="height:3px;margin-top:4px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden;">
-                    <div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#8b5cf6,#c084fc);border-radius:6px;"></div>
+                    <div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#5c5cf6,#8484fc);border-radius:6px;"></div>
                 </div>
                 ${titleHtml}
             </div>`;
@@ -5445,10 +5445,10 @@ async function loadTopUsers() {
             const avatarUrl = user.avatar_url ? safeUrl(user.avatar_url) : '';
             const nameChar = user.name && user.name[0] ? escapeHTML(user.name[0].toUpperCase()) : '?';
             const avatarHtml = avatarUrl ? `<img src="${escapeHTML(avatarUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;">` : nameChar;
-            const rankHtml = `<span aria-label="Место ${index + 1}" style="width:27px;text-align:center;flex-shrink:0;color:${index === 0 ? '#c4b5fd' : '#aaa'};font-size:12px;font-weight:800;">#${index + 1}</span>`;
+            const rankHtml = `<span aria-label="Место ${index + 1}" style="width:27px;text-align:center;flex-shrink:0;color:${index === 0 ? '#b5b5fd' : '#aaa'};font-size:12px;font-weight:800;">#${index + 1}</span>`;
             return `<div onclick="openUserFromTop('${escapeHTML(String(user.id))}')" style="display:flex;align-items:center;gap:8px;background:#14141f;border-radius:11px;padding:8px 9px;border:1px solid rgba(255,255,255,.06);cursor:pointer;">
                 ${rankHtml}<div class="friend-avatar" style="width:36px;height:36px;font-size:14px;flex-shrink:0;">${avatarHtml}</div>
-                <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:5px;min-width:0;"><h3 style="color:${index === 0 ? '#c4b5fd' : 'var(--text)'};font-size:13px;margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(user.name || 'Игрок')}</h3>${user.active_badge && !user.active_title ? '' : ''}</div>${renderUserDetails(user)}</div>
+                <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:5px;min-width:0;"><h3 style="color:${index === 0 ? '#b5b5fd' : 'var(--text)'};font-size:13px;margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(user.name || 'Игрок')}</h3>${user.active_badge && !user.active_title ? '' : ''}</div>${renderUserDetails(user)}</div>
             </div>`;
         }).join('');
 
@@ -5457,10 +5457,10 @@ async function loadTopUsers() {
                 const place = meIndex + 1;
                 const nextUser = place > 1 ? rankedUsers[place - 2] : null;
                 const gap = nextUser ? Math.max(0, Math.ceil(scoreOf(nextUser) - scoreOf(me))) : 0;
-                selfContainer.innerHTML = `<div style="background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(20,20,31,.95));border:1px solid rgba(139,92,246,.35);border-radius:11px;padding:9px 11px;margin:0 20px 8px;">
+                selfContainer.innerHTML = `<div style="background:linear-gradient(135deg,rgba(92, 92, 246,.18),rgba(20,20,31,.95));border:1px solid rgba(92, 92, 246,.35);border-radius:11px;padding:9px 11px;margin:0 20px 8px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                        <div><div style="font-size:10px;color:#b9a3f8;text-transform:uppercase;letter-spacing:.08em;font-weight:700;">Ваше место</div><div style="font-size:18px;font-weight:900;color:#fff;margin-top:1px;">#${place}</div></div>
-                        <div style="text-align:right;font-size:11px;color:#d7d2e5;">${place === 1 ? 'Вы на первом месте!' : `До следующего места: <b style="color:#c4b5fd;">${gap} очк.</b>`}<br><span style="color:#9b96a8;">Ур. ${oaLevel(me.xp).level} · ${oaLevel(me.xp).level === 999 ? 'Макс.' : `${oaLevel(me.xp).progress}/100 XP`}</span></div>
+                        <div><div style="font-size:10px;color:#a3a3f8;text-transform:uppercase;letter-spacing:.08em;font-weight:700;">Ваше место</div><div style="font-size:18px;font-weight:900;color:#fff;margin-top:1px;">#${place}</div></div>
+                        <div style="text-align:right;font-size:11px;color:#d2d2e5;">${place === 1 ? 'Вы на первом месте!' : `До следующего места: <b style="color:#b5b5fd;">${gap} очк.</b>`}<br><span style="color:#9b96a8;">Ур. ${oaLevel(me.xp).level} · ${oaLevel(me.xp).level === 999 ? 'Макс.' : `${oaLevel(me.xp).progress}/100 XP`}</span></div>
                     </div>${renderUserDetails(me)}
                 </div>`;
                 selfContainer.style.display = 'block';
@@ -5961,7 +5961,7 @@ function addSwipeSupport(element) {
 // ==========================================
 const OA_ACH_RARITY = {
     common: ['Обычное','#cdd2e5'], rare: ['Редкое','#7de0ff'],
-    epic: ['Эпическое','#d7a9ff'], legendary: ['Легендарное','#ffe184']
+    epic: ['Эпическое','#a9a9ff'], legendary: ['Легендарное','#ffe184']
 };
 const OA_ACH_GROUPS = {"watch": ["Просмотры", "Серии и фильмы засчитываются по правилам XP; каждый эпизод или фильм — один раз.", "просмотров", "oa-play"], "time": ["Время просмотра", "Учитывается время воспроизведения, а не время открытой страницы.", "мин", "oa-clock"], "streak": ["Дни подряд", "Нужен новый зачтённый просмотр каждый день. Граница дня — 00:00 UTC.", "дн.", "oa-achievement"], "season": ["Завершённые сезоны", "Нужны все серии вышедшего сезона и известное число эпизодов.", "сезонов", "oa-achievement"], "level": ["Уровни", "Здесь только значки. Монеты за уровень начисляются отдельно.", "ур.", "oa-achievement"]};
 const OA_ACH_ARCHIVE = {"r4": "Перфекционист", "e3": "Модник", "e4": "Фанат"};
