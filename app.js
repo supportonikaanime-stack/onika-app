@@ -261,7 +261,12 @@ function oaUseSession(session) {
         oaRefreshReminderUI();
         const detail = document.querySelector('#screen-detail.active .oa-detail-save');
         if (detail?.dataset.animeId) void openAnimeDetail(detail.dataset.animeId, 'detail');
-        if (account) void oaLoadAccountProfile(account);
+        if (account) {
+            void oaLoadAccountProfile(account);
+            oaStartPlayerProgressSync(account);
+        } else {
+            oaStartPlayerProgressSync(null);
+        }
     }, 0);
 }
 async function oaLoadAccountProfile(account) {
@@ -2792,6 +2797,261 @@ function oaReadPersonal(key, fallback) { return MY_ID ? oaRead(oaAccountStorageK
 function oaWritePersonal(key, value) { if (MY_ID) oaWrite(oaAccountStorageKey(key), value); }
 function oaProgress() { return oaReadPersonal(OA_PLAYER_PROGRESS, {}); }
 function oaSaved(key) { return oaProgress()[key]; }
+
+// Player progress is persisted locally first and synchronized through the
+// authenticated API. The server validates the Supabase access token and RLS
+// remains responsible for row ownership.
+const OA_PROGRESS_SYNC_BATCH_SIZE = 12;
+const OA_PROGRESS_SYNC_DEBOUNCE_MS = 900;
+const OA_PROGRESS_SYNC_POLL_MS = 30000;
+const OA_PROGRESS_SYNC_MAX_RETRY_MS = 30000;
+const oaProgressPendingByAccount = new Map();
+let oaProgressSyncTimer = null;
+let oaProgressPollTimer = null;
+let oaProgressSyncPromise = null;
+let oaProgressSyncAccount = null;
+let oaProgressPullPromise = null;
+let oaProgressPullAccount = null;
+let oaProgressSyncRetryMs = 1000;
+let oaProgressSyncKeepalive = false;
+
+function oaProgressSyncKey(row) {
+    if (!row || typeof row !== 'object') return '';
+    const animeId = String(row.animeId ?? '');
+    const releaseKey = String(row.releaseKey ?? '');
+    const ordinal = String(row.ordinal ?? '');
+    if (!animeId || !releaseKey || !ordinal) return '';
+    return JSON.stringify([animeId, releaseKey, ordinal]);
+}
+
+function oaProgressIsSyncable(row) {
+    if (!row || typeof row !== 'object') return false;
+    const animeId = String(row.animeId ?? '');
+    const releaseKey = String(row.releaseKey ?? '');
+    const ordinal = String(row.ordinal ?? '');
+    return /^(?:shikimori_)?[1-9]\d{0,14}$/.test(animeId) &&
+        /^[a-zA-Z0-9_.-]{1,180}$/.test(releaseKey) &&
+        /^\d{1,6}(?:\.\d{1,6})?$/.test(ordinal) &&
+        Number.isSafeInteger(row.updated) && row.updated > 0 &&
+        Number.isFinite(row.position) && row.position >= 0 && row.position <= 86400 &&
+        Number.isFinite(row.duration) && row.duration >= 0 && row.duration <= 86400 &&
+        typeof row.done === 'boolean';
+}
+
+function oaPendingPlayerProgress(account) {
+    let pending = oaProgressPendingByAccount.get(account);
+    if (!pending) {
+        pending = new Map();
+        oaProgressPendingByAccount.set(account, pending);
+    }
+    return pending;
+}
+
+async function oaPlayerProgressAccessToken(account) {
+    if (!supabaseClient || MY_ID !== account) return null;
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    const session = data?.session;
+    if (MY_ID !== account || session?.user?.id !== account || typeof session.access_token !== 'string') return null;
+    return session.access_token;
+}
+
+async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
+    const response = await fetch(BACKEND_URL + '/api/personal/' + path, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(body),
+        cache: 'no-store',
+        credentials: 'omit',
+        keepalive
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error('Player progress API HTTP ' + response.status);
+    if (!data || typeof data !== 'object') throw new Error('Invalid player progress response');
+    return data;
+}
+
+function oaSchedulePlayerProgressSync(account, delay = OA_PROGRESS_SYNC_DEBOUNCE_MS, keepalive = false) {
+    if (!account || MY_ID !== account) return;
+    oaProgressSyncKeepalive = oaProgressSyncKeepalive || keepalive;
+    clearTimeout(oaProgressSyncTimer);
+    oaProgressSyncTimer = setTimeout(() => {
+        oaProgressSyncTimer = null;
+        void oaFlushPlayerProgressSync(account);
+    }, delay);
+}
+
+function oaQueuePlayerProgressSync(account, row) {
+    if (MY_ID !== account || !oaProgressIsSyncable(row)) return;
+    const key = oaProgressSyncKey(row);
+    if (!key) return;
+    oaPendingPlayerProgress(account).set(key, { ...row });
+    oaSchedulePlayerProgressSync(account);
+}
+
+async function oaFlushPlayerProgressSync(account = MY_ID) {
+    if (!account || MY_ID !== account) return;
+    const pending = oaPendingPlayerProgress(account);
+    if (!pending.size) return;
+    if (oaProgressSyncPromise) {
+        if (oaProgressSyncAccount === account) {
+            await oaProgressSyncPromise.catch(() => {});
+            return;
+        }
+        await oaProgressSyncPromise.catch(() => {});
+        if (MY_ID !== account) return;
+    }
+
+    const useKeepalive = oaProgressSyncKeepalive;
+    oaProgressSyncKeepalive = false;
+    const operation = (async () => {
+        const token = await oaPlayerProgressAccessToken(account);
+        if (!token || MY_ID !== account) return;
+
+        let firstBatch = true;
+        while (MY_ID === account && pending.size) {
+            const batch = [...pending.entries()].slice(0, OA_PROGRESS_SYNC_BATCH_SIZE);
+            const result = await oaPlayerProgressRequest(
+                'player-progress-save', token, { items: batch.map(([, row]) => row) },
+                useKeepalive && firstBatch
+            );
+            firstBatch = false;
+            if (MY_ID !== account) return;
+            if (!Array.isArray(result.items) || result.items.length !== batch.length) {
+                throw new Error('Incomplete player progress save response');
+            }
+
+            const savedByKey = new Map(result.items.map(row => [oaProgressSyncKey(row), row]));
+            const local = oaProgress();
+            let localChanged = false;
+            for (const [key, sent] of batch) {
+                const saved = savedByKey.get(key);
+                if (!saved) throw new Error('Player progress save response missed an item');
+                const queued = pending.get(key);
+                const sameQueuedItem = queued && Number(queued.updated) === Number(sent.updated);
+                if (!sameQueuedItem) continue;
+                pending.delete(key);
+                const current = local[key];
+                if (current && Number(current.updated) === Number(sent.updated)) {
+                    local[key] = saved;
+                    localChanged = true;
+                }
+            }
+            if (localChanged) oaWritePersonal(OA_PLAYER_PROGRESS, local);
+            oaProgressSyncRetryMs = 1000;
+            if (useKeepalive) break;
+        }
+    })();
+
+    oaProgressSyncPromise = operation;
+    oaProgressSyncAccount = account;
+    let retryDelay = 0;
+    try {
+        await operation;
+    } catch (error) {
+        if (MY_ID === account) {
+            console.warn('Синхронизация прогресса плеера недоступна:', error);
+            retryDelay = oaProgressSyncRetryMs;
+            oaProgressSyncRetryMs = Math.min(oaProgressSyncRetryMs * 2, OA_PROGRESS_SYNC_MAX_RETRY_MS);
+        }
+    } finally {
+        if (oaProgressSyncPromise === operation) {
+            oaProgressSyncPromise = null;
+            oaProgressSyncAccount = null;
+        }
+        if (MY_ID === account && pending.size) {
+            oaSchedulePlayerProgressSync(account, retryDelay || 100);
+        }
+    }
+}
+
+async function oaSyncPlayerProgress(account = MY_ID) {
+    if (!account || MY_ID !== account) return;
+    if (oaProgressPullPromise) {
+        if (oaProgressPullAccount === account) return oaProgressPullPromise;
+        await oaProgressPullPromise.catch(() => {});
+        if (MY_ID !== account) return;
+    }
+    if (oaProgressSyncPromise) await oaProgressSyncPromise.catch(() => {});
+    if (MY_ID !== account) return;
+
+    const operation = (async () => {
+        const token = await oaPlayerProgressAccessToken(account);
+        if (!token || MY_ID !== account) return;
+        const remote = await oaPlayerProgressRequest('player-progress', token, {});
+        if (MY_ID !== account) return;
+
+        const serverTime = Number(remote.serverTime);
+        const clockOffset = Number.isFinite(serverTime) && serverTime > 0 ? serverTime - Date.now() : 0;
+        const merged = new Map();
+        const remoteItems = Array.isArray(remote.items) ? remote.items.filter(oaProgressIsSyncable) : [];
+        for (const row of remoteItems) {
+            const key = oaProgressSyncKey(row);
+            if (key) merged.set(key, { row, stamp: Number(row.updated) || 0 });
+        }
+
+        const pending = oaPendingPlayerProgress(account);
+        const localRowsToUpload = [];
+        for (const [storageKey, row] of Object.entries(oaProgress())) {
+            const key = oaProgressSyncKey(row);
+            if (!key) {
+                merged.set(storageKey, { row, stamp: Number(row?.updated) || 0 });
+                continue;
+            }
+            const localStamp = (Number(row.updated) || 0) + clockOffset;
+            const serverRow = merged.get(key);
+            if (!serverRow || localStamp > serverRow.stamp) {
+                merged.set(key, { row, stamp: localStamp });
+                if (oaProgressIsSyncable(row)) localRowsToUpload.push(row);
+            } else {
+                pending.delete(key);
+            }
+        }
+
+        const selected = [...merged.entries()]
+            .sort((a, b) => b[1].stamp - a[1].stamp)
+            .slice(0, 600);
+        const selectedKeys = new Set(selected.map(([key]) => key));
+        oaWritePersonal(OA_PLAYER_PROGRESS, Object.fromEntries(selected.map(([key, value]) => [key, value.row])));
+        for (const row of localRowsToUpload) {
+            if (selectedKeys.has(oaProgressSyncKey(row))) oaQueuePlayerProgressSync(account, row);
+        }
+        oaProgressSyncRetryMs = 1000;
+        try { oaRenderContinueHome(); } catch (error) { console.warn('Не удалось обновить продолжение просмотра:', error); }
+    })();
+
+    oaProgressPullPromise = operation;
+    oaProgressPullAccount = account;
+    try {
+        await operation;
+    } catch (error) {
+        if (MY_ID === account) console.warn('Не удалось загрузить прогресс с сервера:', error);
+    } finally {
+        if (oaProgressPullPromise === operation) {
+            oaProgressPullPromise = null;
+            oaProgressPullAccount = null;
+        }
+    }
+}
+
+function oaStartPlayerProgressSync(account) {
+    clearInterval(oaProgressPollTimer);
+    oaProgressPollTimer = null;
+    clearTimeout(oaProgressSyncTimer);
+    oaProgressSyncTimer = null;
+    if (!account || MY_ID !== account) return;
+    void oaSyncPlayerProgress(account);
+    oaProgressPollTimer = setInterval(() => {
+        if (MY_ID === account && !document.hidden) void oaSyncPlayerProgress(account);
+    }, OA_PROGRESS_SYNC_POLL_MS);
+}
+
+window.addEventListener('online', () => {
+    if (MY_ID) void oaSyncPlayerProgress(MY_ID);
+});
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && MY_ID) void oaSyncPlayerProgress(MY_ID);
+});
 function oaOrdinal(episode, index) { return episode?.ordinal ?? episode?.episode ?? episode?.number ?? index + 1; }
 function oaEpisodeKey(anime, release, ordinal) { return JSON.stringify([String(anime?.id ?? ''), String(getAniLibertyReleaseKey(release) ?? ''), String(ordinal)]); }
 function oaClock(seconds) {
@@ -2986,6 +3246,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         progress[key] = {position:Math.max(0,position() || 0), duration:duration() || Number(saved?.duration) || 0, done, kind:xpMeta?.kind, status:xpMeta?.status, total:xpMeta?.episodes, updated:Date.now(), ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
         const rows = Object.entries(progress).sort((x,y) => y[1].updated - x[1].updated);
         oaWritePersonal(OA_PLAYER_PROGRESS,Object.fromEntries(rows.slice(0,600)));
+        oaQueuePlayerProgressSync(playbackAccount, progress[key]);
         lastSaved = Date.now();
         flushPlaybackXP(false);
     }
@@ -3523,7 +3784,11 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     on(video,'seeking',() => { xpPrev = null; });
     on(video,'seeked',writeProgress);
     on(video,'ended',() => { done = true; flushPlaybackXP(true); writeProgress(); renderDrawer(); if (prefs.next) goEpisode(1); });
-    on(window,'pagehide',() => { flushPlaybackXP(true); writeProgress(); });
+    on(window,'pagehide',() => {
+        flushPlaybackXP(true);
+        writeProgress();
+        oaSchedulePlayerProgressSync(playbackAccount, 0, true);
+    });
     on(document,'visibilitychange',() => {
         if (document.hidden) {
             if (prefs.pauseInBackground && document.pictureInPictureElement !== video && video.webkitPresentationMode !== 'picture-in-picture') video.pause();
