@@ -3162,7 +3162,12 @@ async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
         keepalive
     });
     const data = await response.json().catch(() => null);
-    if (!response.ok) throw new Error('Player progress API HTTP ' + response.status);
+    if (!response.ok) {
+        const error = new Error('Player progress API HTTP ' + response.status);
+        error.code = typeof data?.error === 'string' ? data.error : String(response.status);
+        error.status = response.status;
+        throw error;
+    }
     if (!data || typeof data !== 'object') throw new Error('Invalid player progress response');
     return data;
 }
@@ -3516,10 +3521,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     let latestProgressStamp = Number(saved?.updated) || 0;
     let sessionStarted = false, done = Boolean(saved?.done), lastSaved = 0;
     const xpAccount = playbackAccount, xpAnime = getAnimeShikimoriId(anime), xpEpisode = Number(ordinal);
-    let xpMeta = anime, xpPrev = null, xpIntervals = [], xpSkips = [], xpMs = 0;
-    if (xpAccount && !anime?.kind && xpAnime) API_Shikimori.get(xpAnime).then(info => {
-        if (info?.kind) xpMeta = info;
-    }).catch(() => {});
+    let xpPrev = null, xpIntervals = [], xpSkips = [], xpMs = 0;
     let idleTimer, feedbackTimer, wake, wakePending = false, gesture, tap, activeSegment, openDrawer = '';
     const skipped = new Set();
     let advertisedMedia = false;
@@ -3589,12 +3591,8 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     function flushPlaybackXP(force) {
         if (!xpAccount || MY_ID !== xpAccount || !xpAnime || !Number.isInteger(xpEpisode) || xpEpisode < 1 || !duration() || !xpIntervals.length) return;
         if (!force && xpMs < 12000 && xpIntervals.length < 40) return;
-        const kind = oaShikiCode(xpMeta?.kind), film = kind === 'movie' && xpEpisode === 1;
-        const total = Number(xpMeta?.episodes);
-        const eligibleTotal = !film && oaShikiCode(xpMeta?.status) === 'released' && Number.isInteger(total) && total >= xpEpisode
-            && Array.from({length:Math.min(total,10000)},(_,i) => i+1).every(n => episodeList.some(row => Number(row.ordinal)===n));
         const payload = {p_anime:Number(xpAnime),p_ep:xpEpisode,p_duration:Math.round(duration()*10),
-            p_spans:xpIntervals,p_skips:xpSkips,p_ms:Math.round(xpMs),p_film:film,p_total:eligibleTotal ? total : null};
+            p_spans:xpIntervals,p_skips:xpSkips,p_ms:Math.round(xpMs)};
         xpIntervals = []; xpMs = 0;
         oaQueueXP(xpAccount,payload);
     }
@@ -5873,12 +5871,8 @@ function oaRenderXP(stats) {
     oaRenderLevelModal(stats);
     if (document.getElementById('screen-achievements')?.classList.contains('active')) renderAchievementsPage();
 }
-async function oaXPCall(name, params) {
-    const account = MY_ID;
-    if (!account || !supabaseClient) return null;
-    const {data,error} = await supabaseClient.rpc(name,params);
-    if (error) throw error;
-    if (MY_ID !== account || !data) return null;
+function oaApplyXPResult(data, account) {
+    if (MY_ID !== account || !data || typeof data !== 'object') return null;
     const row = data.state || data;
     const stats = getStats();
     if (!stats.xpSnapshot || Number(row.rev) >= Number(stats.xpSnapshot.rev)) {
@@ -5909,6 +5903,21 @@ async function oaXPCall(name, params) {
     }
     return data;
 }
+
+async function oaXPCall(name, params) {
+    const account = MY_ID;
+    if (!account || !supabaseClient) return null;
+    const {data,error} = await supabaseClient.rpc(name,params);
+    if (error) throw error;
+    return oaApplyXPResult(data,account);
+}
+
+async function oaSubmitPlayerXP(account, payload) {
+    const token = await oaPlayerProgressAccessToken(account);
+    if (!token || MY_ID !== account) return null;
+    const data = await oaPlayerProgressRequest('player-xp-submit',token,payload);
+    return oaApplyXPResult(data,account);
+}
 const OA_XP_QUEUE_PREFIX = 'onika.xp.batch:';
 const oaXPMemory = new Map();
 let oaXPFlushing = false;
@@ -5931,10 +5940,18 @@ async function oaFlushXP() {
             if (MY_ID !== account) break;
             const item = oaXPMemory.get(key) || oaRead(key,null);
             if (!item) continue;
-            try { if (!await oaXPCall('oa_xp_submit',item)) break; }
-            catch (error) {
-                if (error.code !== '22023') { setElText('modal-xp-sync','XP ждёт синхронизации'); break; }
-                setElText('modal-xp-last','Не удалось учесть часть просмотра');
+            try {
+                if (!await oaSubmitPlayerXP(account,item)) break;
+            } catch (error) {
+                if (error.code === 'rate_limited') {
+                    setElText('modal-xp-sync','XP синхронизируется с сервером…');
+                    break;
+                }
+                if (!['invalid_playback','anime_not_found','episode_not_eligible','duration_mismatch'].includes(error.code)) {
+                    setElText('modal-xp-sync','XP ждёт синхронизации');
+                    break;
+                }
+                setElText('modal-xp-last','Не удалось подтвердить просмотр');
             }
             localStorage.removeItem(key); oaXPMemory.delete(key);
         }
