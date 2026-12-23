@@ -4893,7 +4893,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
 
         container.innerHTML = `
         <div class="fade-in oa-detail-page">
-            <div class="oa-detail-backdrop" aria-hidden="true">
+            <div class="oa-detail-backdrop" aria-hidden="true" style="background-image:url('${escapeHTML(poster)}');background-size:cover;background-position:center top;">
                 <img src="${escapeHTML(banner)}" ${customBanner ? '' : oaPosterFallbackAttr(anime, banner)} alt="" fetchpriority="high" onerror="${customBanner ? 'this.hidden=true' : 'oaUseNextPoster(this)'}">
             </div>
             <div class="oa-detail-back"><button type="button" onclick="goBackFromDetail()">← Назад</button></div>
