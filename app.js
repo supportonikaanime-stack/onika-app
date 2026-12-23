@@ -337,7 +337,39 @@ document.addEventListener('pointerdown', function (e) {
 // ==========================================
 // 3. API
 // ==========================================
-const BACKEND_URL = 'https://onika-api.relaxdev.ru';
+const OA_API_LEGACY_URL = 'https://onika-api.relaxdev.ru';
+const OA_API_EDGE_URL = (() => {
+    const value = document.querySelector('meta[name="oa-api-edge"]')?.content?.trim();
+    if (!value) return '';
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !url.username && !url.password &&
+            !url.port && url.pathname === '/' && !url.search && !url.hash ? url.origin : '';
+    } catch { return ''; }
+})();
+const OA_API_ORIGINS = [...new Set([OA_API_EDGE_URL, OA_API_LEGACY_URL].filter(Boolean))];
+const BACKEND_URL = OA_API_ORIGINS[0];
+async function oaApiFetch(input, init = {}) {
+    const source = new URL(input, BACKEND_URL);
+    if (!OA_API_ORIGINS.includes(source.origin)) throw new TypeError('Unsupported Onika API origin');
+    const path = source.pathname + source.search;
+    let lastError = null;
+    for (let index = 0; index < OA_API_ORIGINS.length; index++) {
+        const target = new URL(path, OA_API_ORIGINS[index]);
+        try {
+            const response = await fetch(target, init);
+            if (index < OA_API_ORIGINS.length - 1 && [502, 503, 504].includes(response.status)) {
+                await response.body?.cancel();
+                continue;
+            }
+            return response;
+        } catch (error) {
+            if (init.signal?.aborted) throw error;
+            lastError = error;
+        }
+    }
+    throw lastError || new Error('All Onika API endpoints are unavailable');
+}
 const SHIKIMORI_API_URL = 'https://shikimori.io/api';
 
 // Images are fetched through the public RelaxDev API, not from the database in the browser.
@@ -360,7 +392,7 @@ async function loadCustomAnimeImages(ids) {
                 try { const image = new URL(value, url); return /^https?:$/.test(image.protocol) ? image.href : ''; } catch (_) { return ''; }
             };
             try {
-                const response = await fetch(url, {signal:controller.signal});
+                const response = await oaApiFetch(url, {signal:controller.signal});
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const body = await response.json();
                 const data = body?.data ?? body;
@@ -433,7 +465,7 @@ function oaAgeBadge(anime, position = '') {
 }
 const API_Shikimori = {
     async _fetchJson(url, signal) {
-        const response = await fetch(url, {
+        const response = await oaApiFetch(url, {
             signal,
             headers: { Accept: 'application/json', 'User-Agent': 'OnikaAnime/1.0' }
         });
@@ -498,7 +530,7 @@ const API_Shikimori = {
         try {
             const url = new URL('/api/shikimori-metadata', BACKEND_URL);
             url.searchParams.set('ids', ids.join(','));
-            const response = await fetch(url, {
+            const response = await oaApiFetch(url, {
                 signal: controller.signal,
                 headers: { Accept: 'application/json' }
             });
@@ -616,7 +648,7 @@ async function getCachedAnimeBatch(ids, refreshPosters = false) {
         .filter(x => Number.isSafeInteger(x) && x > 0))];
     if (!clean.length) return new Map();
     try {
-        const response = await fetch(`${BACKEND_URL}/api/anime-catalog?ids=${clean.join(',')}`, {
+        const response = await oaApiFetch(`${BACKEND_URL}/api/anime-catalog?ids=${clean.join(',')}`, {
             headers: { Accept: 'application/json' }
         });
         if (!response.ok) return new Map();
@@ -2116,7 +2148,7 @@ async function aniLibertyRequest(path, signal) {
         );
     }
 
-    const response = await fetch(backendUrl, {
+    const response = await oaApiFetch(backendUrl, {
         signal,
         headers: { Accept: 'application/json' }
     });
@@ -2857,7 +2889,7 @@ async function oaPlayerProgressAccessToken(account) {
 }
 
 async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
-    const response = await fetch(BACKEND_URL + '/api/personal/' + path, {
+    const response = await oaApiFetch(BACKEND_URL + '/api/personal/' + path, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify(body),
