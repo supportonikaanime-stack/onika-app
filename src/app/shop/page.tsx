@@ -1,0 +1,1 @@
+export default function ShopPage() { return <><span className="eyebrow">Твой стиль</span><h1>Магазин</h1><section className="panel"><p>Баннеры, рамки, эффекты и предметы профиля. Покупки будут выполняться только серверными транзакциями с проверкой баланса и владения.</p></section></>; }
