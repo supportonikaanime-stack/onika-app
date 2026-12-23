@@ -881,9 +881,16 @@ function switchTab(tabName) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const scr = document.getElementById(`screen-${tabName}`);
     if (scr) scr.classList.add('active');
-    // Reveal the destination screen before tearing down media resources; on
-    // mobile, video.load()/HLS cleanup can otherwise delay the Back transition.
-    if (tabName !== 'watch') disposeAniLibertyPlayer();
+    // Let the browser paint the destination screen before media/HLS teardown.
+    // video.load() and HLS destruction can block the main thread on mobile.
+    if (tabName !== 'watch') {
+        const player = oaActivePlayer;
+        oaActivePlayer = null;
+        if (player) setTimeout(() => {
+            try { player.destroy(); }
+            catch (error) { console.error('Ошибка очистки плеера:', error); }
+        }, 0);
+    }
 
     const nav = document.querySelector('.bottom-nav');
     if (nav) {
