@@ -1,0 +1,1 @@
+export default function LibraryPage() { return <><span className="eyebrow">Твоя коллекция</span><h1>Библиотека</h1><section className="panel"><p>Список просмотренного, избранного и запланированного будет загружаться из защищённого пользовательского API.</p></section></>; }
