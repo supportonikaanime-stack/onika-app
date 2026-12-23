@@ -564,6 +564,8 @@
         .my-list-tabs { gap: 8px; padding: 0 16px 16px; }
 
         .bottom-nav {
+            position: relative;
+            z-index: 5;
             left: 12px; right: 12px; bottom: 12px; width: auto;
             height: 68px;
             padding: 7px;
@@ -1649,6 +1651,82 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .upcoming-meta>.oa-age,.seasonal-meta>.oa-age{font-size:9px;padding:1px 4px}
 :is(#popular-list,#oa-collection-grid) .popular-card>.oa-age--top-right{padding:4px 7px;border-radius:8px;font-size:11px;line-height:1.1;font-weight:900;pointer-events:none}
 </style>
+
+    <style id="oa-black-cosmic-theme">
+      :root { --bg:#000000; --primary:#C50337; --oa-accent-start:#02060E; --oa-accent-end:#C50337; --oa-accent-gradient:linear-gradient(135deg,#02060E 0%,#4c0922 45%,#C50337 100%); }
+      html,body { background:#000 !important; }
+      body { background-image:none !important; }
+      .screen,.screen.active { background:transparent !important; background-color:transparent !important; }
+      #bg-canvas { position:fixed !important; inset:0 !important; z-index:2 !important; opacity:.72; pointer-events:none !important; }
+      
+      .bottom-nav {
+        position:fixed !important;
+        left:max(12px,env(safe-area-inset-left,0px)) !important;
+        right:max(12px,env(safe-area-inset-right,0px)) !important;
+        bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
+        width:auto !important;
+        height:68px !important;
+        min-height:68px !important;
+        display:flex !important;
+        flex-direction:row !important;
+        align-items:center !important;
+        justify-content:space-around !important;
+        gap:2px !important;
+        padding:7px !important;
+        border:1px solid rgba(197,3,55,.34) !important;
+        border-radius:28px !important;
+        background:rgba(2,6,14,.97) !important;
+        box-shadow:0 12px 34px rgba(0,0,0,.62),0 0 22px rgba(197,3,55,.12) !important;
+        z-index:1001 !important;
+      }
+      .bottom-nav .nav-item {
+        flex:1 1 0 !important;
+        min-width:0 !important;
+        width:20% !important;
+        min-height:52px !important;
+        height:52px !important;
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        gap:2px !important;
+        padding:4px 2px !important;
+        border:0 !important;
+        border-radius:18px !important;
+        background:transparent !important;
+        color:#aaa7b8 !important;
+      }
+      .bottom-nav .nav-item.active {
+        color:#fff !important;
+        background:linear-gradient(135deg,rgba(2,6,14,.98),rgba(197,3,55,.42)) !important;
+        box-shadow:inset 0 0 0 1px rgba(197,3,55,.2),0 0 18px rgba(197,3,55,.12) !important;
+      }
+      .bottom-nav .nav-item.active .nav-icon { color:#f4b4c8 !important; filter:drop-shadow(0 0 7px rgba(197,3,55,.42)) !important; }
+      .bottom-nav .nav-item .nav-text { font-size:12px !important; line-height:1.15 !important; white-space:nowrap !important; }
+      .bottom-nav .nav-item .nav-icon { line-height:0 !important; }
+      .auth-logo,.auth-btn,.auth-tab.active,
+      #login-btn,#register-btn,#verify-btn,
+      #oa-guest-login .oa-guest-login-pill {
+        background:var(--oa-accent-gradient) !important;
+        background-image:var(--oa-accent-gradient) !important;
+        color:#fff !important;
+        border:1px solid rgba(255,92,133,.48) !important;
+        box-shadow:0 7px 22px rgba(197,3,55,.22), inset 0 1px 0 rgba(255,255,255,.12) !important;
+      }
+      #oa-guest-login .oa-guest-login-pill { border-radius:999px !important; }
+      .auth-tab:not(.active) { background:#080a12 !important; color:#c7c1ca !important; border-color:rgba(197,3,55,.24) !important; }
+      .auth-btn:disabled { opacity:.58 !important; }
+      .auth-logo { -webkit-background-clip:text !important; background-clip:text !important; }
+      @media (prefers-reduced-motion:reduce) { #bg-canvas{opacity:.42} }
+    </style>
+<style id="oa-crimson-theme-final">:root{--bg:#02060E;--primary:#C50337;--oa-accent-gradient:linear-gradient(135deg,#02060E 0%,#4C0922 45%,#C50337 100%)}html,body{background:#02060E!important}body{background-image:radial-gradient(ellipse at 50% 0%,rgba(197,3,55,.10),transparent 55%)!important}.screen,.screen.active{background:transparent!important;background-color:transparent!important}#bg-canvas{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;opacity:1!important;pointer-events:none!important}#oa-star-overlay,body::before{display:none!important}.bottom-nav{position:fixed!important;left:max(14px,env(safe-area-inset-left))!important;right:max(14px,env(safe-area-inset-right))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;z-index:1001!important;display:flex!important;align-items:stretch!important;justify-content:space-around!important;gap:2px!important;width:auto!important;box-sizing:border-box!important;background:rgba(2,6,14,.96)!important;border:1px solid rgba(197,3,55,.38)!important;border-radius:28px!important;padding:8px!important}.bottom-nav .nav-item{flex:1 1 0!important;min-width:0!important;max-width:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:9px 2px!important;border-radius:20px!important}.bottom-nav .nav-item .nav-text{font-size:clamp(10px,3vw,13px)!important;line-height:1.15!important;white-space:nowrap!important}.bottom-nav .nav-item.active{background:linear-gradient(135deg,rgba(76,9,34,.88),rgba(197,3,55,.38))!important}#oa-guest-login{background:transparent!important;border:0!important}#oa-guest-login .oa-guest-login-pill{background:var(--oa-accent-gradient)!important;background-image:var(--oa-accent-gradient)!important;border:1px solid rgba(255,92,133,.5)!important;color:#fff!important;box-shadow:0 7px 24px rgba(197,3,55,.3)!important}.auth-btn,.auth-tab.active,.btn-primary,.auth-logo{background:var(--oa-accent-gradient)!important;background-image:var(--oa-accent-gradient)!important;border-color:rgba(255,92,133,.45)!important;box-shadow:0 7px 22px rgba(197,3,55,.25)!important}.auth-tab:not(.active),.auth-guest,.oa-guest-comment{background:#080a12!important;border-color:rgba(197,3,55,.28)!important}.auth-input:focus{border-color:#C50337!important}.auth-link{color:#ff789b!important}@media(prefers-reduced-motion:reduce){#bg-canvas{opacity:.75!important}}</style><style id="oa-original-gif-background">
+#bg-canvas,#oa-star-overlay{display:none!important}
+#oa-animated-gif-bg{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;object-fit:fill!important;z-index:0!important;pointer-events:none!important;opacity:.92!important}
+body{background:#02060E!important}
+.screen,.screen.active{background:transparent!important;background-color:transparent!important;position:relative;z-index:1}
+.bottom-nav{z-index:1001!important}
+@media(prefers-reduced-motion:reduce){#oa-animated-gif-bg{opacity:.55!important}}
+</style>
 </head>
 <body>
 
@@ -1664,7 +1742,50 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         <div style="font-size: 12px; color: #888; letter-spacing: 2px; text-transform: uppercase;">Загрузка...</div>
     </div>
 
-    <canvas id="bg-canvas"></canvas>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <img id="oa-animated-gif-bg" src="/assets/crimson-network.gif" alt="" aria-hidden="true">
+
+    <style>
+      #oa-star-overlay {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 999 !important;
+        pointer-events: none !important;
+        opacity: .88;
+        background-image:
+          radial-gradient(2px 2px at 5% 8%, #eee4ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 15% 23%, #9db8ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 27% 12%, #f5dfff 55%, transparent 100%),
+          radial-gradient(2px 2px at 39% 31%, #bba5ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 52% 7%, #eee4ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 64% 22%, #9db8ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 76% 10%, #f5dfff 55%, transparent 100%),
+          radial-gradient(2px 2px at 88% 28%, #bba5ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 96% 12%, #eee4ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 9% 51%, #9db8ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 23% 68%, #f5dfff 55%, transparent 100%),
+          radial-gradient(2px 2px at 36% 83%, #bba5ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 49% 57%, #eee4ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 62% 76%, #9db8ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 74% 61%, #f5dfff 55%, transparent 100%),
+          radial-gradient(2px 2px at 87% 84%, #bba5ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 95% 55%, #eee4ff 55%, transparent 100%);
+        animation: oa-overlay-twinkle 4s ease-in-out infinite alternate;
+      }
+      #oa-star-overlay::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(24deg, transparent 8%, rgba(120,155,255,.25) 8.1%, transparent 8.3%) 0 0/100% 100%,
+          linear-gradient(143deg, transparent 27%, rgba(185,135,255,.2) 27.1%, transparent 27.3%) 0 0/100% 100%,
+          linear-gradient(72deg, transparent 46%, rgba(255,185,225,.18) 46.1%, transparent 46.3%) 0 0/100% 100%;
+        mask-image: radial-gradient(ellipse at center, #000 0%, transparent 75%);
+      }
+      @keyframes oa-overlay-twinkle { from { opacity: .45; } to { opacity: 1; } }
+      .bottom-nav { z-index: 1001 !important; }
+      @media (prefers-reduced-motion: reduce) { #oa-star-overlay { animation: none; } }
+    </style>
 
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
       <symbol id="oa-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
@@ -2373,39 +2494,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </nav>
 
     <script>
-        (function initNeuralBackground() {
-            const canvas = document.getElementById('bg-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            let width, height, particles = [];
-            const particleCount = 40, maxDistance = 120, speed = 0.5;
-            const dotColor = 'rgba(180, 120, 255, 0.8)';
-            function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
-            function createParticles() { particles = []; for (let i = 0; i < particleCount; i++) { particles.push({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * speed, vy: (Math.random() - 0.5) * speed }); } }
-            function animate() {
-                ctx.clearRect(0, 0, width, height);
-                particles.forEach(p => {
-                    p.x += p.vx; p.y += p.vy;
-                    if (p.x < 0 || p.x > width) p.vx *= -1;
-                    if (p.y < 0 || p.y > height) p.vy *= -1;
-                    ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); ctx.fillStyle = dotColor; ctx.fill();
-                });
-                for (let i = 0; i < particles.length; i++) {
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < maxDistance) {
-                            ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.strokeStyle = `rgba(140, 80, 255, ${0.4 * (1 - dist / maxDistance)})`; ctx.lineWidth = 1; ctx.stroke();
-                        }
-                    }
-                }
-                requestAnimationFrame(animate);
-            }
-            window.addEventListener('resize', () => { resize(); createParticles(); });
-            resize(); createParticles(); animate();
-        })();
-    </script>
+        (function initCosmicMesh(){const c=document.getElementById('bg-canvas');if(!c)return;const x=c.getContext('2d',{alpha:true});if(!x)return;const rm=matchMedia('(prefers-reduced-motion: reduce)');const S={w:0,h:0,d:1,p:[],r:0,on:false};const N=58,D=178;function resize(){S.w=innerWidth;S.h=innerHeight;S.d=Math.min(devicePixelRatio||1,1.5);c.width=Math.round(S.w*S.d);c.height=Math.round(S.h*S.d);c.style.width=S.w+'px';c.style.height=S.h+'px';x.setTransform(S.d,0,0,S.d,0,0);S.p=Array.from({length:N},(_,i)=>({x:Math.random()*S.w,y:Math.random()*S.h,vx:(Math.random()-.5)*.12,vy:(Math.random()-.5)*.12,a:i*.71,r:1+Math.random()*1.1}));}function draw(t){if(!S.on)return;x.clearRect(0,0,S.w,S.h);for(const p of S.p){if(!rm.matches){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>S.w)p.vx*=-1;if(p.y<0||p.y>S.h)p.vy*=-1;}}for(let i=0;i<S.p.length;i++){const near=[];for(let j=i+1;j<S.p.length;j++){const a=S.p[i],b=S.p[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<D)near.push({j,d});}near.sort((a,b)=>a.d-b.d);for(const n of near.slice(0,3)){const a=S.p[i],b=S.p[n.j],f=1-n.d/D,g=x.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,'rgba(197,3,55,'+(.12+f*.48)+')');g.addColorStop(.5,'rgba(255,55,105,'+(.1+f*.38)+')');g.addColorStop(1,'rgba(105,20,55,'+(.12+f*.32)+')');x.strokeStyle=g;x.lineWidth=.65+f*.55;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}for(const p of S.p){const q=rm.matches?.85:.58+(Math.sin(t*.001+p.a)+1)*.2;x.shadowBlur=7;x.shadowColor='rgba(255,45,100,.7)';x.fillStyle='rgba(255,220,230,'+q+')';x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();}x.shadowBlur=0;S.r=requestAnimationFrame(draw);}function start(){if(S.on||document.hidden)return;S.on=true;S.r=requestAnimationFrame(draw);}function stop(){S.on=false;cancelAnimationFrame(S.r);}resize();start();addEventListener('resize',resize,{passive:true});document.addEventListener('visibilitychange',()=>document.hidden?stop():start());})();
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
     <script src="app.js?v=player-controls-fix-20261223-3" defer></script>
