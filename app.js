@@ -4284,6 +4284,9 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     on(video,'play',refreshButtons);
     on(video,'playing',() => {
         if (!sessionStarted) {
+            // Replaying a completed episode starts at zero; don't persist it as
+            // completed until this playback reaches the end again.
+            if (done && wantedPosition <= 0) done = false;
             sessionStarted = true;
             writeProgress();
             if (!progressSaveTimer) {
