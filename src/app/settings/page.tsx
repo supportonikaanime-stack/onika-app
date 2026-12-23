@@ -1,0 +1,1 @@
+export default function SettingsPage() { return <><span className="eyebrow">Настрой приложение</span><h1>Настройки</h1><section className="panel"><p>Профиль, внешний вид, уведомления, приватность и безопасность аккаунта.</p></section></>; }

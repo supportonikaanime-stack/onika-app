@@ -1,0 +1,1 @@
+export default function SchedulePage() { return <><span className="eyebrow">Не пропускай премьеры</span><h1>Расписание выхода</h1><section className="panel"><p>Расписание будет подключено к источнику каталога после проверки его API и часового пояса.</p></section></>; }
