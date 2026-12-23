@@ -21,12 +21,12 @@ export async function fetchCatalog(path: string): Promise<CatalogAnime[]> {
   const base = process.env.ONIKA_API_BASE_URL;
   if (!base) throw new Error("ONIKA_API_BASE_URL is not configured");
 
-  const normalized = path.replace(/^\\/+/, "");
-  if (!/^api\\/animes(?:\\?.*)?$/.test(normalized)) {
+  const normalized = path.replace(/^\/+/, "");
+  if (!/^api\/animes(?:\?.*)?$/.test(normalized)) {
     throw new Error("Unsupported catalog path");
   }
 
-  const url = new URL(normalized, base.endsWith("/") ? base : `${base}/`);
+  const url = new URL(normalized, base.endsWith("/") ? base : \`\${base}/\`);
   if (url.origin !== new URL(base).origin) throw new Error("Invalid API origin");
 
   const response = await fetch(url, {
@@ -34,7 +34,7 @@ export async function fetchCatalog(path: string): Promise<CatalogAnime[]> {
     next: { revalidate: 300 },
     signal: AbortSignal.timeout(8000)
   });
-  if (!response.ok) throw new Error(`Catalog API returned ${response.status}`);
+  if (!response.ok) throw new Error(\`Catalog API returned \${response.status}\`);
 
   const payload: unknown = await response.json();
   const parsed = z.array(animeSchema).safeParse(payload);
