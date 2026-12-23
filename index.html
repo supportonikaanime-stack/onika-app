@@ -1725,6 +1725,48 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </div>
 
     <canvas id="bg-canvas"></canvas>
+    <div id="oa-star-overlay" aria-hidden="true"></div>
+    <style>
+      #oa-star-overlay {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 999 !important;
+        pointer-events: none !important;
+        opacity: .88;
+        background-image:
+          radial-gradient(2px 2px at 5% 8%, #eee4ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 15% 23%, #9db8ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 27% 12%, #f5dfff 55%, transparent 100%),
+          radial-gradient(2px 2px at 39% 31%, #bba5ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 52% 7%, #eee4ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 64% 22%, #9db8ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 76% 10%, #f5dfff 55%, transparent 100%),
+          radial-gradient(2px 2px at 88% 28%, #bba5ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 96% 12%, #eee4ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 9% 51%, #9db8ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 23% 68%, #f5dfff 55%, transparent 100%),
+          radial-gradient(2px 2px at 36% 83%, #bba5ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 49% 57%, #eee4ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 62% 76%, #9db8ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 74% 61%, #f5dfff 55%, transparent 100%),
+          radial-gradient(2px 2px at 87% 84%, #bba5ff 55%, transparent 100%),
+          radial-gradient(2px 2px at 95% 55%, #eee4ff 55%, transparent 100%);
+        animation: oa-overlay-twinkle 4s ease-in-out infinite alternate;
+      }
+      #oa-star-overlay::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(24deg, transparent 8%, rgba(120,155,255,.25) 8.1%, transparent 8.3%) 0 0/100% 100%,
+          linear-gradient(143deg, transparent 27%, rgba(185,135,255,.2) 27.1%, transparent 27.3%) 0 0/100% 100%,
+          linear-gradient(72deg, transparent 46%, rgba(255,185,225,.18) 46.1%, transparent 46.3%) 0 0/100% 100%;
+        mask-image: radial-gradient(ellipse at center, #000 0%, transparent 75%);
+      }
+      @keyframes oa-overlay-twinkle { from { opacity: .45; } to { opacity: 1; } }
+      .bottom-nav { z-index: 1001 !important; }
+      @media (prefers-reduced-motion: reduce) { #oa-star-overlay { animation: none; } }
+    </style>
 
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
       <symbol id="oa-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
