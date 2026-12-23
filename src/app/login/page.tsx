@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export default function LoginPage() {
@@ -39,6 +40,7 @@ export default function LoginPage() {
         <button className="button" disabled={busy} type="submit">{busy ? "Входим…" : "Войти"}</button>
       </form>
       {message && <p role="alert">{message}</p>}
+      <p>Нет аккаунта? <Link href="/register">Зарегистрироваться</Link></p>
     </section>
   );
 }
