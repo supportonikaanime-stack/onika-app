@@ -3129,6 +3129,8 @@ let oaProgressPullPromise = null;
 let oaProgressPullAccount = null;
 let oaProgressSyncRetryMs = 1000;
 let oaProgressSyncKeepalive = false;
+let oaProgressServerToLocalOffset = 0;
+let oaProgressServerOffsetAccount = null;
 
 function oaProgressSyncKey(row) {
     if (!row || typeof row !== 'object') return '';
@@ -3230,7 +3232,14 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
         while (MY_ID === account && pending.size) {
             const batch = [...pending.entries()].slice(0, OA_PROGRESS_SYNC_BATCH_SIZE);
             const result = await oaPlayerProgressRequest(
-                'player-progress-save', token, { items: batch.map(([, row]) => row) },
+                'player-progress-save', token, {
+                    items: batch.map(([, row]) => ({
+                        ...row,
+                        updated: Math.max(1, Math.round(Number(row.updated) - (
+                            oaProgressServerOffsetAccount === account ? oaProgressServerToLocalOffset : 0
+                        )))
+                    }))
+                },
                 useKeepalive && firstBatch
             );
             firstBatch = false;
@@ -3240,6 +3249,10 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
             }
 
             const savedByKey = new Map(result.items.map(row => [oaProgressSyncKey(row), row]));
+            const responseServerTime = Number(result.serverTime);
+            const responseOffset = Number.isSafeInteger(responseServerTime) && responseServerTime > 0
+                ? Date.now() - responseServerTime
+                : (oaProgressServerOffsetAccount === account ? oaProgressServerToLocalOffset : 0);
             const local = oaProgress();
             let localChanged = false;
             for (const [key, sent] of batch) {
@@ -3251,7 +3264,15 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
                 pending.delete(key);
                 const current = local[key];
                 if (current && Number(current.updated) === Number(sent.updated)) {
-                    local[key] = {...saved, updated: Number(current.updated)};
+                    const savedServerStamp = Number(saved.updated);
+                    const sentServerStamp = Number(sent.updated) - (
+                        oaProgressServerOffsetAccount === account ? oaProgressServerToLocalOffset : 0
+                    );
+                    const serverHasNewerVersion = Number.isSafeInteger(savedServerStamp) &&
+                        savedServerStamp > sentServerStamp;
+                    local[key] = serverHasNewerVersion
+                        ? {...saved, updated: savedServerStamp + responseOffset}
+                        : {...saved, updated: Number(current.updated)};
                     localChanged = true;
                 }
             }
@@ -3308,8 +3329,12 @@ async function oaSyncPlayerProgress(account = MY_ID) {
 
         const serverTime = Number(remote.serverTime);
         const clientNow = Date.now();
-        const serverToLocalOffset = Number.isSafeInteger(serverTime) && serverTime > 0
-            ? clientNow - serverTime : 0;
+        const hasServerClock = Number.isSafeInteger(serverTime) && serverTime > 0;
+        const serverToLocalOffset = hasServerClock ? clientNow - serverTime : 0;
+        if (hasServerClock) {
+            oaProgressServerToLocalOffset = serverToLocalOffset;
+            oaProgressServerOffsetAccount = account;
+        }
         const merged = new Map();
         const remoteKeys = new Set();
         const remoteItems = Array.isArray(remote.items) ? remote.items.filter(oaProgressIsSyncable) : [];
