@@ -4779,6 +4779,9 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
     if (fromScreen === 'collection' || fromScreen === 'detail') window.scrollTo(0, 0);
     const container = document.getElementById('detail-content');
     container.oaDescriptionObserver?.disconnect();
+    container.oaDetailController?.abort();
+    const detailController = new AbortController();
+    container.oaDetailController = detailController;
     container.oaRecommendationsController?.abort();
     const recommendationsController = new AbortController();
     container.oaRecommendationsController = recommendationsController;
@@ -4787,8 +4790,10 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
     container.innerHTML = '<div style="text-align: center; padding: 40px; color: #888;">Загрузка...</div>';
     let userRating = 0, comments = [];
     try {
-        const anime = applyCustomAnimeImages(await API.getDetails(id));
+        const anime = applyCustomAnimeImages(await API.getDetails(id, detailController.signal));
+        if (detailController.signal.aborted || container.oaDetailRequest !== request) return;
         await loadCustomAnimeImages([anime?.shikimoriId || anime?.rawId || id]);
+        if (detailController.signal.aborted || container.oaDetailRequest !== request) return;
         applyCustomAnimeImages(anime);
         if (!anime) throw new Error('Anime not found');
 
@@ -4986,7 +4991,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
         });
         updateSend();
     } catch (e) {
-        if (container.oaDetailRequest !== request) return;
+        if (detailController.signal.aborted || e?.name === 'AbortError' || container.oaDetailRequest !== request) return;
         console.error('CRITICAL DETAIL ERROR:', e);
         container.innerHTML = `<div style="text-align: center; padding: 40px; color: #ff4444;"><h3>Ошибка загрузки</h3><p style="font-size: 12px; color: #888; margin-top: 10px;">${escapeHTML(String(e?.message || 'Неизвестная ошибка'))}</p><button onclick="goBackFromDetail()" style="margin-top: 20px; background: #5b5bff; color: #fff; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">← Вернуться назад</button></div>`;
     }
