@@ -4324,7 +4324,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         disposed = true;
         writeProgress();
         controller.abort(); sourceController?.abort();
-        clearTimeout(idleTimer); clearTimeout(feedbackTimer);
+        clearTimeout(idleTimer); clearTimeout(feedbackTimer); clearTimeout(endTransitionTimer);
         releaseWake(); resetPreview();
         if (advertisedMedia) {
             for (const action of Object.keys(mediaHandlers)) try { navigator.mediaSession.setActionHandler(action,null); } catch (_) {}
