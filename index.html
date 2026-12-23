@@ -564,6 +564,8 @@
         .my-list-tabs { gap: 8px; padding: 0 16px 16px; }
 
         .bottom-nav {
+            position: relative;
+            z-index: 5;
             left: 12px; right: 12px; bottom: 12px; width: auto;
             height: 68px;
             padding: 7px;
@@ -1654,10 +1656,10 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         :root { --bg: #000000; }
         html, body { background: #000000 !important; }
         body { background-image: none !important; }
-        .screen { background-color: transparent !important; }
+        .screen, .screen.active { background: transparent !important; background-color: transparent !important; }
         #bg-canvas {
-            z-index: 0;
-            opacity: 0.9;
+            z-index: 1;
+            opacity: 1;
             pointer-events: none;
             contain: strict;
         }
