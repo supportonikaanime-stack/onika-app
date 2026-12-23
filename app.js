@@ -1343,10 +1343,10 @@ function renderEffectParticles(container, effectClass) {
 // ==========================================
 // 6. ПРЕДПРОСМОТР
 // ==========================================
-function startPreview(type, item) {
+function startPreview(type, item, isOwned = false) {
     if (isPreviewMode || !item) return;
     isPreviewMode = true;
-    previewItem = { type, item };
+    previewItem = { type, item, isOwned: isOwned === true };
     savedStats = JSON.parse(JSON.stringify(getStats()));
     savedStats._active_banner_url = ACTIVE_BANNER_URL;
     savedStats._active_title_data = ACTIVE_TITLE_DATA;
@@ -1366,15 +1366,27 @@ function startPreview(type, item) {
     const bar = document.getElementById('previewBar');
     const btn = document.getElementById('preview-btn-buy');
     if (!bar || !btn) return;
-    btn.textContent = item.price === 0 ? 'Получить' : `Купить и надеть · ${item.price}`;
-    btn.style.opacity = getStats().coins < item.price ? '0.5' : '1';
+    const stats = getStats();
+    const isOwnedBanner = type === 'banner' && isOwned === true;
+    const isActiveBanner = isOwnedBanner && String(stats.active_banner ?? '') === String(item.id);
+    btn.textContent = isActiveBanner
+        ? 'Установлен'
+        : isOwnedBanner
+            ? 'Надеть'
+            : item.price === 0
+                ? 'Получить'
+                : `Купить и надеть · ${item.price}`;
+    btn.disabled = isActiveBanner;
+    btn.style.opacity = isActiveBanner
+        ? '0.65'
+        : (!isOwnedBanner && Number(stats.coins || 0) < Number(item.price || 0) ? '0.5' : '1');
     bar.classList.add('active');
 }
 
-function startPreviewById(type, cacheKey) {
+function startPreviewById(type, cacheKey, isOwned = false) {
     const item = window._previewCache[cacheKey];
     if (!item) return;
-    startPreview(type, item);
+    startPreview(type, item, isOwned);
 }
 
 function renderPreviewCard() {
@@ -1423,17 +1435,27 @@ function cancelPreview() {
 
 async function executePreview() {
     if (!isPreviewMode || !previewItem) return;
-    const { type, item } = previewItem;
+    const { type, item, isOwned = false } = previewItem;
     const stats = getStats();
-    if (stats.coins < item.price) { showToast('Недостаточно монет!'); return; }
+    const isOwnedBanner = type === 'banner' && isOwned === true;
+    const isActiveBanner = isOwnedBanner && String(stats.active_banner ?? '') === String(item.id);
+    if (isActiveBanner) return;
+    if (!isOwnedBanner && Number(stats.coins || 0) < Number(item.price || 0)) {
+        showToast('Недостаточно монет!');
+        return;
+    }
     document.getElementById('previewBar')?.classList.remove('active');
     isPreviewMode = false;
     previewItem = null;
-    if (type === 'banner') await buyBanner(item.id, item.price);
-    else await buyItem(type, item.id, item.price);
+    if (type === 'banner') {
+        if (isOwnedBanner) await applyBanner(item.id, false);
+        else await buyBanner(item.id, item.price);
+    } else {
+        await buyItem(type, item.id, item.price);
+    }
     savedStats = null;
     switchTab('shop');
-    switchShopView('catalog');
+    switchShopView(type === 'banner' ? 'inventory' : 'catalog');
     await loadProfileData();
 }
 
@@ -1471,7 +1493,7 @@ async function renderBannersInShop(container) {
     try {
         const { data: banners } = await supabaseClient.from('banners').select('*');
         const { data: owned } = await supabaseClient.from('user_banners').select('banner_id').eq('user_id', MY_ID);
-        const ownedIds = new Set((owned || []).map(o => o.banner_id));
+        const ownedIds = new Set((owned || []).map(o => String(o.banner_id)));
         if (currentShopTab !== 'banners') return;
 
         let stats = getStats();
@@ -1490,16 +1512,18 @@ async function renderBannersInShop(container) {
             if (list.length === 0) return;
             html += `<div class="shop-category-header ${rarity.class}"><span style="color: ${rarity.color};">●</span> ${rarity.name}<span class="count">${list.length}</span></div>`;
             list.forEach(b => {
-                const isActive = stats.active_banner === b.id;
-                const isOwned = ownedIds.has(b.id);
+                const bannerId = Number(b.id);
+                if (!Number.isSafeInteger(bannerId) || bannerId <= 0) return;
+                const isActive = String(stats.active_banner ?? '') === String(bannerId);
+                const isOwned = ownedIds.has(String(bannerId));
                 let btnHtml = isActive
                     ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Установлен</div>`
                     : isOwned
-                        ? `<div style="font-size:12px; color:#ffd700; font-weight:bold; margin-top:5px;">Надеть</div>`
+                        ? `<button type="button" class="ripple-btn" aria-label="Надеть баннер ${escapeHTML(b.name)}" onclick="event.stopPropagation(); applyBanner(${bannerId});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
                         : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${b.price === 0 ? 'Получить' : b.price + ''}</div>`;
                 if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetBanner();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
                 const key = cachePreviewItem(b);
-                html += `<div class="shop-item" onclick="startPreviewById('banner', '${key}')"><div class="shop-img" style="background-image: url('${safeUrl(b.image_url)}')"></div><div class="shop-info"><div class="shop-name">${escapeHTML(b.name)}</div>${btnHtml}</div></div>`;
+                html += `<div class="shop-item" onclick="startPreviewById('banner', '${key}', ${isOwned})"><div class="shop-img" style="background-image: url('${safeUrl(b.image_url)}')"></div><div class="shop-info"><div class="shop-name">${escapeHTML(b.name)}</div>${btnHtml}</div></div>`;
             });
         });
         container.innerHTML = html || `<div style="grid-column: 1/-1; text-align: center; color: #888;">${currentShopView === 'inventory' ? 'В инвентаре пусто' : 'Пока нет баннеров'}</div>`;
@@ -1745,6 +1769,26 @@ async function buyBanner(bannerId) {
         switchShopView('inventory');
     } catch (error) {
         showToast(error.message === 'not_enough_coins' ? 'Недостаточно монет!' : 'Не удалось получить баннер');
+    }
+}
+
+async function applyBanner(bannerId, switchToInventory = true) {
+    const account = MY_ID;
+    const id = Number(bannerId);
+    if (!account || !supabaseClient) return false;
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        showToast('Некорректный баннер');
+        return false;
+    }
+    try {
+        if (!await oaEquipOwnedItem('banner', id) || account !== MY_ID) return false;
+        showToast('Баннер надет!');
+        if (switchToInventory) switchShopView('inventory');
+        return true;
+    } catch (error) {
+        console.error('Equip banner failed:', error);
+        showToast(error?.message === 'item_not_owned' ? 'Баннера нет в инвентаре' : 'Не удалось надеть баннер');
+        return false;
     }
 }
 
