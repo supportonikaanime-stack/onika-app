@@ -2906,7 +2906,8 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
     oaProgressSyncKeepalive = false;
     const operation = (async () => {
         const token = await oaPlayerProgressAccessToken(account);
-        if (!token || MY_ID !== account) return;
+        if (MY_ID !== account) return;
+        if (!token) throw new Error('Supabase session token unavailable');
 
         let firstBatch = true;
         while (MY_ID === account && pending.size) {
