@@ -28,7 +28,8 @@ export async function fetchCatalog(path: string): Promise<CatalogAnime[]> {
 
   const baseUrl = new URL(base);
   if (baseUrl.protocol !== "https:") throw new Error("Catalog API must use HTTPS");
-  const url = new URL(normalized, baseUrl.href.endsWith("/") ? baseUrl : new URL(baseUrl.href + "/"));
+  const url = new URL("/api/catalog", baseUrl);
+  url.searchParams.set("path", normalized);
   if (url.origin !== baseUrl.origin) throw new Error("Invalid API origin");
 
   const response = await fetch(url, {
