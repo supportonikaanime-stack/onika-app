@@ -5243,20 +5243,27 @@ function filterMyList(type, btn) {
 async function renderMyList() {
     const grid = document.getElementById('my-grid');
     if (!grid) return;
+    const renderVersion = (grid.oaRenderVersion || 0) + 1;
+    grid.oaRenderVersion = renderVersion;
+    const account = MY_ID;
+    const filter = currentMyListFilter;
     grid.innerHTML = Skeletons.cards(4);
-    if (!supabaseClient || !MY_ID) {
+    if (!supabaseClient || !account) {
         grid.innerHTML = '<div class="loading-text">Войдите, чтобы увидеть список</div>';
         return;
     }
+    const isCurrent = () => grid.oaRenderVersion === renderVersion && MY_ID === account && currentMyListFilter === filter;
     try {
-        let q = supabaseClient.from('user_lists').select('*').eq('user_id', MY_ID);
-        if (currentMyListFilter !== 'all') q = q.eq('status', currentMyListFilter);
+        let q = supabaseClient.from('user_lists').select('*').eq('user_id', account);
+        if (filter !== 'all') q = q.eq('status', filter);
         const { data: list, error } = await q;
+        if (!isCurrent()) return;
         if (error) throw error;
         if (!list || list.length === 0) { grid.innerHTML = '<div class="loading-text">Тут пусто</div>'; return; }
 
         const animeIds = list.map(l => getAnimeShikimoriId({ id: l.anime_id }));
         const cacheMap = await getCachedAnimeBatch(animeIds, true);
+        if (!isCurrent()) return;
 
         const ordered = [];
         const stillMissing = [];
@@ -5268,7 +5275,7 @@ async function renderMyList() {
             if (c?.title_ru && c.image_url && c.kind && c.contentRating) {
                 ordered.push({
                     id: f.anime_id, rawId: Number(rawId),
-                    title_ru: c.title_ru, title_raw: c.title_raw, title: c.title_ru,
+                    title_ru: c.title_ru, title_raw: c.title_en, title: c.title_ru,
                     year: c.year, episodes: c.episodes,
                     images: { jpg: { image_url: c.image_url } }, posterCandidates: c.posterCandidates,
                     description: c.description, genres: c.genres || [],
@@ -5283,9 +5290,11 @@ async function renderMyList() {
             const fetched = await processWithLimit(stillMissing, 4, async (id) => {
                 try { return await API.getDetails(id); } catch { return null; }
             });
+            if (!isCurrent()) return;
             fetched.filter(Boolean).forEach(d => ordered.push(d));
         }
 
+        if (!isCurrent()) return;
         grid.innerHTML = '';
         if (ordered.length === 0) {
             grid.innerHTML = '<div class="loading-text">Не удалось загрузить</div>';
@@ -5293,6 +5302,7 @@ async function renderMyList() {
         }
         ordered.forEach(anime => renderMyListCard(anime, grid));
     } catch (e) {
+        if (!isCurrent()) return;
         console.error(e);
         grid.innerHTML = '<div class="loading-text" style="color:#ff4444;">Ошибка</div>';
     }
