@@ -89,6 +89,61 @@ function hidePreloader() {
 // ==========================================
 // 1.1 АВТОРИЗАЦИЯ
 // ==========================================
+const OA_AUTH_TURNSTILE_SITE_KEY = '0x4AAAAAAG96RCAN_PeAF4a0';
+let oaAuthCaptchaWidgetId = null;
+let oaAuthCaptchaToken = '';
+
+function oaEnsureAuthCaptchaWidget() {
+    const container = document.getElementById('authCaptchaContainer');
+    if (!container || !window.turnstile || oaAuthCaptchaWidgetId !== null) return;
+
+    try {
+        oaAuthCaptchaWidgetId = window.turnstile.render(container, {
+            sitekey: OA_AUTH_TURNSTILE_SITE_KEY,
+            theme: 'dark',
+            language: 'ru',
+            callback(token) {
+                oaAuthCaptchaToken = typeof token === 'string' ? token : '';
+            },
+            'expired-callback'() {
+                oaAuthCaptchaToken = '';
+            },
+            'error-callback'() {
+                oaAuthCaptchaToken = '';
+                showAuthError('Проверка безопасности недоступна. Обновите страницу и попробуйте снова.');
+            }
+        });
+    } catch (error) {
+        oaAuthCaptchaWidgetId = null;
+        oaAuthCaptchaToken = '';
+        console.warn('Turnstile initialization failed:', error);
+        showAuthError('Проверка безопасности недоступна. Попробуйте позже.');
+    }
+}
+
+function oaResetAuthCaptcha() {
+    oaAuthCaptchaToken = '';
+    if (oaAuthCaptchaWidgetId === null || !window.turnstile) return;
+    try {
+        window.turnstile.reset(oaAuthCaptchaWidgetId);
+    } catch (error) {
+        console.warn('Turnstile reset failed:', error);
+    }
+}
+
+function oaRequireAuthCaptcha() {
+    if (!window.turnstile || oaAuthCaptchaWidgetId === null) {
+        oaEnsureAuthCaptchaWidget();
+        showAuthError('Проверка безопасности не загрузилась. Обновите страницу и попробуйте снова.');
+        return '';
+    }
+    if (!oaAuthCaptchaToken) {
+        showAuthError('Пройдите проверку безопасности перед продолжением');
+        return '';
+    }
+    return oaAuthCaptchaToken;
+}
+
 let authMode = 'login';
 
 function switchAuthTab(mode) {
@@ -98,6 +153,10 @@ function switchAuthTab(mode) {
     document.getElementById('form-login').style.display = mode === 'login' ? 'block' : 'none';
     document.getElementById('form-register').style.display = mode === 'register' ? 'block' : 'none';
     document.getElementById('form-verify').style.display = 'none';
+    const captchaContainer = document.getElementById('authCaptchaContainer');
+    if (captchaContainer) captchaContainer.style.display = 'flex';
+    oaResetAuthCaptcha();
+    oaEnsureAuthCaptchaWidget();
     showAuthError('');
 }
 
@@ -114,16 +173,23 @@ async function handleLogin() {
     const email = document.getElementById('login-email').value.trim();
     const password = document.getElementById('login-password').value;
     if (!email || !password) { showAuthError('Заполните все поля'); return; }
+    const captchaToken = oaRequireAuthCaptcha();
+    if (!captchaToken) return;
     const btn = document.getElementById('login-btn');
     btn.disabled = true; btn.textContent = 'Вход...'; showAuthError('');
     try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password,
+            options: { captchaToken }
+        });
         if (error) throw error;
         oaUseSession(data.session);
         hideAuthScreen();
     } catch {
         showAuthError('Неверный email или пароль');
     } finally {
+        oaResetAuthCaptcha();
         btn.disabled = false; btn.textContent = 'Войти';
     }
 }
@@ -138,6 +204,8 @@ async function handleRegister() {
     if (nickname.length > 12) { showAuthError('Никнейм должен быть не более 12 символов'); return; }
     if (!/^[a-zA-Z0-9_]+$/.test(nickname)) { showAuthError('Только латиница, цифры и _'); return; }
     if (password.length < 6) { showAuthError('Пароль должен быть не менее 6 символов'); return; }
+    const captchaToken = oaRequireAuthCaptcha();
+    if (!captchaToken) return;
     const btn = document.getElementById('register-btn');
     btn.disabled = true; btn.textContent = 'Проверка...'; showAuthError('');
     try {
@@ -148,7 +216,11 @@ async function handleRegister() {
             return;
         }
         btn.textContent = 'Регистрация...';
-        const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { nickname } } });
+        const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { nickname }, captchaToken }
+        });
         if (error) throw error;
         if (data.session) {
             oaUseSession(data.session);
@@ -159,11 +231,14 @@ async function handleRegister() {
         PENDING_VERIFY_EMAIL = email;
         document.getElementById('form-register').style.display = 'none';
         document.getElementById('form-verify').style.display = 'block';
+        const captchaContainer = document.getElementById('authCaptchaContainer');
+        if (captchaContainer) captchaContainer.style.display = 'none';
         document.getElementById('authError').classList.remove('active');
         showToast('Код отправлен на почту!');
     } catch (e) {
         showAuthError(e.message || 'Ошибка регистрации');
     } finally {
+        oaResetAuthCaptcha();
         btn.disabled = false; btn.textContent = 'Создать аккаунт';
     }
 }
@@ -200,6 +275,9 @@ function showAuthScreen(message = '') {
     document.getElementById('authPrompt').textContent = message;
     document.querySelectorAll('.screen, .bottom-nav').forEach(node => { node.inert = true; });
     dialog.classList.add('active');
+    const captchaContainer = document.getElementById('authCaptchaContainer');
+    if (captchaContainer) captchaContainer.style.display = 'flex';
+    oaEnsureAuthCaptchaWidget();
     const first = dialog.querySelector('#form-verify:not([style*="none"]) input') ||
         document.getElementById(authMode === 'register' ? 'reg-email' : 'login-email');
     first?.focus({preventScroll:true});
@@ -208,6 +286,7 @@ function hideAuthScreen() {
     const dialog = document.getElementById('authScreen');
     if (!dialog?.classList.contains('active')) return;
     if (dialog.contains(document.activeElement)) document.activeElement.blur();
+    oaResetAuthCaptcha();
     dialog.classList.remove('active');
     document.querySelectorAll('.screen, .bottom-nav').forEach(node => { node.inert = false; });
     if (oaAuthReturnFocus?.isConnected) oaAuthReturnFocus.focus({preventScroll:true});
