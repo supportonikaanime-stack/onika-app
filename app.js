@@ -3240,7 +3240,14 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
                     localChanged = true;
                 }
             }
-            if (localChanged) oaWritePersonal(OA_PLAYER_PROGRESS, local);
+            if (localChanged) {
+                oaWritePersonal(OA_PLAYER_PROGRESS, local);
+                try {
+                    if (document.getElementById('screen-home')?.classList.contains('active')) oaRenderContinueHome();
+                    if (document.getElementById('screen-history')?.classList.contains('active')) renderOaPlayerHistory();
+                    if (document.getElementById('screen-episodes')?.classList.contains('active')) renderEpisodesSelection();
+                } catch (error) { console.warn('Не удалось обновить сохранённый прогресс:', error); }
+            }
             oaProgressSyncRetryMs = 1000;
             if (useKeepalive) break;
         }
@@ -3330,7 +3337,11 @@ async function oaSyncPlayerProgress(account = MY_ID) {
             if (remoteKeys.has(key)) oaActivePlayer?.applyRemoteProgress?.(value.row);
         }
         oaProgressSyncRetryMs = 1000;
-        try { oaRenderContinueHome(); } catch (error) { console.warn('Не удалось обновить продолжение просмотра:', error); }
+        try {
+            oaRenderContinueHome();
+            if (document.getElementById('screen-history')?.classList.contains('active')) renderOaPlayerHistory();
+            if (document.getElementById('screen-episodes')?.classList.contains('active')) renderEpisodesSelection();
+        } catch (error) { console.warn('Не удалось обновить историю просмотра:', error); }
     })();
 
     oaProgressPullPromise = operation;
@@ -4180,7 +4191,14 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         setStatus(''); mediaSession('playing'); keepAwake(); refreshButtons();
     });
     on(video,'waiting',() => { xpPrev = null; if (!video.paused) setStatus('Буферизация…'); });
-    on(video,'pause',() => { xpPrev = null; flushPlaybackXP(true); writeProgress(); releaseWake(); refreshButtons(); });
+    on(video,'pause',() => {
+        xpPrev = null;
+        flushPlaybackXP(true);
+        writeProgress();
+        void oaFlushPlayerProgressSync(playbackAccount);
+        releaseWake();
+        refreshButtons();
+    });
     on(video,'durationchange',updateProgress);
     on(video,'timeupdate',() => {
         recordPlaybackXP();
