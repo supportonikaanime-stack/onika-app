@@ -83,3 +83,16 @@ p { color: var(--muted); line-height: 1.7; }
 .player-note { font-size:12px; }
 .back-link { display:inline-block; margin-bottom:14px; color:var(--gold); }
 .watch-title { font-size:clamp(26px,4vw,40px); margin-bottom:20px; }
+
+.filter-row { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+.button-secondary { color:var(--text); background:var(--surface-2); border:1px solid var(--line); }
+.button:disabled { opacity:.55; cursor:not-allowed; }
+.library-list { list-style:none; margin:0; padding:0; }
+.library-list li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid var(--line); }
+.library-list li:last-child { border-bottom:0; }
+.library-list a { color:var(--text); font-weight:700; }
+.library-list span { color:var(--muted); font-size:12px; }
+@media (max-width:760px) {
+  .library-list li { grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; }
+  .library-list li span:last-child { grid-column:1 / -1; }
+}
