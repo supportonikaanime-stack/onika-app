@@ -26,15 +26,17 @@ export async function fetchCatalog(path: string): Promise<CatalogAnime[]> {
     throw new Error("Unsupported catalog path");
   }
 
-  const url = new URL(normalized, base.endsWith("/") ? base : \`\${base}/\`);
-  if (url.origin !== new URL(base).origin) throw new Error("Invalid API origin");
+  const baseUrl = new URL(base);
+  if (baseUrl.protocol !== "https:") throw new Error("Catalog API must use HTTPS");
+  const url = new URL(normalized, baseUrl.href.endsWith("/") ? baseUrl : new URL(baseUrl.href + "/"));
+  if (url.origin !== baseUrl.origin) throw new Error("Invalid API origin");
 
   const response = await fetch(url, {
     headers: { Accept: "application/json" },
     next: { revalidate: 300 },
     signal: AbortSignal.timeout(8000)
   });
-  if (!response.ok) throw new Error(\`Catalog API returned \${response.status}\`);
+  if (!response.ok) throw new Error(`Catalog API returned ${response.status}`);
 
   const payload: unknown = await response.json();
   const parsed = z.array(animeSchema).safeParse(payload);
