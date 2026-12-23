@@ -4994,7 +4994,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
 async function rateAnime(animeId, rating) {
     if (!oaRequireAccount() || !supabaseClient) return false;
     const normalizedAnimeId = String(animeId ?? '').trim();
-    if (!/^[1-9]\\d{0,14}$/.test(normalizedAnimeId) || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    if (!/^[1-9]\d{0,14}$/.test(normalizedAnimeId) || !Number.isInteger(rating) || rating < 1 || rating > 5) {
         showToast('Некорректная оценка');
         return false;
     }
