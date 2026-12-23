@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-type Entry = { anime_id: string | number; status: string; rating: number | null };
+type AnimeCard = {
+  title_ru?: string | null;
+  title_en?: string | null;
+  poster_path?: string | null;
+  release_year?: number | null;
+  rating?: number | string | null;
+};
+type Entry = { anime_id: string | number; status: string; rating: number | null; anime?: AnimeCard | null };
 type ListResponse = { items?: Entry[]; nextOffset?: number | null };
 const filters = [
   ["all", "Всё"],
@@ -13,6 +20,10 @@ const filters = [
   ["favorite", "Избранное"],
   ["dropped", "Брошено"]
 ] as const;
+
+function animeId(value: string | number) {
+  return String(value).replace(/^shikimori_/, "");
+}
 
 export default function LibraryPage() {
   const [status, setStatus] = useState<(typeof filters)[number][0]>("all");
@@ -67,13 +78,26 @@ export default function LibraryPage() {
         : items.length === 0 ? <section className="panel"><h2>Здесь пока пусто</h2><p>Добавляй аниме в список из каталога.</p><Link className="button" href="/catalog">Открыть каталог</Link></section>
         : <section className="panel">
             <ul className="library-list">
-              {items.map((item, index) => (
-                <li key={String(item.anime_id)}>
-                  <Link href={`/anime/${encodeURIComponent(String(item.anime_id).replace(/^shikimori_/, ""))}`}>Аниме #{String(item.anime_id).replace(/^shikimori_/, "")}</Link>
-                  <span>{filters.find(([value]) => value === item.status)?.[1] ?? item.status}</span>
-                  <span>{item.rating ? `Оценка: ${item.rating}` : "Без оценки"}</span>
-                </li>
-              ))}
+              {items.map((item) => {
+                const id = animeId(item.anime_id);
+                const title = item.anime?.title_ru || item.anime?.title_en || `Аниме #${id}`;
+                const poster = item.anime?.poster_path;
+                const safePoster = poster && /^https:\/\/[^^\s"'()]+$/i.test(poster) ? poster : null;
+                return (
+                  <li key={id}>
+                    <Link className="library-entry" href={`/anime/${encodeURIComponent(id)}`}>
+                      {safePoster ? <img src={safePoster} alt={`Постер: ${title}`} loading="lazy" /> : <span className="library-poster-placeholder" aria-hidden="true">◈</span>}
+                      <span className="library-entry-copy">
+                        <strong>{title}</strong>
+                        {item.anime?.title_en && item.anime.title_en !== title && <small>{item.anime.title_en}</small>}
+                        {item.anime?.release_year && <small>{item.anime.release_year}</small>}
+                      </span>
+                    </Link>
+                    <span>{filters.find(([value]) => value === item.status)?.[1] ?? item.status}</span>
+                    <span>{item.rating ? `Оценка: ${item.rating}` : "Без оценки"}</span>
+                  </li>
+                );
+              })}
             </ul>
             {nextOffset !== null && <button className="button" disabled={loading} onClick={() => void load(status, nextOffset, true)}>{loading ? "Загрузка…" : "Показать ещё"}</button>}
           </section>}
