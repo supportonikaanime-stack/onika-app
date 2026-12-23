@@ -2955,7 +2955,7 @@ function renderOaPlayerHistory() {
     document.getElementById('oa-history-back').textContent = oaHistoryFromHome ? '← На главную' : '← В профиль';
     if (!section) return;
     const rows = Object.values(oaProgress()).filter(row => row?.animeId && row.title && row.releaseKey != null)
-        .sort((a, b) => (b.updated || 0) - (a.updated || 0));
+        .sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 100);
     const seen = new Set();
     section.replaceChildren();
     section.hidden = !rows.length;
@@ -2964,8 +2964,9 @@ function renderOaPlayerHistory() {
     heading.textContent = 'Просмотры в OnikaPlayer';
     section.append(heading);
     for (const row of rows) {
-        if (seen.has(String(row.animeId))) continue;
-        seen.add(String(row.animeId));
+        const episodeKey = JSON.stringify([String(row.animeId), String(row.releaseKey), String(row.ordinal)]);
+        if (seen.has(episodeKey)) continue;
+        seen.add(episodeKey);
         const button = document.createElement('button');
         button.type = 'button';
         const title = document.createElement('strong');
@@ -3510,6 +3511,11 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     const status = byId('watch-status');
     const quality = byId('watch-quality');
     const drawer = byId('watch-drawer');
+    const endCard = find('.oa-end-card');
+    const endMessage = find('.oa-end-message');
+    const nextEpisodeButton = find('[data-control="next-episode"]');
+    const chooseEpisodesButton = find('[data-control="choose-episodes"]');
+    const replayEpisodeButton = find('[data-control="replay-episode"]');
     const episodeButton = byId('watch-episodes');
     byId('watch-title').textContent = title;
     byId('watch-episode-label').textContent = `${ordinal} серия`;
@@ -3520,8 +3526,9 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     let disposed = false, loaded = false, seekingBar = false, wantedPosition = saved?.done ? 0 : Math.max(0, Number(saved?.position) || 0);
     let latestProgressStamp = Number(saved?.updated) || 0;
     let sessionStarted = false, done = Boolean(saved?.done), lastSaved = 0;
+    let completionHandled = false, endTransitionTimer = null;
     const xpAccount = playbackAccount, xpAnime = getAnimeShikimoriId(anime), xpEpisode = Number(ordinal);
-    let xpPrev = null, xpIntervals = [], xpSkips = [], xpMs = 0;
+    let xpPrev = null, xpIntervals = [], xpSkips = [], xpMs = 0, viewedIntervals = [];
     let idleTimer, feedbackTimer, wake, wakePending = false, gesture, tap, activeSegment, openDrawer = '';
     const skipped = new Set();
     let advertisedMedia = false;
@@ -3557,13 +3564,21 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         if (!sessionStarted || !playbackAccount || MY_ID !== playbackAccount) return;
         const progress = oaProgress();
         const updated = Date.now();
-        progress[key] = {position:Math.max(0,position() || 0), duration:duration() || Number(saved?.duration) || 0, done, kind:xpMeta?.kind, status:xpMeta?.status, total:xpMeta?.episodes, updated, ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
+        const total = duration() || Number(saved?.duration) || 0;
+        const currentPosition = done && total > 0 ? total : Math.max(0, position() || 0);
+        progress[key] = {position:currentPosition, duration:total, done, kind:xpMeta?.kind, status:xpMeta?.status, total:xpMeta?.episodes, updated, ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
         latestProgressStamp = updated;
         const rows = Object.entries(progress).sort((x,y) => y[1].updated - x[1].updated);
         oaWritePersonal(OA_PLAYER_PROGRESS,Object.fromEntries(rows.slice(0,600)));
         oaQueuePlayerProgressSync(playbackAccount, progress[key]);
         lastSaved = Date.now();
         flushPlaybackXP(false);
+        if (video.paused || done) {
+            try {
+                if (document.getElementById('screen-home')?.classList.contains('active')) oaRenderContinueHome();
+                if (document.getElementById('screen-history')?.classList.contains('active')) renderOaPlayerHistory();
+            } catch (error) { console.warn('Не удалось обновить историю просмотра:', error); }
+        }
     }
     function recordPlaybackXP() {
         if (!xpAccount || xpAccount !== MY_ID) return;
@@ -3579,6 +3594,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         const last = xpIntervals.at(-1);
         if (last && last[1] === a && b-last[0] <= 1300) last[1] = b;
         else xpIntervals.push([a,b]);
+        viewedIntervals.push([a,b]);
         xpMs += wall;
         flushPlaybackXP(false);
     }
@@ -3596,12 +3612,70 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         xpIntervals = []; xpMs = 0;
         oaQueueXP(xpAccount,payload);
     }
-    function goEpisode(direction, play = true) {
-        if (currentIndex < 0) return;
-        for (let i = currentIndex + direction; i >= 0 && i < episodeList.length; i += direction) {
-            const next = episodeList[i];
-            if (next.streams.length) { openAniLibertyPlayer(next.streams,next.ordinal,next.item,play); return; }
+    function findPlayableEpisodeIndex(direction = 1) {
+        let start = currentIndex;
+        if (start < 0 && direction > 0) {
+            const currentNumber = Number(ordinal);
+            if (Number.isFinite(currentNumber)) {
+                return episodeList.findIndex(entry => Number(entry.ordinal) > currentNumber && entry.streams.length > 0);
+            }
         }
+        if (start < 0) return -1;
+        for (let index = start + direction; index >= 0 && index < episodeList.length; index += direction) {
+            if (episodeList[index].streams.length) return index;
+        }
+        return -1;
+    }
+    function goEpisode(direction, play = true) {
+        const index = findPlayableEpisodeIndex(direction);
+        if (index < 0) return false;
+        const next = episodeList[index];
+        openAniLibertyPlayer(next.streams,next.ordinal,next.item,play);
+        return true;
+    }
+    function watchedCoverage() {
+        const total = duration();
+        if (!total || !viewedIntervals.length) return 0;
+        const sorted = viewedIntervals.slice().sort((left,right) => left[0] - right[0]);
+        let covered = 0, start = sorted[0][0], end = sorted[0][1];
+        for (let index = 1; index < sorted.length; index++) {
+            const span = sorted[index];
+            if (span[0] <= end) end = Math.max(end, span[1]);
+            else { covered += end - start; start = span[0]; end = span[1]; }
+        }
+        covered += end - start;
+        return Math.max(0, Math.min(1, covered / (total * 10)));
+    }
+    function showEpisodeEndCard(completed) {
+        const hasNext = findPlayableEpisodeIndex(1) >= 0;
+        endMessage.textContent = completed
+            ? 'Просмотр серии сохранён в истории.'
+            : 'Серия завершилась, но просмотрено меньше 80%. Прогресс сохранён без отметки «Просмотрено».';
+        nextEpisodeButton.hidden = !hasNext;
+        nextEpisodeButton.textContent = prefs.next && hasNext
+            ? 'Следующая серия · автопереход через 5 сек.'
+            : 'Следующая серия';
+        endCard.hidden = false;
+        stage.classList.remove('oa-idle');
+        clearTimeout(idleTimer);
+        reveal();
+        if (prefs.next && hasNext) {
+            endTransitionTimer = setTimeout(() => {
+                if (disposed || endCard.hidden) return;
+                endCard.hidden = true;
+                if (!goEpisode(1, true)) showEpisodeEndCard(completed);
+            }, 5000);
+        }
+    }
+    function finishEpisode() {
+        if (completionHandled || disposed) return;
+        completionHandled = true;
+        flushPlaybackXP(true);
+        if (watchedCoverage() >= 0.8) done = true;
+        writeProgress();
+        renderDrawer();
+        void oaFlushPlayerProgressSync(playbackAccount);
+        showEpisodeEndCard(done);
     }
     function renderDrawer() {
         episodeButton.setAttribute('aria-expanded',String(openDrawer === 'episodes'));
@@ -4015,6 +4089,23 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
 
     on(control('play'),'click',toggle);
     on(control('center'),'click',toggle);
+    on(nextEpisodeButton,'click',() => {
+        clearTimeout(endTransitionTimer);
+        endCard.hidden = true;
+        if (!goEpisode(1, true)) { setDrawer('episodes'); episodeButton.focus({preventScroll:true}); }
+    });
+    on(chooseEpisodesButton,'click',() => {
+        clearTimeout(endTransitionTimer);
+        endCard.hidden = true;
+        selectDrawer('episodes');
+        episodeButton.focus({preventScroll:true});
+    });
+    on(replayEpisodeButton,'click',() => {
+        clearTimeout(endTransitionTimer);
+        endCard.hidden = true;
+        seek(0);
+        play();
+    });
     on(control('back'),'click',closeAniLibertyPlayer);
     for (const [name,delta] of [['rewind',-10],['forward',10]]) {
         on(control(name),'click',() => {
@@ -4091,10 +4182,16 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     on(video,'waiting',() => { xpPrev = null; if (!video.paused) setStatus('Буферизация…'); });
     on(video,'pause',() => { xpPrev = null; flushPlaybackXP(true); writeProgress(); releaseWake(); refreshButtons(); });
     on(video,'durationchange',updateProgress);
-    on(video,'timeupdate',() => { recordPlaybackXP(); updateProgress(); if (sessionStarted && Date.now()-lastSaved>4000) writeProgress(); });
+    on(video,'timeupdate',() => {
+        recordPlaybackXP();
+        updateProgress();
+        if (sessionStarted && Date.now()-lastSaved>4000) writeProgress();
+        if (!completionHandled && !video.seeking && duration() > 0 &&
+            video.currentTime >= duration() - 0.75 && watchedCoverage() >= 0.8) finishEpisode();
+    });
     on(video,'seeking',() => { xpPrev = null; });
     on(video,'seeked',writeProgress);
-    on(video,'ended',() => { done = true; flushPlaybackXP(true); writeProgress(); renderDrawer(); if (prefs.next) goEpisode(1); });
+    on(video,'ended',finishEpisode);
     on(window,'pagehide',() => {
         flushPlaybackXP(true);
         writeProgress();
