@@ -75,6 +75,7 @@ export function AnimePlayer({ animeId, title }: { animeId: string; title: string
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
   const [accountReady, setAccountReady] = useState(false);
+  const [savedProgress, setSavedProgress] = useState<Array<{ releaseKey: string; ordinal: string; position: number; done: boolean }>>([]);
 
   const selectedStream = useMemo(() => episode?.streams.find((stream) => stream.url === streamUrl), [episode, streamUrl]);
 
@@ -155,8 +156,14 @@ export function AnimePlayer({ animeId, title }: { animeId: string; title: string
     void fetch("/api/player-progress", { cache: "no-store" }).then(async (response) => {
       if (response.status === 401) return;
       if (!response.ok) throw new Error("Progress unavailable");
-      const data = await response.json() as { items?: unknown[] };
-      if (active && Array.isArray(data.items)) setAccountReady(true);
+      const data = await response.json() as { items?: Array<{ releaseKey?: unknown; ordinal?: unknown; position?: unknown; done?: unknown }> };
+      if (active && Array.isArray(data.items)) {
+        setAccountReady(true);
+        setSavedProgress(data.items.flatMap((item) => {
+          if (typeof item.releaseKey !== "string" || (typeof item.ordinal !== "string" && typeof item.ordinal !== "number") || typeof item.position !== "number" || !Number.isFinite(item.position)) return [];
+          return [{ releaseKey: item.releaseKey, ordinal: String(item.ordinal), position: Math.max(0, item.position), done: item.done === true }];
+        }));
+      }
     }).catch(() => undefined);
     return () => { active = false; };
   }, []);
@@ -187,6 +194,13 @@ export function AnimePlayer({ animeId, title }: { animeId: string; title: string
       setPosition(video.currentTime || 0);
       setDuration(Number.isFinite(video.duration) ? video.duration : 0);
     };
+    const onLoadedMetadata = () => {
+      const saved = savedProgress.find((item) => item.releaseKey === releaseKey && item.ordinal === episode?.ordinal && !item.done);
+      if (saved && saved.position > 5 && saved.position < (Number.isFinite(video.duration) ? video.duration - 10 : 86400)) {
+        video.currentTime = saved.position;
+      }
+    };
+    video.addEventListener("loadedmetadata", onLoadedMetadata);
     const timer = window.setInterval(() => {
       if (!video.paused && !video.ended) void saveProgress();
     }, 10000);
@@ -200,8 +214,9 @@ export function AnimePlayer({ animeId, title }: { animeId: string; title: string
       video.removeEventListener("timeupdate", onTime);
       video.removeEventListener("pause", onPause);
       video.removeEventListener("ended", onEnded);
+      video.removeEventListener("loadedmetadata", onLoadedMetadata);
     };
-  }, [accountReady, saveProgress]);
+  }, [accountReady, episode?.ordinal, releaseKey, savedProgress, saveProgress]);
 
   return (
     <section className="player-panel panel">
