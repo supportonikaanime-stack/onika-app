@@ -82,6 +82,17 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const requestOrigin = request.headers.get("origin");
+  const configuredOrigin = process.env.ONIKA_WEB_ORIGIN;
+  if (configuredOrigin) {
+    try {
+      if (!requestOrigin || new URL(requestOrigin).origin !== new URL(configuredOrigin).origin) {
+        return NextResponse.json({ error: "origin_not_allowed" }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ error: "origin_not_allowed" }, { status: 403 });
+    }
+  }
   const input = await request.json().catch(() => null);
   const parsed = saveSchema.safeParse(input);
   if (!parsed.success) {
