@@ -2944,7 +2944,14 @@ function renderEpisodesSelection() {
         const error = document.createElement('div');
         error.className = 'oa-al-error';
         error.textContent = 'Не удалось загрузить серии. ' + (oaEpisodeError || 'Попробуйте ещё раз.');
-        c.replaceChildren(error);
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'oa-al-retry';
+        retry.textContent = 'Повторить загрузку';
+        retry.addEventListener('click', () => {
+            if (currentAniLibertyRelease) void loadAniLibertyRelease(currentAniLibertyRelease);
+        });
+        c.replaceChildren(error, retry);
         return;
     }
     if (!currentAniLibertyEpisodes.length) {
