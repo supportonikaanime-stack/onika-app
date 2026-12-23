@@ -2644,7 +2644,7 @@ function seasonNumberFromText(value) {
     const text = String(value ?? '').toLowerCase().replace(/[‐‑‒–—]/g, '-');
     const ordinals = { first:1, second:2, third:3, fourth:4, fifth:5, sixth:6, seventh:7, eighth:8, ninth:9, tenth:10,
         первый:1, первая:1, второй:2, вторая:2, третий:3, третья:3, четвертый:4, четвёртый:4, четвертая:4, четвёртая:4, пятый:5, пятая:5 };
-    let m = text.match(/\b(?:season|series|сезон)\s*#?\s*(\d{1,2})\b/i)
+    let m = text.match(/(?:^|[^a-zа-яё])(?:season|series|сезон)\s*#?\s*(\d{1,2})\b/i)
         || text.match(/\b(\d{1,2})(?:st|nd|rd|th)?[\s._-]*(?:season|series)\b/i)
         || text.match(/(?:^|\s)(\d{1,2})\s*[- ]?(?:й|ый|ой|я)?\s*сезон(?:\s|$)/i)
         || text.match(/\b(?:s|season)[\s._-]?(\d{1,2})\b/i)
