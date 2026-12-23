@@ -22,7 +22,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@900&display=swap');
         
-        :root { --bg: #0a0a0f; --card: #1a1a20; --primary: #5b5bff; --text: #fff; --muted: #888; --nav-h: 65px; }
+        :root { --bg: #0a0a0f; --card: #1a1a20; --primary: #C50337; --text: #fff; --muted: #888; --nav-h: 65px; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         
         #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; opacity: 0.4; background: transparent; }
@@ -58,10 +58,10 @@
             backdrop-filter: blur(14px) saturate(140%);
             -webkit-backdrop-filter: blur(14px) saturate(140%);
             box-shadow:
-                0 0 12px rgba(123,104,238,0.45),
-                0 0 24px rgba(100,149,237,0.25),
-                inset 0 0 14px rgba(123,104,238,0.18),
-                inset 0 0 24px rgba(100,149,237,0.10);
+                0 0 12px rgba(197,3,55,0.45),
+                0 0 24px rgba(255,120,155,0.25),
+                inset 0 0 14px rgba(197,3,55,0.18),
+                inset 0 0 24px rgba(255,120,155,0.10);
         }
         .xp-capsule::before {
             content: '';
@@ -69,7 +69,7 @@
             inset: 0;
             border-radius: inherit;
             padding: 1px;
-            background: linear-gradient(90deg, #7B68EE, #6495ED, #7B68EE);
+            background: linear-gradient(90deg, #C50337, #ff789b, #C50337);
             -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
             -webkit-mask-composite: xor;
                     mask-composite: exclude;
@@ -98,7 +98,7 @@
         @keyframes overlayFade { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; backdrop-filter: blur(5px); } }
         @keyframes toastIn { 0% { opacity: 0; transform: translate(-50%, 30px) scale(0.9); } 60% { opacity: 1; transform: translate(-50%, -4px) scale(1.02); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
         @keyframes toastOut { to { opacity: 0; transform: translate(-50%, 20px) scale(0.95); } }
-        @keyframes xpPulse { 0%,100% { box-shadow: 0 0 8px rgba(123,104,238,0.5); } 50% { box-shadow: 0 0 16px rgba(100,149,237,0.9); } }
+        @keyframes xpPulse { 0%,100% { box-shadow: 0 0 8px rgba(197,3,55,0.5); } 50% { box-shadow: 0 0 16px rgba(255,120,155,0.9); } }
         @keyframes kenBurns { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.1) translate(-1%, -0.5%); } }
         @keyframes textPulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
         @keyframes heroProgress { from { width: 0%; } to { width: 100%; } }
@@ -138,7 +138,7 @@
         .auth-screen.active { display: flex; }
         .auth-screen .auth-box { max-height: 100%; overflow: auto; }
         button.auth-tab { border: 0; background: transparent; font: inherit; font-weight: 700; }
-        button.auth-tab.active { background: #5b5bff; }
+        button.auth-tab.active { background: #C50337; }
         .auth-prompt { color: #ebdfff; text-align: center; font-size: 14px; margin: 0 0 16px; }
         .auth-prompt:empty { display: none; }
         .auth-guest, .oa-guest-comment { min-height: 44px; padding: 8px 14px; border: 1px solid #ffffff30; border-radius: 12px; background: #252238; color: #eee4ff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -146,19 +146,19 @@
         .oa-guest-comment { margin: 0 0 14px; }
         #oa-guest-login[hidden], #section-continue[hidden] { display: none !important; }
         .auth-box { width: 100%; max-width: 400px; background: #14141f; border-radius: 24px; padding: 30px 24px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 20px 60px rgba(0,0,0,0.6); animation: modalPop 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
-        .auth-logo { text-align: center; font-size: 32px; font-weight: 900; margin-bottom: 24px; background: linear-gradient(90deg, #5b5bff, #b44aff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .auth-logo { text-align: center; font-size: 32px; font-weight: 900; margin-bottom: 24px; background: linear-gradient(90deg, #C50337, #92072f); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
         .auth-tabs { display: flex; background: #0f0f16; border-radius: 12px; padding: 4px; margin-bottom: 20px; }
         .auth-tab { flex: 1; padding: 12px; text-align: center; border-radius: 9px; font-size: 14px; font-weight: 700; color: #888; cursor: pointer; transition: 0.2s; }
-        .auth-tab.active { background: #5b5bff; color: #fff; }
+        .auth-tab.active { background: #C50337; color: #fff; }
         .auth-input { width: 100%; background: #0f0f16; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 16px; color: #fff; font-size: 15px; outline: none; margin-bottom: 12px; transition: border-color 0.2s; }
-        .auth-input:focus { border-color: #5b5bff; }
-        .auth-btn { width: 100%; background: linear-gradient(90deg, #5b5bff, #7d7dff); color: #fff; border: none; border-radius: 12px; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; transition: 0.2s; }
+        .auth-input:focus { border-color: #C50337; }
+        .auth-btn { width: 100%; background: linear-gradient(90deg, #C50337, #ff789b); color: #fff; border: none; border-radius: 12px; padding: 16px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; transition: 0.2s; }
         .auth-btn:active { transform: scale(0.97); }
         .auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .auth-error { background: rgba(255,45,120,0.15); border: 1px solid rgba(255,45,120,0.4); color: #ff6688; padding: 10px 14px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; display: none; }
         .auth-error.active { display: block; }
         .auth-footer { text-align: center; color: #888; font-size: 13px; margin-top: 20px; line-height: 1.5; }
-        .auth-link { color: #5b5bff; font-weight: 700; cursor: pointer; text-decoration: underline; }
+        .auth-link { color: #C50337; font-weight: 700; cursor: pointer; text-decoration: underline; }
 
         .hero-section { 
             position: relative; 
@@ -192,7 +192,7 @@
         .oa-notification-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 16px; background: #14141f; border-bottom: 1px solid rgba(255,255,255,.08); z-index: 1; }
         .oa-notification-head h3 { margin: 0; font-size: 16px; }
         .oa-notification-actions { display: flex; gap: 8px; }
-        .oa-notification-actions button, .oa-notification-item button { border: 0; background: transparent; color: #c4b5fd; cursor: pointer; font: inherit; }
+        .oa-notification-actions button, .oa-notification-item button { border: 0; background: transparent; color: #ff9ab3; cursor: pointer; font: inherit; }
         .oa-notification-list { padding: 8px 12px 12px; }
         .oa-notification-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; line-height: 1.4; }
         .oa-notification-item:last-child { border-bottom: 0; }
@@ -214,8 +214,8 @@
         
         .btn-icon-heart { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff; width: 56px; height: 56px; border-radius: 14px; display: flex; justify-content: center; align-items: center; cursor: pointer; flex-shrink: 0; }
         .btn-icon-heart svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-        .btn-icon-heart.faved { background: rgba(91,91,255,0.2); border-color: rgba(91,91,255,0.5); color: #5b5bff; }
-        .btn-icon-heart.faved svg { fill: #5b5bff; stroke: #5b5bff; }
+        .btn-icon-heart.faved { background: rgba(197,3,55,0.2); border-color: rgba(197,3,55,0.5); color: #C50337; }
+        .btn-icon-heart.faved svg { fill: #C50337; stroke: #C50337; }
         
         .content-section { padding: 20px 0; opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
         .content-section.fade-in-section { animation: sectionFadeUp 0.6s ease forwards; }
@@ -241,7 +241,7 @@
             white-space: nowrap; cursor: pointer; transition: 0.2s; 
             display: flex; align-items: center; gap: 6px; flex-shrink: 0; 
         }
-        .filter-btn.active { background: rgba(91,91,255,0.15); border-color: #5b5bff; color: #a29bfe; }
+        .filter-btn.active { background: rgba(197,3,55,0.15); border-color: #C50337; color: #ff789b; }
         
         .genre-pill { 
             background: #14141f; border: 1px solid rgba(255,255,255,0.05); color: #ccc; 
@@ -249,7 +249,7 @@
             white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 8px; 
             flex-shrink: 0; 
         }
-        .genre-pill.active { background: #2a2a3e; color: #fff; border-color: #5b5bff; }
+        .genre-pill.active { background: #2a2a3e; color: #fff; border-color: #C50337; }
         .genre-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #2ecc71; }
 
         #filters-wrapper { overflow: hidden; transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, margin 0.3s ease; max-height: 600px; opacity: 1; }
@@ -261,7 +261,7 @@
         .catalog-card-title { position: absolute; bottom: 0; left: 0; width: 100%; padding: 30px 10px 10px 10px; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.6) 60%, transparent 100%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .filter-option-btn { background: #1a1a20; border: 1px solid rgba(255,255,255,0.05); color: #fff; padding: 15px; border-radius: 12px; text-align: left; font-size: 15px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 12px; }
-        .filter-option-btn.active { background: rgba(91,91,255,0.2); border-color: #5b5bff; }
+        .filter-option-btn.active { background: rgba(197,3,55,0.2); border-color: #C50337; }
         .filter-option-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
         /* Anime detail page: compact, readable mobile hierarchy */
@@ -291,15 +291,15 @@
 
         .my-list-tabs { display: flex; gap: 10px; padding: 0 20px 15px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .my-list-tab { background: #14141f; border: 1px solid rgba(255,255,255,0.05); color: #888; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform 0.1s ease; flex-shrink: 0; }
-        .my-list-tab.active { background: #5b5bff; color: #fff; border-color: #5b5bff; }
+        .my-list-tab.active { background: #C50337; color: #fff; border-color: #C50337; }
 
         .friends-search { display: flex; gap: 10px; padding: 0 20px 20px; }
         .friends-search input { flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px; color: #fff; font-size: 15px; outline: none; }
-        .friends-search button { background: #5b5bff; border: none; border-radius: 12px; padding: 0 20px; color: #fff; font-weight: 700; cursor: pointer; }
+        .friends-search button { background: #C50337; border: none; border-radius: 12px; padding: 0 20px; color: #fff; font-weight: 700; cursor: pointer; }
         
         .friend-card { display: flex; align-items: center; gap: 15px; background: #14141f; border-radius: 16px; padding: 15px; margin: 0 20px 10px; border: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: transform 0.2s, border-color 0.2s, background 0.2s; }
         .friend-card:active { transform: scale(0.98); background: #1a1a24; }
-        .friend-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #5b5bff, #b44aff); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #fff; overflow: hidden; }
+        .friend-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #C50337, #92072f); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: #fff; overflow: hidden; }
         .friend-avatar img { width: 100%; height: 100%; object-fit: cover; }
         .friend-info h3 { font-size: 16px; color: #fff; margin-bottom: 2px; }
         .friend-info p { font-size: 12px; color: #888; }
@@ -333,11 +333,11 @@
         @keyframes titleShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
 
         .animated-title[data-title="gold"] .title-text { background-image: linear-gradient(90deg, #ffd700, #fff6b0, #ffd700, #b8860b, #ffd700); }
-        .animated-title[data-title="neon"] .title-text { background-image: linear-gradient(90deg, #00f5ff, #5b5bff, #b44aff, #00f5ff); }
+        .animated-title[data-title="neon"] .title-text { background-image: linear-gradient(90deg, #00f5ff, #C50337, #92072f, #00f5ff); }
         .animated-title[data-title="sakura"] .title-text { background-image: linear-gradient(90deg, #ffb7c5, #ff69b4, #ffb7c5, #ff1493); }
-        .animated-title[data-title="cosmic"] .title-text { background-image: linear-gradient(90deg, #b44aff, #5b5bff, #00f5ff, #b44aff); }
+        .animated-title[data-title="cosmic"] .title-text { background-image: linear-gradient(90deg, #92072f, #C50337, #00f5ff, #92072f); }
         .animated-title[data-title="blood"] .title-text { background-image: linear-gradient(90deg, #ff2d78, #8b0000, #ff2d78, #ff0044); }
-        .animated-title[data-title="galaxy"] .title-text { background-image: linear-gradient(90deg, #1a0b2e, #5b5bff, #b44aff, #ff2d78, #1a0b2e); }
+        .animated-title[data-title="galaxy"] .title-text { background-image: linear-gradient(90deg, #1a0b2e, #C50337, #92072f, #ff2d78, #1a0b2e); }
 
         .coin-balance { background: rgba(255, 215, 0, 0.15); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 12px; padding: 6px 15px; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #ffd700; font-weight: bold; font-size: 16px; backdrop-filter: blur(5px); }
         .coin-balance svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -350,9 +350,9 @@
         .level-number { position: absolute; z-index: 2; font-size: 22px; font-weight: 900; font-family: 'Nunito', sans-serif; line-height: 1; display: flex; align-items: center; justify-content: center; color: #000000; top: 45%; left: 75%; transform: translate(-50%, -50%); }
         .level-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
         .level-title { font-size: 12px; color: #fff; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
-        .level-title .rank { color: #b44aff; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 10px rgba(180, 74, 255, 0.8); font-size: 14px;}
+        .level-title .rank { color: #92072f; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 10px rgba(180, 74, 255, 0.8); font-size: 14px;}
         .xp-bar-container { width: 100%; height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin-bottom: 6px; border: 1px solid rgba(255,255,255,0.05); }
-        .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #7B68EE, #6495ED); border-radius: 4px; animation: xpPulse 2s ease-in-out infinite; }
+        .xp-bar-fill { height: 100%; background: linear-gradient(90deg, #C50337, #ff789b); border-radius: 4px; animation: xpPulse 2s ease-in-out infinite; }
         .xp-text { font-size: 12px; color: #aaa; text-align: right; font-weight: 600; }
         
         .profile-tabs { display: flex; background: #14141f; border-radius: 15px; padding: 5px; margin-top: 15px; border: 1px solid rgba(255,255,255,0.05); }
@@ -388,7 +388,7 @@
         .shop-tabs { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 15px; margin-top: 10px; }
         .shop-tabs::-webkit-scrollbar { display: none; }
         .shop-tab { background: #14141f; border: 1px solid rgba(255,255,255,0.05); color: #888; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: 0.2s; }
-        .shop-tab.active { background: #5b5bff; color: #fff; border-color: #5b5bff; }
+        .shop-tab.active { background: #C50337; color: #fff; border-color: #C50337; }
 
         .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
         .shop-item { background: #1a1a20; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; cursor: pointer; transition: transform 0.2s, box-shadow 0.3s; }
@@ -418,7 +418,7 @@
         .modal-title { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 5px; }
         .modal-subtitle { font-size: 14px; color: #888; margin-bottom: 20px; word-wrap: break-word; line-height: 1.4; }
         .modal-xp-bar { width: 100%; height: 10px; background: #333; border-radius: 5px; overflow: hidden; margin-bottom: 10px; }
-        .modal-xp-fill { height: 100%; background: linear-gradient(90deg, #7B68EE, #6495ED); border-radius: 5px; box-shadow: 0 0 10px rgba(100,149,237,0.7); }
+        .modal-xp-fill { height: 100%; background: linear-gradient(90deg, #C50337, #ff789b); border-radius: 5px; box-shadow: 0 0 10px rgba(255,120,155,0.7); }
         .modal-xp-text { font-size: 12px; color: #aaa; text-align: right; margin-bottom: 20px; }
         .modal-desc { font-size: 14px; color: #ccc; line-height: 1.5; background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; text-align: left; }
         
@@ -436,7 +436,7 @@
         .ach-list-info h4 { font-size: 14px; color: #fff; margin-bottom: 2px; }
         .ach-list-info p { font-size: 11px; color: #aaa; margin-bottom: 4px; }
         .ach-progress-mini { width: 100%; height: 4px; background: #333; border-radius: 2px; overflow: hidden; margin-top: 4px; }
-        .ach-progress-mini div { height: 100%; background: #5b5bff; border-radius: 2px; }
+        .ach-progress-mini div { height: 100%; background: #C50337; border-radius: 2px; }
         .ach-reward-badge { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: bold; color: #ffd700; margin-top: 5px; }
         .ach-status-icon { font-size: 20px; margin-left: 10px; flex-shrink: 0; }
 
@@ -448,7 +448,7 @@
         .ach-category-header.epic { border-bottom-color: rgba(180, 74, 255, 0.3); }
         .ach-category-header.legendary { border-bottom-color: rgba(255, 215, 0, 0.3); }
         
-        .level-up-popup { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #1a1a2e, #5b5bff); padding: 15px 30px; border-radius: 50px; display: flex; align-items: center; gap: 15px; box-shadow: 0 10px 30px rgba(91, 91, 255, 0.5); z-index: 20000; transition: top 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); width: 90%; max-width: 350px; }
+        .level-up-popup { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #1a1a2e, #C50337); padding: 15px 30px; border-radius: 50px; display: flex; align-items: center; gap: 15px; box-shadow: 0 10px 30px rgba(91, 91, 255, 0.5); z-index: 20000; transition: top 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); width: 90%; max-width: 350px; }
         .level-up-popup.show { top: 20px; }
         .level-up-popup .icon { color: #ffd700; flex-shrink: 0; }
         .level-up-popup .icon svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -488,7 +488,7 @@
         .preview-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(20, 20, 31, 0.95); backdrop-filter: blur(10px); padding: 15px 20px; display: none; align-items: center; gap: 15px; z-index: 10000; border-top: 1px solid rgba(255,255,255,0.1); padding-bottom: calc(15px + env(safe-area-inset-bottom)); animation: slideUp 0.3s ease; }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         .preview-bar.active { display: flex; }
-        .preview-btn-buy { flex: 1; background: var(--primary); color: #fff; border: none; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 25px rgba(91,91,255,0.4); }
+        .preview-btn-buy { flex: 1; background: var(--primary); color: #fff; border: none; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 25px rgba(197,3,55,0.4); }
         .preview-btn-cancel { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .preview-btn-cancel svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .preview-hint { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.7); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 14px; z-index: 10005; pointer-events: none; opacity: 0; transition: 0.3s; text-align: center; width: 80%; }
@@ -504,9 +504,9 @@
             --bg-section: #101017;
             --card: #181822;
             --card-hover: #20202C;
-            --primary: #8B5CF6;
-            --primary-light: #A78BFA;
-            --primary-dark: #6D28D9;
+            --primary: #C50337;
+            --primary-light: #ff789b;
+            --primary-dark: #65001d;
             --text: #F5F3FF;
             --muted: #A7A4B5;
             --muted-strong: #888596;
@@ -557,9 +557,9 @@
             color: var(--muted);
         }
         .filter-btn.active, .genre-pill.active, .my-list-tab.active, .shop-tab.active {
-            background: rgba(139,92,246,0.16);
-            border-color: rgba(139,92,246,0.65);
-            color: #C4B5FD;
+            background: rgba(197,3,55,0.16);
+            border-color: rgba(197,3,55,0.65);
+            color: #ff9ab3;
         }
         .my-list-tabs { gap: 8px; padding: 0 16px 16px; }
 
@@ -583,9 +583,9 @@
             border-radius: 14px;
             color: #AAA7B8;
         }
-        .nav-item.active { color: #F5F3FF; background: rgba(139,92,246,0.18); }
+        .nav-item.active { color: #F5F3FF; background: rgba(197,3,55,0.18); }
         .nav-icon { width: 22px; height: 22px; margin-bottom: 3px; }
-        .nav-item.active .nav-icon { color: var(--primary-light); filter: drop-shadow(0 0 8px rgba(139,92,246,0.45)); }
+        .nav-item.active .nav-icon { color: var(--primary-light); filter: drop-shadow(0 0 8px rgba(197,3,55,0.45)); }
         .nav-text { font-size: 10px; font-weight: 600; }
 
         .friends-search { gap: 8px; padding: 0 16px 18px; }
@@ -605,14 +605,14 @@
             text-align: center;
             border: 1px solid var(--border);
             border-radius: 18px;
-            background: radial-gradient(circle at 50% 0%, rgba(139,92,246,0.12), transparent 52%), #12121A;
+            background: radial-gradient(circle at 50% 0%, rgba(197,3,55,0.12), transparent 52%), #12121A;
         }
         .empty-state__icon {
             width: 52px; height: 52px; margin-bottom: 14px;
             display: flex; align-items: center; justify-content: center;
             border-radius: 16px;
             color: var(--primary-light);
-            background: rgba(139,92,246,0.14);
+            background: rgba(197,3,55,0.14);
         }
         .empty-state__icon svg { width: 26px; height: 26px; }
         .empty-state h2 { margin-bottom: 7px; color: var(--text); font-size: 18px; }
@@ -634,9 +634,9 @@
         #screen-profile .profile-stat-panel .stat-row span:last-child { color: var(--text) !important; }
         #screen-profile .profile-stat-panel .donut { width: 112px !important; height: 112px !important; filter: none !important; }
         #screen-profile .profile-gamification {
-            border: 1px solid rgba(167,139,250,0.32) !important;
+            border: 1px solid rgba(255,120,155,0.32) !important;
             border-radius: 16px !important;
-            background: radial-gradient(circle at 100% 0%, rgba(139,92,246,0.22), transparent 42%), linear-gradient(135deg,#21183A,#171522) !important;
+            background: radial-gradient(circle at 100% 0%, rgba(197,3,55,0.22), transparent 42%), linear-gradient(135deg,#21183A,#171522) !important;
         }
         #screen-profile .profile-action-button { background: rgba(11,11,16,0.58) !important; border-color: rgba(255,255,255,0.18) !important; }
 
@@ -682,7 +682,7 @@
             border-radius: 50% !important;
             animation: none !important;
         }
-        .hero-progress-seg.active { background: #A78BFA !important; box-shadow: 0 0 8px rgba(167,139,250,0.8) !important; }
+        .hero-progress-seg.active { background: #ff789b !important; box-shadow: 0 0 8px rgba(255,120,155,0.8) !important; }
         .hero-progress-seg.active .fill { opacity: 0 !important; }
         .hero-progress-seg.done { background: rgba(255,255,255,0.75) !important; }
 
@@ -843,22 +843,22 @@
         }
 
 /* Per-genre colors: consistent palette for genre chips */
-        .genre-pill:nth-child(6n + 1) { --genre-color: #A78BFA; }
+        .genre-pill:nth-child(6n + 1) { --genre-color: #ff789b; }
         .genre-pill:nth-child(6n + 2) { --genre-color: #60A5FA; }
         .genre-pill:nth-child(6n + 3) { --genre-color: #34D399; }
         .genre-pill:nth-child(6n + 4) { --genre-color: #FBBF24; }
         .genre-pill:nth-child(6n + 5) { --genre-color: #FB7185; }
         .genre-pill:nth-child(6n) { --genre-color: #22D3EE; }
-        .genre-pill { color: var(--genre-color, #A78BFA); border-color: color-mix(in srgb, var(--genre-color, #A78BFA) 38%, transparent); background: color-mix(in srgb, var(--genre-color, #A78BFA) 10%, #14141f); }
-        .genre-pill.active { color: #fff; background: color-mix(in srgb, var(--genre-color, #A78BFA) 24%, #14141f); border-color: var(--genre-color, #A78BFA); }
-        .genre-pill .dot { background: var(--genre-color, #A78BFA); }
+        .genre-pill { color: var(--genre-color, #ff789b); border-color: color-mix(in srgb, var(--genre-color, #ff789b) 38%, transparent); background: color-mix(in srgb, var(--genre-color, #ff789b) 10%, #14141f); }
+        .genre-pill.active { color: #fff; background: color-mix(in srgb, var(--genre-color, #ff789b) 24%, #14141f); border-color: var(--genre-color, #ff789b); }
+        .genre-pill .dot { background: var(--genre-color, #ff789b); }
 
 
         /* Homepage hero: compact featured-anime details, readable over artwork */
         #heroSection .hero-slide { align-items: flex-end; }
         #heroSection .hero-gradient { background: linear-gradient(0deg, rgba(8,8,14,.98) 0%, rgba(8,8,14,.76) 32%, rgba(8,8,14,.14) 76%, rgba(8,8,14,.08) 100%) !important; }
         #heroSection .hero-content { padding: 20px 18px 30px !important; transform: translateY(0); max-width: 720px; }
-        #heroSection .hero-kicker { display: inline-flex; align-items: center; min-height: 24px; margin-bottom: 9px; padding: 4px 9px; border: 1px solid rgba(196,181,253,.32); border-radius: 7px; color: #DDD2FF; background: rgba(91,55,160,.4); font-size: 10px; font-weight: 800; letter-spacing: .09em; }
+        #heroSection .hero-kicker { display: inline-flex; align-items: center; min-height: 24px; margin-bottom: 9px; padding: 4px 9px; border: 1px solid rgba(255,120,155,.32); border-radius: 7px; color: #ffd0dc; background: rgba(100,7,38,.4); font-size: 10px; font-weight: 800; letter-spacing: .09em; }
         #heroSection .hero-title { margin: 0 0 9px !important; font-size: clamp(24px, 6vw, 32px) !important; line-height: 1.12 !important; }
         #heroSection .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 9px; color: rgba(245,243,255,.82); font-size: 12px; font-weight: 600; }
         #heroSection .hero-meta-rating { color: #F5C76A; }
@@ -889,7 +889,7 @@
         .seasonal-rating { color: #FFD979; white-space: nowrap; }
         .seasonal-card-info { position: absolute; z-index: 2; left: 9px; right: 9px; bottom: 30px; display: flex; flex-direction: column; gap: 4px; min-width: 0; box-sizing: border-box; pointer-events: none; }
         .seasonal-genres { display: flex; gap: 4px; overflow: hidden; }
-        .seasonal-genres span { padding: 3px 5px; border-radius: 5px; background: rgba(139,92,246,.38); color: #E8DDFF; font-size: 9px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .seasonal-genres span { padding: 3px 5px; border-radius: 5px; background: rgba(197,3,55,.38); color: #ffd0dc; font-size: 9px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .seasonal-title { color: #fff; font-size: 12px; font-weight: 800; line-height: 1.22; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.44em; overflow: hidden; overflow-wrap: anywhere; text-shadow: 0 1px 5px #000; }
         .seasonal-meta { color: rgba(255,255,255,.82); font-size: 10px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .seasonal-airing { color: #D7C4FF; font-size: 9px; font-weight: 700; line-height: 1.15; max-width: 100%; text-shadow: 0 1px 5px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -899,10 +899,10 @@
         :is(#popular-list,#oa-collection-grid) .popular-card { position: relative; isolation: isolate; flex: 0 0 130px; overflow: hidden; }
         :is(#popular-list,#oa-collection-grid) .popular-card > .card-img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; z-index: -2; }
         :is(#popular-list,#oa-collection-grid) .popular-card::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(5,5,10,.28), transparent 36%, rgba(5,5,10,.12) 50%, rgba(5,5,10,.96) 100%); }
-        :is(#popular-list,#oa-collection-grid) .popular-rank { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 4px 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; background: rgba(12,11,19,.84); color: #E8DDFF; font-size: 11px; line-height: 1.1; font-weight: 900; backdrop-filter: blur(8px); }
+        :is(#popular-list,#oa-collection-grid) .popular-rank { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 4px 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; background: rgba(12,11,19,.84); color: #ffd0dc; font-size: 11px; line-height: 1.1; font-weight: 900; backdrop-filter: blur(8px); }
         :is(#popular-list,#oa-collection-grid) .popular-card-info { position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
         :is(#popular-list,#oa-collection-grid) .popular-genres { display: flex; gap: 4px; overflow: hidden; }
-        :is(#popular-list,#oa-collection-grid) .popular-genres span { max-width: 70px; padding: 3px 5px; border-radius: 5px; background: rgba(139,92,246,.42); color: #F0E9FF; font-size: 8px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        :is(#popular-list,#oa-collection-grid) .popular-genres span { max-width: 70px; padding: 3px 5px; border-radius: 5px; background: rgba(197,3,55,.42); color: #ffd0dc; font-size: 8px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         :is(#popular-list,#oa-collection-grid) .popular-title { color: #fff; font-size: 11px; font-weight: 800; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-shadow: 0 1px 5px #000; }
         :is(#popular-list,#oa-collection-grid) .popular-meta { color: rgba(255,255,255,.82); font-size: 9px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px #000; }
 
@@ -916,10 +916,10 @@
         .upcoming-card-info { position: absolute; left: 9px; right: 9px; bottom: 9px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; box-sizing: border-box; pointer-events: none; }
         .upcoming-premiere { max-width: 100%; color: #D7C4FF; font-size: 9px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 5px #000; }
         .upcoming-genres { display: flex; max-width: 100%; gap: 4px; overflow: hidden; }
-        .upcoming-genres span { max-width: 50%; padding: 3px 5px; border-radius: 5px; background: rgba(139,92,246,.42); color: #F0E9FF; font-size: 9px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .upcoming-genres span { max-width: 50%; padding: 3px 5px; border-radius: 5px; background: rgba(197,3,55,.42); color: #ffd0dc; font-size: 9px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .upcoming-title { max-width: 100%; color: #fff; font-size: 12px; font-weight: 800; line-height: 1.22; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 2.44em; overflow: hidden; overflow-wrap: anywhere; text-shadow: 0 1px 5px #000; }
         .upcoming-meta { max-width: 100%; color: rgba(255,255,255,.82); font-size: 9px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .upcoming-reminder { pointer-events: auto; border: 1px solid rgba(196,168,255,.45); border-radius: 999px; padding: 5px 9px; margin-top: 1px; background: rgba(139,92,246,.82); color: #fff; font: inherit; font-size: 9px; font-weight: 800; line-height: 1.1; cursor: pointer; }
+        .upcoming-reminder { pointer-events: auto; border: 1px solid rgba(196,168,255,.45); border-radius: 999px; padding: 5px 9px; margin-top: 1px; background: rgba(197,3,55,.82); color: #fff; font: inherit; font-size: 9px; font-weight: 800; line-height: 1.1; cursor: pointer; }
         .upcoming-reminder.is-saved { background: rgba(44,190,133,.85); border-color: rgba(130,255,209,.55); }
 
     
@@ -1042,7 +1042,7 @@
             box-shadow: none !important;
             cursor: pointer !important;
         }
-        #heroProgressBar .hero-progress-seg.active { background: #A78BFA !important; box-shadow: 0 0 7px rgba(167,139,250,.72) !important; }
+        #heroProgressBar .hero-progress-seg.active { background: #ff789b !important; box-shadow: 0 0 7px rgba(255,120,155,.72) !important; }
         #heroProgressBar .hero-progress-seg.done { background: rgba(255,255,255,.9) !important; }
         @media (max-width: 380px) {
             #heroProgressBar.hero-progress-bar { top: 10px !important; right: 10px !important; gap: 6px !important; }
@@ -1084,28 +1084,28 @@
             -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
         }
-        #oa-guest-login svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #c4b5fd; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        #oa-guest-login svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #ff9ab3; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
         #oa-guest-login:focus-visible { outline: 2px solid #ddd6fe; outline-offset: 2px; }
         #oa-guest-login:active .oa-guest-login-pill { background: #322449; }
         @media (hover: hover) {
-            #oa-guest-login:hover .oa-guest-login-pill { border-color: #a78bfa; background: #302344; }
+            #oa-guest-login:hover .oa-guest-login-pill { border-color: #ff789b; background: #3a0b1c; }
         }
         @media (max-width: 380px) {
             #oa-guest-login { top: 7px; left: max(10px, env(safe-area-inset-left)); }
         }
 
     /* OnikaAnime player flow: mobile-first cards, readable spacing, safe-area support. */
-    #screen-voice, #screen-player, #screen-episodes { min-height:100dvh; padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)) !important; background:radial-gradient(ellipse at 85% 0%,rgba(139,92,246,.15),transparent 42%),#0b0b10 !important; }
-    #screen-voice > button, #screen-player > button, #screen-episodes > button { min-height:42px; padding:0 14px !important; border:1px solid rgba(255,255,255,.1) !important; border-radius:12px; background:#181822 !important; color:#c4b5fd !important; }
+    #screen-voice, #screen-player, #screen-episodes { min-height:100dvh; padding:calc(18px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)) !important; background:radial-gradient(ellipse at 85% 0%,rgba(197,3,55,.15),transparent 42%),#0b0b10 !important; }
+    #screen-voice > button, #screen-player > button, #screen-episodes > button { min-height:42px; padding:0 14px !important; border:1px solid rgba(255,255,255,.1) !important; border-radius:12px; background:#181822 !important; color:#ff9ab3 !important; }
     #voice-title, #player-title, #eps-title { margin:10px 0 18px !important; font-size:clamp(23px,6vw,30px) !important; line-height:1.15; letter-spacing:-.03em; }
     #voice-list, #player-list { display:grid !important; grid-template-columns:minmax(0,1fr); gap:12px !important; }
     .oa-al-release { padding:16px; border:1px solid rgba(255,255,255,.09); border-radius:18px; background:linear-gradient(145deg,#1b1a27,#13131b); box-shadow:0 10px 28px rgba(0,0,0,.22); }
     .oa-al-release-title { color:#f5f3ff; font-size:17px; line-height:1.35; overflow-wrap:anywhere; margin:0 0 8px; }
     .oa-al-muted { color:#aaa7b8; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
-    .oa-al-action { width:100%; min-height:46px; margin-top:14px; border:0; border-radius:12px; color:#fff; background:linear-gradient(100deg,#7c3aed,#8b5cf6); font-size:14px; font-weight:750; }
+    .oa-al-action { width:100%; min-height:46px; margin-top:14px; border:0; border-radius:12px; color:#fff; background:linear-gradient(100deg,#92072f,#C50337); font-size:14px; font-weight:750; }
     .oa-al-choice { display:flex; align-items:center; gap:13px; width:100%; min-height:76px; padding:14px; text-align:left; color:#f5f3ff; border:1px solid rgba(255,255,255,.09); border-radius:17px; background:#171721; }
-    .oa-al-choice.recommended { border-color:rgba(167,139,250,.5); background:linear-gradient(110deg,rgba(124,58,237,.20),#171721 65%); }
-    .oa-al-choice-icon { flex:0 0 42px; width:42px; height:42px; display:grid; place-items:center; border-radius:13px; color:#c4b5fd; background:rgba(139,92,246,.19); font-size:18px; }
+    .oa-al-choice.recommended { border-color:rgba(255,120,155,.5); background:linear-gradient(110deg,rgba(146,7,47,.20),#171721 65%); }
+    .oa-al-choice-icon { flex:0 0 42px; width:42px; height:42px; display:grid; place-items:center; border-radius:13px; color:#ff9ab3; background:rgba(197,3,55,.19); font-size:18px; }
     .oa-al-choice-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
     .oa-al-choice-copy strong { font-size:15px; }
     .oa-al-choice-copy small { color:#a7a4b5; font-size:12px; line-height:1.3; }
@@ -1113,7 +1113,7 @@
     .oa-al-intro,.oa-al-loading,.oa-al-empty,.oa-al-error { padding:16px; border:1px solid rgba(255,255,255,.08); border-radius:15px; background:#15151e; color:#b9b6c5; line-height:1.5; overflow-wrap:anywhere; }
     #screen-episodes > p { margin:0 0 16px !important; line-height:1.5; }
     #screen-watch { min-height:100dvh; padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) !important; background:#0b0b10 !important; }
-    #screen-watch > button { min-height:42px; padding:0 14px !important; border:1px solid rgba(255,255,255,.1) !important; border-radius:12px; background:#181822 !important; color:#c4b5fd !important; }
+    #screen-watch > button { min-height:42px; padding:0 14px !important; border:1px solid rgba(255,255,255,.1) !important; border-radius:12px; background:#181822 !important; color:#ff9ab3 !important; }
     #watch-player-container { width:100%; min-height:200px; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; }
     #watch-player-container video { display:block; width:100%; height:100%; min-height:200px; object-fit:contain; background:#000; }
     #episodes-list { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:11px !important; width:100%; min-width:0; }
@@ -1121,7 +1121,7 @@
     .oa-al-episode > div:first-child { font-size:15px !important; line-height:1.4; overflow-wrap:anywhere; }
     .oa-al-streams { align-items:center; }
     .oa-al-streams select { min-height:42px; max-width:100% !important; flex:1 1 100px; }
-    .oa-al-streams button { min-height:44px; flex:1 1 130px; border-radius:11px; background:#7c3aed; }
+    .oa-al-streams button { min-height:44px; flex:1 1 130px; border-radius:11px; background:#92072f; }
     .oa-al-player-overlay { padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) !important; }
     .oa-al-player-top { align-items:flex-start !important; line-height:1.35; }
     .oa-al-player-top > div { min-width:0; overflow-wrap:anywhere; }
@@ -1139,7 +1139,7 @@
     .oa-al-player-card:active, .oa-al-voice-card:active, .oa-al-episode-tile:active { transform:scale(.97); }
     .oa-al-voice-card:disabled { opacity:.48; cursor:not-allowed; }
     #episodes-list { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:12px !important; width:100%; }
-    .oa-al-episode-tile { aspect-ratio:1/1; min-width:0; border:1px solid rgba(167,139,250,.32); border-radius:14px; color:#fff; background:linear-gradient(145deg,#7c3aed,#8b5cf6); font-size:18px; font-weight:800; box-shadow:0 5px 16px rgba(124,58,237,.2); cursor:pointer; transition:transform .12s ease, opacity .12s ease; }
+    .oa-al-episode-tile { aspect-ratio:1/1; min-width:0; border:1px solid rgba(255,120,155,.32); border-radius:14px; color:#fff; background:linear-gradient(145deg,#92072f,#C50337); font-size:18px; font-weight:800; box-shadow:0 5px 16px rgba(146,7,47,.2); cursor:pointer; transition:transform .12s ease, opacity .12s ease; }
     .oa-al-episode-tile:disabled { opacity:.38; filter:grayscale(.7); cursor:not-allowed; }
     @media(max-width:360px) { #episodes-list { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
     @media(min-width:700px) { #episodes-list { grid-template-columns:repeat(6,minmax(0,1fr)) !important; } }
@@ -1245,7 +1245,7 @@
 .oa-end-card strong { font-size:clamp(17px,4.2cqh,25px); }
 .oa-end-card p { margin:0 0 4px; color:#d5cbe4; font-size:clamp(12px,2.7cqh,16px); line-height:1.45; }
 #screen-watch .oa-end-card button { min-height:44px; padding:10px 14px; border:1px solid #ffffff30; border-radius:11px; background:#292036; color:#fff; font-weight:750; }
-#screen-watch .oa-end-card [data-control="next-episode"] { background:linear-gradient(135deg,#8154d9,#5b5bff); border-color:#a98dff; }
+#screen-watch .oa-end-card [data-control="next-episode"] { background:linear-gradient(135deg,#92072f,#C50337); border-color:#a98dff; }
 .oa-stage .oa-panel { position:absolute; z-index:3; right:var(--edge); bottom:calc(var(--control) + 10cqh); max-height:calc(87cqh - var(--control)); overflow:auto; overscroll-behavior:contain; width:min(315px,88%); padding:12px; color:#fff; background:#1a1722f5; border:1px solid #ffffff32; border-radius:14px; box-shadow:0 10px 44px #0008; }
 .oa-panel h2 { margin:0 0 8px; font-size:16px; line-height:1.3; }
 .oa-settings label { display:flex; justify-content:space-between; gap:10px; align-items:center; margin:8px 0; font-size:13px; }
@@ -1700,12 +1700,12 @@ body { background-color: #02060E !important; }
     <!-- PRELOADER -->
     <div id="app-preloader">
         <div style="position: relative; width: 90px; height: 90px; margin-bottom: 24px;">
-            <div style="position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(91,91,255,0.15);"></div>
-            <div style="position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; border-top-color: #5b5bff; border-right-color: #b44aff; animation: preloaderSpin 1s linear infinite;"></div>
-            <div style="position: absolute; inset: 18px; border-radius: 50%; border: 2px solid transparent; border-bottom-color: #6495ED; animation: preloaderSpin 1.4s linear infinite reverse;"></div>
-            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; background: linear-gradient(90deg, #5b5bff, #b44aff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">OA</div>
+            <div style="position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(197,3,55,0.15);"></div>
+            <div style="position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; border-top-color: #C50337; border-right-color: #92072f; animation: preloaderSpin 1s linear infinite;"></div>
+            <div style="position: absolute; inset: 18px; border-radius: 50%; border: 2px solid transparent; border-bottom-color: #ff789b; animation: preloaderSpin 1.4s linear infinite reverse;"></div>
+            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; background: linear-gradient(90deg, #C50337, #92072f); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">OA</div>
         </div>
-        <div style="font-size: 22px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(90deg, #5b5bff, #b44aff, #5b5bff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: preloaderShimmer 2s linear infinite; margin-bottom: 10px;">OnikaAnime</div>
+        <div style="font-size: 22px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(90deg, #C50337, #92072f, #C50337); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: preloaderShimmer 2s linear infinite; margin-bottom: 10px;">OnikaAnime</div>
         <div style="font-size: 12px; color: #888; letter-spacing: 2px; text-transform: uppercase;">Загрузка...</div>
     </div>
 
@@ -1865,7 +1865,7 @@ body { background-color: #02060E !important; }
 
         <section class="content-section" id="section-top-users" style="display: none;">
             <div class="section-header"><h2><svg class="icon-inline" style="color:#ffd700;"><use href="#oa-trophy"></use></svg> Топы пользователей</h2></div>
-            <div style="margin:0 20px 8px;padding:8px 10px;border-radius:10px;background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.16);color:#aaa;font-size:10px;line-height:1.35;">
+            <div style="margin:0 20px 8px;padding:8px 10px;border-radius:10px;background:rgba(197,3,55,.09);border:1px solid rgba(197,3,55,.16);color:#aaa;font-size:10px;line-height:1.35;">
                 Рейтинг учитывает XP, достижения и время просмотра. Получайте XP за зачтённые просмотры, открывайте достижения и поддерживайте серию дней с зачтённым просмотром. Прогресс уровня обновляется каждые 100 XP.
             </div>
             <div id="top-users-self" style="display:none;"></div>
@@ -1882,7 +1882,7 @@ body { background-color: #02060E !important; }
             
             <div onclick="openRandomAnime()" style="display: flex; align-items: center; justify-content: space-between; background: #14141f; border-radius: 16px; padding: 16px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); cursor: pointer;">
                 <div style="display: flex; align-items: center; gap: 15px;">
-                    <div style="width: 45px; height: 45px; background: rgba(139, 92, 246, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #a29bfe;"><svg style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><use href="#oa-dice"></use></svg></div>
+                    <div style="width: 45px; height: 45px; background: rgba(139, 92, 246, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #ff789b;"><svg style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;"><use href="#oa-dice"></use></svg></div>
                     <div>
                         <div style="font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 2px;">Случайное аниме</div>
                         <div style="font-size: 12px; color: #888;">Доверься судьбе</div>
@@ -1956,14 +1956,14 @@ body { background-color: #02060E !important; }
         <header class="profile-header" style="padding-bottom: 10px;"><h1>Друзья</h1></header>
         
         <div style="padding: 0 20px 15px;">
-            <div style="background: linear-gradient(135deg, rgba(91,91,255,0.15), rgba(180,74,255,0.15)); border: 1px solid rgba(91,91,255,0.3); border-radius: 16px; padding: 15px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="background: linear-gradient(135deg, rgba(197,3,55,0.15), rgba(197,3,55,0.15)); border: 1px solid rgba(197,3,55,0.3); border-radius: 16px; padding: 15px; display: flex; align-items: center; justify-content: space-between;">
                 <div>
-                    <div style="font-size: 12px; color: #a29bfe; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px;">Мой ID</div>
+                    <div style="font-size: 12px; color: #ff789b; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px;">Мой ID</div>
                     <div id="my-friend-id" style="font-size: 20px; font-weight: 800; color: #fff; letter-spacing: 1px;">...</div>
                 </div>
                 <div style="display: flex; gap: 8px;">
                     <button onclick="copyMyId()" class="ripple-btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#oa-copy"></use></svg></button>
-                    <button onclick="shareMyId()" class="ripple-btn" style="background: #5b5bff; border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(91,91,255,0.4);"><svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#oa-send"></use></svg></button>
+                    <button onclick="shareMyId()" class="ripple-btn" style="background: #C50337; border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(197,3,55,0.4);"><svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#oa-send"></use></svg></button>
                 </div>
             </div>
         </div>
@@ -2128,7 +2128,7 @@ body { background-color: #02060E !important; }
                     <div class="avatar" id="tg-avatar" style="width: 100%; height: 100%; border-radius: 50%; background: #222; border: 4px solid #14141f; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; overflow: hidden; position: relative; z-index: 2;">
                         <span id="avatar-letter">?</span>
                     </div>
-                    <div style="position: absolute; bottom: 5px; right: 5px; background: #5b5bff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #14141f; z-index: 10;">
+                    <div style="position: absolute; bottom: 5px; right: 5px; background: #C50337; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #14141f; z-index: 10;">
                         <svg style="width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2;"><use href="#oa-edit"></use></svg>
                     </div>
                 </div>
@@ -2149,13 +2149,13 @@ body { background-color: #02060E !important; }
             <div onclick="copyMyId()" class="id-container" style="background: transparent; border: 1px solid rgba(255,255,255,0.15); padding: 10px 20px; border-radius: 16px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; margin: 0 auto; transition: background 0.2s;" onpointerdown="this.style.background='rgba(255,255,255,0.05)'" onpointerup="this.style.background='transparent'">
                 <span style="color: #888; font-size: 13px; font-weight: 500;">Мой ID:</span>
                 <span id="my-tg-id" style="color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 1px;">...</span>
-                <svg class="icon-inline" style="color: #5b5bff; width: 18px; height: 18px; margin-left: 4px;"><use href="#oa-copy"></use></svg>
+                <svg class="icon-inline" style="color: #C50337; width: 18px; height: 18px; margin-left: 4px;"><use href="#oa-copy"></use></svg>
             </div>
         </div>
 
         <div style="padding: 0 20px;">
             <div onclick="openLevelModal()" class="xp-capsule profile-gamification" style="cursor: pointer;">
-                <div id="user-xp-bar" style="position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, rgba(123,104,238,0.85), rgba(100,149,237,0.85)); z-index: 1; transition: width 0.5s ease; border-radius: 12px;"></div>
+                <div id="user-xp-bar" style="position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, rgba(197,3,55,0.85), rgba(255,120,155,0.85)); z-index: 1; transition: width 0.5s ease; border-radius: 12px;"></div>
                 <div style="position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <div style="font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">LVL: <span id="user-level">1</span></div>
                     <div style="font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);"><span id="user-xp-current">0 / 100 XP</span></div>
@@ -2166,7 +2166,7 @@ body { background-color: #02060E !important; }
         <div style="padding: 15px 20px;">
             <div style="display: flex; gap: 10px; justify-content: space-between;">
                 <div onclick="oaHistoryFromHome = false; switchTab('history')" class="ripple-btn" style="flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 10px; text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    <svg style="width: 24px; height: 24px; fill: none; stroke: #5b5bff; stroke-width: 2; margin-bottom: 4px;"><use href="#oa-clock"></use></svg>
+                    <svg style="width: 24px; height: 24px; fill: none; stroke: #C50337; stroke-width: 2; margin-bottom: 4px;"><use href="#oa-clock"></use></svg>
                     <div style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600;">История</div>
                 </div>
                 
@@ -2204,7 +2204,7 @@ body { background-color: #02060E !important; }
                             <span style="color: #fff; font-weight: 700;" id="stat-planned">0</span>
                         </div>
                         <div class="stat-row" style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;">
-                            <div style="width: 16px; height: 16px; border-radius: 4px; background: #5b5bff; box-shadow: 0 0 8px rgba(91,91,255,0.6);"></div>
+                            <div style="width: 16px; height: 16px; border-radius: 4px; background: #C50337; box-shadow: 0 0 8px rgba(197,3,55,0.6);"></div>
                             <span style="color: #aaa; flex: 1;">Просмотрено</span>
                             <span style="color: #fff; font-weight: 700;" id="stat-completed">0</span>
                         </div>
@@ -2347,7 +2347,7 @@ body { background-color: #02060E !important; }
                 </div>
             </div>
             <div class="modal-title">Уровень <span id="modal-level-num">1</span></div>
-            <div class="modal-subtitle">Звание: <span style="color: #b44aff; font-weight: bold;" id="modal-rank">Первый эпизод</span></div>
+            <div class="modal-subtitle">Звание: <span style="color: #92072f; font-weight: bold;" id="modal-rank">Первый эпизод</span></div>
             <div class="modal-xp-bar"><div class="modal-xp-fill" id="modal-xp-bar" style="width: 20%;"></div></div>
             <div class="modal-xp-text"><span id="modal-xp-cur">0 / 100 XP</span></div>
             <div class="modal-desc">
@@ -2684,6 +2684,18 @@ body { background-color: #02060E !important; }
 @media (prefers-reduced-motion: reduce) {
   .btn-primary { animation: none !important; }
 }
+</style>
+
+<style id="oa-crimson-final-overrides">
+:root{--primary:#C50337!important;--primary-light:#ff789b!important;--primary-dark:#65001d!important;--bg:#02060E!important;--bg-section:#080b14!important}
+.auth-tab.active,.auth-btn,.filter-btn.active,.filter-option-btn.active,.my-list-tab.active,.shop-tab.active,.friends-search button,.preview-btn-buy,.nav-item.active,.genre-pill.active,.oa-al-action,.oa-al-episode-tile,.oa-al-streams button{
+ background:linear-gradient(115deg,#02060E 0%,#4b0923 48%,#C50337 100%)!important;
+ background-image:linear-gradient(115deg,#02060E 0%,#4b0923 48%,#C50337 100%)!important;
+ border-color:rgba(255,120,155,.62)!important;color:#fff!important
+}
+.nav-item.active .nav-icon,.auth-link,.level-title .rank{color:#ff789b!important}
+.auth-input:focus{border-color:#C50337!important}
+.bottom-nav{border-color:rgba(197,3,55,.55)!important}
 </style>
 </body>
 </html>
