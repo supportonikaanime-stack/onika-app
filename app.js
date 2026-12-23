@@ -3773,7 +3773,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         if (completionHandled || disposed) return;
         completionHandled = true;
         flushPlaybackXP(true);
-        if (nativeEnded || video.ended || watchedCoverage() >= 0.8) done = true;
+        if (watchedCoverage() >= 0.8) done = true;
         if (!video.paused) video.pause();
         writeProgress();
         renderDrawer();
