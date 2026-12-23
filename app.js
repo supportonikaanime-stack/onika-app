@@ -3683,6 +3683,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         completionHandled = true;
         flushPlaybackXP(true);
         if (watchedCoverage() >= 0.8) done = true;
+        if (!video.paused) video.pause();
         writeProgress();
         renderDrawer();
         void oaFlushPlayerProgressSync(playbackAccount);
@@ -4114,6 +4115,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     on(replayEpisodeButton,'click',() => {
         clearTimeout(endTransitionTimer);
         endCard.hidden = true;
+        completionHandled = false;
         seek(0);
         play();
     });
