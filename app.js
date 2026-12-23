@@ -475,7 +475,7 @@ async function loadCustomAnimeImages(ids) {
     for (let offset = 0; offset < missing.length; offset += 80) {
         const batch = missing.slice(offset, offset + 80);
         pending.push((async () => {
-            const endpoint = document.querySelector('meta[name="oa-images-api"]')?.content || '/api/anime-catalog';
+            const endpoint = document.querySelector('meta[name="oa-images-api"]')?.content || '/api/anime-images';
             const url = new URL(endpoint, BACKEND_URL);
             url.searchParams.set('ids', batch.join(','));
             const controller = new AbortController();
