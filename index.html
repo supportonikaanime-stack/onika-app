@@ -17,6 +17,7 @@
     <link rel="preconnect" href="https://aniliberty.top" crossorigin>
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
     
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@900&display=swap');
@@ -1714,6 +1715,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
                 <button type="button" class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Регистрация</button>
             </div>
             <div class="auth-error" id="authError"></div>
+            <div id="authCaptchaContainer" style="display:flex;justify-content:center;margin:14px 0;" aria-label="Проверка безопасности"></div>
             
             <div id="form-login">
                 <input type="email" id="login-email" class="auth-input" placeholder="Почта (Email)" autocomplete="email">
@@ -2393,7 +2395,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
-    <script src="app.js?v=avatar-url-xss-1" defer></script>
+    <script src="app.js?v=turnstile-auth-1" defer></script>
     <script>
     /* Image loading performance layer: lazy-load non-critical images and eagerly decode the visible hero.
        This safely enhances existing image elements and does not replace poster/banner selection logic. */
