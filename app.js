@@ -4993,15 +4993,20 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
 
 async function rateAnime(animeId, rating) {
     if (!oaRequireAccount() || !supabaseClient) return false;
+    const normalizedAnimeId = String(animeId ?? '').trim();
+    if (!/^[1-9]\\d{0,14}$/.test(normalizedAnimeId) || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+        showToast('Некорректная оценка');
+        return false;
+    }
     const account = MY_ID;
     try {
         const list = supabaseClient.from('user_lists');
-        const { data: entry, error: readError } = await list.select('id').eq('user_id', account).eq('anime_id', animeId).maybeSingle();
+        const { data: entry, error: readError } = await list.select('id').eq('user_id', account).eq('anime_id', normalizedAnimeId).maybeSingle();
         if (MY_ID !== account) return false;
         if (readError) throw readError;
         const { error } = entry
-            ? await list.update({ rating }).eq('id', entry.id)
-            : await list.insert({ user_id: account, anime_id: animeId, status: 'planned', rating });
+            ? await list.update({ rating }).eq('id', entry.id).eq('user_id', account)
+            : await list.insert({ user_id: account, anime_id: normalizedAnimeId, status: 'planned', rating });
         if (MY_ID !== account) return false;
         if (error) throw error;
         showToast(`Оценка ${rating}`);
