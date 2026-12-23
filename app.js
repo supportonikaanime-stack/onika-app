@@ -3253,6 +3253,10 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
             const responseOffset = Number.isSafeInteger(responseServerTime) && responseServerTime > 0
                 ? Date.now() - responseServerTime
                 : (oaProgressServerOffsetAccount === account ? oaProgressServerToLocalOffset : 0);
+            if (Number.isSafeInteger(responseServerTime) && responseServerTime > 0) {
+                oaProgressServerToLocalOffset = responseOffset;
+                oaProgressServerOffsetAccount = account;
+            }
             const local = oaProgress();
             let localChanged = false;
             for (const [key, sent] of batch) {
@@ -3265,9 +3269,9 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
                 const current = local[key];
                 if (current && Number(current.updated) === Number(sent.updated)) {
                     const savedServerStamp = Number(saved.updated);
-                    const sentServerStamp = Number(sent.updated) - (
+                    const sentServerStamp = Math.round(Number(sent.updated) - (
                         oaProgressServerOffsetAccount === account ? oaProgressServerToLocalOffset : 0
-                    );
+                    ));
                     const serverHasNewerVersion = Number.isSafeInteger(savedServerStamp) &&
                         savedServerStamp > sentServerStamp;
                     local[key] = serverHasNewerVersion
