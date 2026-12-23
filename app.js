@@ -2024,76 +2024,58 @@ async function searchFriend() {
 
 async function sendFriendRequest(friendId) {
     if (!supabaseClient) { showToast('Нет соединения'); return; }
-    if (!MY_ID) { showToast('Сначала войдите в аккаунт'); return; }
-    if (String(friendId) === String(MY_ID)) { showToast('Нельзя добавить себя'); return; }
+    if (!oaRequireAccount()) return;
+    const account = MY_ID;
+    if (String(friendId) === String(account)) { showToast('Нельзя добавить себя'); return; }
 
     try {
-        const { data: existing, error: exErr } = await supabaseClient
-            .from('friends').select('id, status')
-            .eq('user_id', MY_ID).eq('friend_id', friendId).maybeSingle();
-        if (exErr) console.warn('Ошибка проверки заявки:', exErr);
+        const {data: result, error} = await supabaseClient.rpc('oa_friend_request', {p_friend_id:friendId});
+        if (MY_ID !== account) return;
+        if (error) throw error;
 
-        if (existing) {
-            if (existing.status === 'accepted') showToast('Вы уже друзья!');
-            else showToast('Заявка уже отправлена');
+        if (result === 'request_sent') {
+            document.getElementById('search-result-container').replaceChildren();
+            document.getElementById('friend-search-input').value = '';
+            showToast('Заявка отправлена!');
+            const reqTab = document.querySelector('.my-list-tabs .my-list-tab:nth-child(2)');
+            if (reqTab) switchFriendsTab('requests', reqTab);
             return;
         }
-
-        const { data: reverse } = await supabaseClient
-            .from('friends').select('id, status')
-            .eq('user_id', friendId).eq('friend_id', MY_ID).maybeSingle();
-
-        if (reverse) {
-            if (reverse.status === 'accepted') { showToast('Вы уже друзья!'); return; }
-            const { error: acceptErr } = await supabaseClient.from('friends')
-                .update({ status: 'accepted' }).eq('id', reverse.id);
-            if (acceptErr) { console.error(acceptErr); showToast('Ошибка: ' + acceptErr.message); return; }
-            await supabaseClient.from('friends').insert({ user_id: MY_ID, friend_id: friendId, status: 'accepted' });
+        if (result === 'accepted') {
             showToast('Вы теперь друзья!');
+            loadFriendRequests();
+            loadFriends();
             return;
         }
-
-        const { error } = await supabaseClient.from('friends').insert({
-            user_id: MY_ID, friend_id: friendId, status: 'pending'
-        });
-
-        if (error) {
-            console.error('Ошибка отправки заявки:', error);
-            if (error.code === '23505') showToast('Заявка уже отправлена');
-            else if (error.code === '42501') showToast('Ошибка прав доступа к БД');
-            else showToast('Ошибка: ' + (error.message || 'неизвестно'));
-            return;
-        }
-
-        document.getElementById('search-result-container').innerHTML = '';
-        document.getElementById('friend-search-input').value = '';
-        showToast('Заявка отправлена!');
-
-        const reqTab = document.querySelector('.my-list-tabs .my-list-tab:nth-child(2)');
-        if (reqTab) switchFriendsTab('requests', reqTab);
-    } catch (e) {
-        console.error('Критическая ошибка:', e);
-        showToast('Ошибка соединения');
+        if (result === 'already_friends') { showToast('Вы уже друзья!'); return; }
+        if (result === 'request_pending') { showToast('Заявка уже отправлена'); return; }
+        if (result === 'user_not_found') { showToast('Пользователь не найден'); return; }
+        throw new Error('Неожиданный ответ сервера');
+    } catch (error) {
+        console.error('Friend request failed:', error);
+        showToast('Не удалось отправить заявку');
     }
 }
 
 async function acceptFriend(userId) {
-    if (!supabaseClient) return;
+    if (!supabaseClient || !oaRequireAccount()) return;
+    const account = MY_ID;
     try {
-        const { error: upErr } = await supabaseClient.from('friends')
-            .update({ status: 'accepted' })
-            .eq('user_id', userId).eq('friend_id', MY_ID);
-        if (upErr) { console.error(upErr); showToast('Ошибка: ' + upErr.message); return; }
-
-        const { error: insErr } = await supabaseClient.from('friends').insert({
-            user_id: MY_ID, friend_id: userId, status: 'accepted'
-        });
-        if (insErr && insErr.code !== '23505') console.error(insErr);
-
+        const {data: result, error} = await supabaseClient.rpc('oa_friend_accept', {p_user_id:userId});
+        if (MY_ID !== account) return;
+        if (error) throw error;
+        if (result !== 'accepted') {
+            showToast('Заявка уже недоступна');
+            loadFriendRequests();
+            return;
+        }
         showToast('Заявка принята!');
         loadFriendRequests();
         loadFriends();
-    } catch (e) { console.error(e); showToast('Ошибка'); }
+    } catch (error) {
+        console.error('Friend accept failed:', error);
+        showToast('Не удалось принять заявку');
+    }
 }
 
 async function rejectFriend(userId) {
@@ -4941,8 +4923,7 @@ async function sendComment(animeId, input) {
     if (text.length > 500) { showToast('Слишком длинный текст (макс. 500)'); return; }
     try {
         const { error } = await supabaseClient.from('anime_comments').insert({
-            anime_id: animeId, user_id: MY_ID, user_name: MY_NAME,
-            user_avatar: getStats().avatar_url || MY_PHOTO_URL, text
+            anime_id: animeId, user_id: MY_ID, text
         });
         if (error) throw error;
         if (input.value.trim() === text) input.value = '';
