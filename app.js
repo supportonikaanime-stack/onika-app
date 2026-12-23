@@ -2898,7 +2898,7 @@ function oaSaved(key) { return oaProgress()[key]; }
 // remains responsible for row ownership.
 const OA_PROGRESS_SYNC_BATCH_SIZE = 12;
 const OA_PROGRESS_SYNC_DEBOUNCE_MS = 900;
-const OA_PROGRESS_SYNC_POLL_MS = 30000;
+const OA_PROGRESS_SYNC_POLL_MS = 15000;
 const OA_PROGRESS_SYNC_MAX_RETRY_MS = 30000;
 const oaProgressPendingByAccount = new Map();
 let oaProgressSyncTimer = null;
@@ -3029,7 +3029,7 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
                 pending.delete(key);
                 const current = local[key];
                 if (current && Number(current.updated) === Number(sent.updated)) {
-                    local[key] = saved;
+                    local[key] = {...saved, updated: Number(current.updated)};
                     localChanged = true;
                 }
             }
@@ -3078,12 +3078,18 @@ async function oaSyncPlayerProgress(account = MY_ID) {
         if (MY_ID !== account) return;
 
         const serverTime = Number(remote.serverTime);
-        const clockOffset = Number.isFinite(serverTime) && serverTime > 0 ? serverTime - Date.now() : 0;
+        const clientNow = Date.now();
+        const serverToLocalOffset = Number.isSafeInteger(serverTime) && serverTime > 0
+            ? clientNow - serverTime : 0;
         const merged = new Map();
+        const remoteKeys = new Set();
         const remoteItems = Array.isArray(remote.items) ? remote.items.filter(oaProgressIsSyncable) : [];
-        for (const row of remoteItems) {
-            const key = oaProgressSyncKey(row);
-            if (key) merged.set(key, { row, stamp: Number(row.updated) || 0 });
+        for (const serverRow of remoteItems) {
+            const key = oaProgressSyncKey(serverRow);
+            if (!key) continue;
+            const row = {...serverRow, updated: Number(serverRow.updated) + serverToLocalOffset};
+            merged.set(key, { row, stamp: row.updated });
+            remoteKeys.add(key);
         }
 
         const pending = oaPendingPlayerProgress(account);
@@ -3094,10 +3100,11 @@ async function oaSyncPlayerProgress(account = MY_ID) {
                 merged.set(storageKey, { row, stamp: Number(row?.updated) || 0 });
                 continue;
             }
-            const localStamp = (Number(row.updated) || 0) + clockOffset;
+            const localStamp = Number(row.updated) || 0;
             const serverRow = merged.get(key);
             if (!serverRow || localStamp > serverRow.stamp) {
                 merged.set(key, { row, stamp: localStamp });
+                remoteKeys.delete(key);
                 if (oaProgressIsSyncable(row)) localRowsToUpload.push(row);
             } else {
                 pending.delete(key);
@@ -3111,6 +3118,9 @@ async function oaSyncPlayerProgress(account = MY_ID) {
         oaWritePersonal(OA_PLAYER_PROGRESS, Object.fromEntries(selected.map(([key, value]) => [key, value.row])));
         for (const row of localRowsToUpload) {
             if (selectedKeys.has(oaProgressSyncKey(row))) oaQueuePlayerProgressSync(account, row);
+        }
+        for (const [key, value] of selected) {
+            if (remoteKeys.has(key)) oaActivePlayer?.applyRemoteProgress?.(value.row);
         }
         oaProgressSyncRetryMs = 1000;
         try { oaRenderContinueHome(); } catch (error) { console.warn('Не удалось обновить продолжение просмотра:', error); }
@@ -3143,6 +3153,9 @@ function oaStartPlayerProgressSync(account) {
 }
 
 window.addEventListener('online', () => {
+    if (MY_ID) void oaSyncPlayerProgress(MY_ID);
+});
+window.addEventListener('pageshow', () => {
     if (MY_ID) void oaSyncPlayerProgress(MY_ID);
 });
 document.addEventListener('visibilitychange', () => {
@@ -3299,6 +3312,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     if (poster) { try { const url = new URL(poster, ANILIBERTY_API_BASE + '/'); if (/^https?:$/.test(url.protocol)) video.poster = url.href; } catch (_) {} }
     let hls, sourceController, sourceIndex = -1, activeQuality = '', streamEpoch = 0;
     let disposed = false, loaded = false, seekingBar = false, wantedPosition = saved?.done ? 0 : Math.max(0, Number(saved?.position) || 0);
+    let latestProgressStamp = Number(saved?.updated) || 0;
     let sessionStarted = false, done = Boolean(saved?.done), lastSaved = 0;
     const xpAccount = playbackAccount, xpAnime = getAnimeShikimoriId(anime), xpEpisode = Number(ordinal);
     let xpMeta = anime, xpPrev = null, xpIntervals = [], xpSkips = [], xpMs = 0;
@@ -3339,7 +3353,9 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     function writeProgress() {
         if (!sessionStarted || !playbackAccount || MY_ID !== playbackAccount) return;
         const progress = oaProgress();
-        progress[key] = {position:Math.max(0,position() || 0), duration:duration() || Number(saved?.duration) || 0, done, kind:xpMeta?.kind, status:xpMeta?.status, total:xpMeta?.episodes, updated:Date.now(), ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
+        const updated = Date.now();
+        progress[key] = {position:Math.max(0,position() || 0), duration:duration() || Number(saved?.duration) || 0, done, kind:xpMeta?.kind, status:xpMeta?.status, total:xpMeta?.episodes, updated, ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
+        latestProgressStamp = updated;
         const rows = Object.entries(progress).sort((x,y) => y[1].updated - x[1].updated);
         oaWritePersonal(OA_PLAYER_PROGRESS,Object.fromEntries(rows.slice(0,600)));
         oaQueuePlayerProgressSync(playbackAccount, progress[key]);
@@ -3990,7 +4006,24 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         : master >= 0 && canPlayStream(streams[master]) ? master : Math.max(0,supported);
     loadSource(initial,wantedPosition,autoplay,prefs.quality);
     refreshButtons();
-    return { destroy({keepFullscreen = false} = {}) {
+    return {
+        applyRemoteProgress(row) {
+            if (disposed || !playbackAccount || MY_ID !== playbackAccount ||
+                !oaProgressIsSyncable(row) || oaProgressSyncKey(row) !== oaProgressSyncKey({
+                    animeId: anime?.id,
+                    releaseKey: getAniLibertyReleaseKey(release),
+                    ordinal
+                })) return false;
+            const remoteStamp = Number(row.updated) || 0;
+            if (remoteStamp <= latestProgressStamp || !video.paused || video.seeking || seekingBar) return false;
+            latestProgressStamp = remoteStamp;
+            done = Boolean(row.done);
+            wantedPosition = done ? 0 : Math.max(0, Number(row.position) || 0);
+            if (loaded && duration()) seek(Math.min(wantedPosition, Math.max(0, duration() - .25)));
+            renderDrawer();
+            return true;
+        },
+        destroy({keepFullscreen = false} = {}) {
         flushPlaybackXP(true);
         disposed = true;
         writeProgress();
