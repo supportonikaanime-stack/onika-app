@@ -21,7 +21,7 @@ export default function LibraryPage() {
   const [error, setError] = useState("");
   const [nextOffset, setNextOffset] = useState<number | null>(null);
 
-  const load = useCallback(async (selected: typeof status, offset: number, append: boolean) => {
+  const load = useCallback(async (selected: typeof status, offset: number, append: boolean, signal?: AbortSignal) => {
     setLoading(true);
     setError("");
     try {
@@ -29,6 +29,7 @@ export default function LibraryPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
+        signal,
         body: JSON.stringify({ status: selected, offset })
       });
       if (response.status === 401) throw new Error("Войди в аккаунт, чтобы открыть свою библиотеку.");
@@ -38,13 +39,18 @@ export default function LibraryPage() {
       setItems(current => append ? [...current, ...data.items!] : data.items!);
       setNextOffset(typeof data.nextOffset === "number" ? data.nextOffset : null);
     } catch (cause) {
+      if (signal?.aborted) return;
       setError(cause instanceof Error ? cause.message : "Ошибка загрузки библиотеки");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { void load(status, 0, false); }, [load, status]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void load(status, 0, false, controller.signal);
+    return () => controller.abort();
+  }, [load, status]);
 
   return (
     <>
