@@ -1,0 +1,1 @@
+export default function NotificationsPage() { return <><span className="eyebrow">Всё важное</span><h1>Уведомления</h1><section className="panel"><p>Ответы, подписки и системные события будут синхронизироваться между устройствами.</p></section></>; }
