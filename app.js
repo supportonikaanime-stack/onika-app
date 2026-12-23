@@ -1061,10 +1061,20 @@ async function loadProfileData() {
 
                 const avEl = document.getElementById('tg-avatar');
                 if (avEl) {
-                    const u = dbUser.avatar_url || MY_PHOTO_URL;
-                    avEl.innerHTML = u
-                        ? `<img src="${safeUrl(u)}" style="width:100%;height:100%;object-fit:cover;">`
-                        : `<span>${escapeHTML((dbUser.name || '?')[0].toUpperCase())}</span>`;
+                    const avatarUrl = safeUrl(dbUser.avatar_url || MY_PHOTO_URL);
+                    avEl.replaceChildren();
+                    if (avatarUrl) {
+                        const image = document.createElement('img');
+                        image.alt = '';
+                        image.decoding = 'async';
+                        image.src = avatarUrl;
+                        image.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                        avEl.append(image);
+                    } else {
+                        const initials = document.createElement('span');
+                        initials.textContent = (dbUser.name || '?')[0].toUpperCase();
+                        avEl.append(initials);
+                    }
                 }
 
                 ACTIVE_FRAME_URL = '';
@@ -1282,7 +1292,7 @@ async function loadGenreChart(userId, isFriend) {
                         <div style="font-size: 9px; font-weight: bold; color: #fff; position: absolute; top: 3px; left: 50%; transform: translateX(-50%); z-index: 2; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">${count}</div>
                         ${isTop ? `<div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(91,91,255,0.2); border: 1px solid #5b5bff; color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 8px; z-index: 10;">#1</div>` : ''}
                     </div>
-                    <div style="font-size: 9px; color: #888; margin-top: 6px; text-align: center; word-break: break-word; line-height: 1.1; height: 22px; display: flex; align-items: center; justify-content: center;">${displayGenre}</div>
+                    <div style="font-size: 9px; color: #888; margin-top: 6px; text-align: center; word-break: break-word; line-height: 1.1; height: 22px; display: flex; align-items: center; justify-content: center;">${escapeHTML(displayGenre)}</div>
                 </div>
             `;
         }).join('');
@@ -1351,7 +1361,16 @@ async function uploadAvatar(event) {
         let s = getStats(); s.avatar_url = publicUrl; saveStats(s);
 
         const avatarEl = document.getElementById('tg-avatar');
-        if (avatarEl) avatarEl.innerHTML = `<img src="${publicUrl}" style="width:100%; height:100%; object-fit:cover;">`;
+        const safeAvatarUrl = safeUrl(publicUrl);
+        if (!safeAvatarUrl) throw new Error('Некорректная ссылка на аватар');
+        if (avatarEl) {
+            const avatarImage = document.createElement('img');
+            avatarImage.alt = '';
+            avatarImage.decoding = 'async';
+            avatarImage.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+            avatarImage.src = safeAvatarUrl;
+            avatarEl.replaceChildren(avatarImage);
+        }
 
         showToast('Аватарка обновлена!');
     } catch (error) {
@@ -1456,9 +1475,20 @@ function renderPreviewCard() {
 
     const avatarEl = document.getElementById('preview-avatar');
     if (avatarEl) {
-        const avUrl = safeUrl(stats.avatar_url || MY_PHOTO_URL);
-        if (avUrl) avatarEl.innerHTML = `<img src="${avUrl}" style="width:100%; height:100%; object-fit:cover;">`;
-        else avatarEl.innerHTML = `<span>${escapeHTML((MY_NAME || '?')[0].toUpperCase())}</span>`;
+        const avatarUrl = safeUrl(stats.avatar_url || MY_PHOTO_URL);
+        avatarEl.replaceChildren();
+        if (avatarUrl) {
+            const image = document.createElement('img');
+            image.alt = '';
+            image.decoding = 'async';
+            image.src = avatarUrl;
+            image.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+            avatarEl.append(image);
+        } else {
+            const initials = document.createElement('span');
+            initials.textContent = (MY_NAME || '?')[0].toUpperCase();
+            avatarEl.append(initials);
+        }
     }
     setElText('preview-name', MY_NAME || 'Гость');
 
@@ -4890,7 +4920,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
     } catch (e) {
         if (container.oaDetailRequest !== request) return;
         console.error('CRITICAL DETAIL ERROR:', e);
-        container.innerHTML = `<div style="text-align: center; padding: 40px; color: #ff4444;"><h3>Ошибка загрузки</h3><p style="font-size: 12px; color: #888; margin-top: 10px;">${e.message || 'Неизвестная ошибка'}</p><button onclick="goBackFromDetail()" style="margin-top: 20px; background: #5b5bff; color: #fff; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">← Вернуться назад</button></div>`;
+        container.innerHTML = `<div style="text-align: center; padding: 40px; color: #ff4444;"><h3>Ошибка загрузки</h3><p style="font-size: 12px; color: #888; margin-top: 10px;">${escapeHTML(String(e?.message || 'Неизвестная ошибка'))}</p><button onclick="goBackFromDetail()" style="margin-top: 20px; background: #5b5bff; color: #fff; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">← Вернуться назад</button></div>`;
     }
 }
 
