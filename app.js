@@ -36,9 +36,10 @@ function escapeHTML(str) {
 
 function safeUrl(url) {
     if (!url || typeof url !== 'string') return '';
-    if (url.startsWith('/') && !url.startsWith('//')) return 'https://shikimori.io' + url;
+    const isShikimoriRelative = url.startsWith('/') && !url.startsWith('//');
     try {
-        const u = new URL(url, location.origin);
+        // Normalize relative paths before inserting the result into HTML attributes.
+        const u = new URL(url, isShikimoriRelative ? 'https://shikimori.io' : location.origin);
         if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
         // Shikimori API may return image links with the retired .one hostname.
         if (u.hostname === 'shikimori.one' || u.hostname.endsWith('.shikimori.one')) {
