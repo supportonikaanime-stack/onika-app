@@ -1658,7 +1658,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
       body { background-image:none !important; }
       .screen,.screen.active { background:transparent !important; background-color:transparent !important; }
       #bg-canvas { position:fixed !important; inset:0 !important; z-index:2 !important; opacity:.72; pointer-events:none !important; }
-      #oa-constellation-overlay { position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; z-index:4 !important; pointer-events:none !important; opacity:.92; }
+      
       .bottom-nav {
         position:fixed !important;
         left:max(12px,env(safe-area-inset-left,0px)) !important;
@@ -1704,7 +1704,18 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
       .bottom-nav .nav-item.active .nav-icon { color:#f4b4c8 !important; filter:drop-shadow(0 0 7px rgba(197,3,55,.42)) !important; }
       .bottom-nav .nav-item .nav-text { font-size:12px !important; line-height:1.15 !important; white-space:nowrap !important; }
       .bottom-nav .nav-item .nav-icon { line-height:0 !important; }
-      .auth-logo,.auth-btn,.auth-tab.active { background-image:var(--oa-accent-gradient) !important; }
+      .auth-logo,.auth-btn,.auth-tab.active,
+      #login-btn,#register-btn,#verify-btn,
+      #oa-guest-login .oa-guest-login-pill {
+        background:var(--oa-accent-gradient) !important;
+        background-image:var(--oa-accent-gradient) !important;
+        color:#fff !important;
+        border:1px solid rgba(255,92,133,.48) !important;
+        box-shadow:0 7px 22px rgba(197,3,55,.22), inset 0 1px 0 rgba(255,255,255,.12) !important;
+      }
+      #oa-guest-login .oa-guest-login-pill { border-radius:999px !important; }
+      .auth-tab:not(.active) { background:#080a12 !important; color:#c7c1ca !important; border-color:rgba(197,3,55,.24) !important; }
+      .auth-btn:disabled { opacity:.58 !important; }
       .auth-logo { -webkit-background-clip:text !important; background-clip:text !important; }
       @media (prefers-reduced-motion:reduce) { #bg-canvas{opacity:.42} }
     </style>
@@ -1724,29 +1735,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </div>
 
     <canvas id="bg-canvas"></canvas>
-    <svg id="oa-constellation-overlay" aria-hidden="true" viewBox="0 0 1000 1800" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="oa-constellation-gradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#C50337" stop-opacity=".72"/>
-          <stop offset=".52" stop-color="#8f1744" stop-opacity=".48"/>
-          <stop offset="1" stop-color="#8fa9c8" stop-opacity=".32"/>
-        </linearGradient>
-      </defs>
-      <g fill="none" stroke="url(#oa-constellation-gradient)" stroke-width="1.25">
-        <path d="M75 220 L190 310 L300 245 L410 355 L520 285"/>
-        <path d="M610 160 L700 250 L820 205 L930 325"/>
-        <path d="M105 850 L225 930 L345 845 L470 970"/>
-        <path d="M590 1120 L710 1030 L825 1135 L930 1050"/>
-        <path d="M260 1390 L380 1305 L510 1415 L640 1340"/>
-      </g>
-      <g fill="#f6e8f0">
-        <circle cx="75" cy="220" r="3"/><circle cx="190" cy="310" r="3.2"/><circle cx="300" cy="245" r="2.8"/><circle cx="410" cy="355" r="3"/><circle cx="520" cy="285" r="2.7"/>
-        <circle cx="610" cy="160" r="3"/><circle cx="700" cy="250" r="2.8"/><circle cx="820" cy="205" r="3.2"/><circle cx="930" cy="325" r="3"/>
-        <circle cx="105" cy="850" r="3"/><circle cx="225" cy="930" r="2.8"/><circle cx="345" cy="845" r="3"/><circle cx="470" cy="970" r="3"/>
-        <circle cx="590" cy="1120" r="3"/><circle cx="710" cy="1030" r="3"/><circle cx="825" cy="1135" r="2.8"/><circle cx="930" cy="1050" r="3"/>
-        <circle cx="260" cy="1390" r="3"/><circle cx="380" cy="1305" r="3"/><circle cx="510" cy="1415" r="2.8"/><circle cx="640" cy="1340" r="3"/>
-      </g>
-    </svg>
+
     <style>
       #oa-star-overlay {
         position: fixed !important;
@@ -2499,15 +2488,14 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         (function initNeuralBackground() {
             const canvas = document.getElementById('bg-canvas');
             if (!canvas || typeof canvas.getContext !== 'function') return;
-
             const context = canvas.getContext('2d', { alpha: true });
             if (!context) return;
 
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
             const state = { width: 0, height: 0, dpr: 1, particles: [], frame: 0, running: false };
-            const MAX_PARTICLES = 46;
-            const MAX_DISTANCE = 142;
-            const SPEED = 0.18;
+            const PARTICLE_COUNT = 72;
+            const LINK_DISTANCE = 118;
+            const SPEED = 0.22;
 
             function resize() {
                 state.width = Math.max(1, window.innerWidth);
@@ -2518,64 +2506,69 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
                 canvas.style.width = state.width + 'px';
                 canvas.style.height = state.height + 'px';
                 context.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-                state.particles = Array.from({ length: MAX_PARTICLES }, () => ({
-                    x: Math.random() * state.width,
-                    y: Math.random() * state.height,
+                state.particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+                    x: state.width * (0.08 + Math.random() * 0.84),
+                    y: state.height * (0.12 + Math.random() * 0.76),
                     vx: (Math.random() - 0.5) * SPEED,
                     vy: (Math.random() - 0.5) * SPEED,
-                    phase: Math.random() * Math.PI * 2,
-                    radius: 0.7 + Math.random() * 1.15
+                    radius: 0.8 + Math.random() * 1.25,
+                    phase: Math.random() * Math.PI * 2
                 }));
             }
 
             function draw(timestamp) {
                 if (!state.running) return;
                 context.clearRect(0, 0, state.width, state.height);
+                const points = state.particles;
+                const pulseTime = timestamp * 0.001;
 
-                const time = timestamp * 0.00035;
-                const particles = state.particles;
-                for (let i = 0; i < particles.length; i++) {
-                    const point = particles[i];
+                for (let i = 0; i < points.length; i++) {
+                    const point = points[i];
                     if (!reducedMotion.matches) {
                         point.x += point.vx;
                         point.y += point.vy;
-                        if (point.x < -4 || point.x > state.width + 4) point.vx *= -1;
-                        if (point.y < -4 || point.y > state.height + 4) point.vy *= -1;
+                        if (point.x < 8 || point.x > state.width - 8) point.vx *= -1;
+                        if (point.y < 8 || point.y > state.height - 8) point.vy *= -1;
                     }
 
-                    const pulse = reducedMotion.matches ? 0.72 : 0.48 + (Math.sin(time + point.phase) + 1) * 0.22;
-                    const glow = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, 10);
-                    glow.addColorStop(0, 'rgba(190, 160, 255, ' + (pulse * 0.28) + ')');
-                    glow.addColorStop(1, 'rgba(190, 160, 255, 0)');
+                    const neighbors = [];
+                    for (let j = 0; j < points.length; j++) {
+                        if (i === j) continue;
+                        const other = points[j];
+                        const dx = point.x - other.x;
+                        const dy = point.y - other.y;
+                        const distance = Math.hypot(dx, dy);
+                        if (distance < LINK_DISTANCE) neighbors.push({ other, distance });
+                    }
+                    neighbors.sort((a, b) => a.distance - b.distance);
+
+                    for (const neighbor of neighbors.slice(0, 3)) {
+                        if (points.indexOf(neighbor.other) < i) continue;
+                        const opacity = (1 - neighbor.distance / LINK_DISTANCE) * 0.58;
+                        const gradient = context.createLinearGradient(point.x, point.y, neighbor.other.x, neighbor.other.y);
+                        gradient.addColorStop(0, 'rgba(197, 3, 55, ' + opacity + ')');
+                        gradient.addColorStop(0.55, 'rgba(222, 25, 76, ' + (opacity * 0.88) + ')');
+                        gradient.addColorStop(1, 'rgba(92, 12, 39, ' + (opacity * 0.7) + ')');
+                        context.strokeStyle = gradient;
+                        context.lineWidth = 0.8;
+                        context.beginPath();
+                        context.moveTo(point.x, point.y);
+                        context.lineTo(neighbor.other.x, neighbor.other.y);
+                        context.stroke();
+                    }
+
+                    const pulse = reducedMotion.matches ? 0.85 : 0.62 + (Math.sin(pulseTime * 1.4 + point.phase) + 1) * 0.16;
+                    const glow = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, 9);
+                    glow.addColorStop(0, 'rgba(255, 35, 91, ' + (pulse * 0.45) + ')');
+                    glow.addColorStop(1, 'rgba(197, 3, 55, 0)');
                     context.fillStyle = glow;
                     context.beginPath();
-                    context.arc(point.x, point.y, 10, 0, Math.PI * 2);
+                    context.arc(point.x, point.y, 9, 0, Math.PI * 2);
                     context.fill();
-
-                    context.fillStyle = 'rgba(226, 216, 255, ' + pulse + ')';
+                    context.fillStyle = 'rgba(255, 190, 207, ' + pulse + ')';
                     context.beginPath();
                     context.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
                     context.fill();
-
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const other = particles[j];
-                        const dx = point.x - other.x;
-                        const dy = point.y - other.y;
-                        const distance = Math.sqrt(dx * dx + dy * dy);
-                        if (distance >= MAX_DISTANCE) continue;
-
-                        const opacity = (1 - distance / MAX_DISTANCE) * 0.28;
-                        const gradient = context.createLinearGradient(point.x, point.y, other.x, other.y);
-                        gradient.addColorStop(0, 'rgba(120, 154, 255, ' + opacity + ')');
-                        gradient.addColorStop(0.52, 'rgba(190, 132, 255, ' + (opacity * 0.9) + ')');
-                        gradient.addColorStop(1, 'rgba(255, 190, 225, ' + opacity + ')');
-                        context.strokeStyle = gradient;
-                        context.lineWidth = 0.7;
-                        context.beginPath();
-                        context.moveTo(point.x, point.y);
-                        context.lineTo(other.x, other.y);
-                        context.stroke();
-                    }
                 }
                 state.frame = window.requestAnimationFrame(draw);
             }
@@ -2585,7 +2578,6 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
                 state.running = true;
                 state.frame = window.requestAnimationFrame(draw);
             }
-
             function stop() {
                 state.running = false;
                 if (state.frame) window.cancelAnimationFrame(state.frame);
@@ -2596,13 +2588,6 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
             start();
             window.addEventListener('resize', resize, { passive: true });
             document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
-            if (typeof reducedMotion.addEventListener === 'function') {
-                reducedMotion.addEventListener('change', () => {
-                    if (reducedMotion.matches) {
-                        state.particles.forEach(point => { point.vx = 0; point.vy = 0; });
-                    }
-                });
-            }
         })();
     </script>
 
