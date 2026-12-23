@@ -5275,7 +5275,7 @@ async function renderMyList() {
             if (c?.title_ru && c.image_url && c.kind && c.contentRating) {
                 ordered.push({
                     id: f.anime_id, rawId: Number(rawId),
-                    title_ru: c.title_ru, title_raw: c.title_en, title: c.title_ru,
+                    title_ru: c.title_ru, title_raw: c.title_raw, title: c.title_ru,
                     year: c.year, episodes: c.episodes,
                     images: { jpg: { image_url: c.image_url } }, posterCandidates: c.posterCandidates,
                     description: c.description, genres: c.genres || [],
