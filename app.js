@@ -465,16 +465,18 @@ async function oaApiFetch(input, init = {}) {
 }
 const SHIKIMORI_API_URL = 'https://shikimori.io/api';
 
-// Images are fetched through the public RelaxDev API, not from the database in the browser.
+// Images are fetched through the public API, not from the database in the browser.
 const CUSTOM_ANIME_IMAGES = new Map();
-let customAnimeImagesPromise = null;
+const CUSTOM_ANIME_IMAGE_REQUESTS = new Map();
 async function loadCustomAnimeImages(ids) {
-    const missing = [...new Set((ids || []).map(value => Number(String(value).replace(/^shikimori_/, ''))))]
-        .filter(id => Number.isSafeInteger(id) && id > 0 && !CUSTOM_ANIME_IMAGES.has(String(id)));
-    const pending = [];
+    const requested = [...new Set((ids || []).map(value => Number(String(value).replace(/^shikimori_/, ''))))]
+        .filter(id => Number.isSafeInteger(id) && id > 0);
+    const missing = requested.filter(id => !CUSTOM_ANIME_IMAGES.has(String(id)) && !CUSTOM_ANIME_IMAGE_REQUESTS.has(String(id)));
+
     for (let offset = 0; offset < missing.length; offset += 80) {
         const batch = missing.slice(offset, offset + 80);
-        pending.push((async () => {
+        let batchRequest;
+        batchRequest = Promise.resolve().then(async () => {
             const endpoint = document.querySelector('meta[name="oa-images-api"]')?.content || '/api/anime-images';
             const url = new URL(endpoint, BACKEND_URL);
             url.searchParams.set('ids', batch.join(','));
@@ -501,10 +503,18 @@ async function loadCustomAnimeImages(ids) {
                     if (poster_url || banner_url) CUSTOM_ANIME_IMAGES.set(id, {poster_url,banner_url});
                 }
                 for (const id of expected) if (!CUSTOM_ANIME_IMAGES.has(id)) CUSTOM_ANIME_IMAGES.set(id,null);
-            } catch (error) { console.warn('Изображения RelaxDev:', error); }
-            finally { clearTimeout(timer); }
-        })());
+            } catch (error) { console.warn('Изображения API:', error); }
+            finally {
+                clearTimeout(timer);
+                for (const id of batch) {
+                    if (CUSTOM_ANIME_IMAGE_REQUESTS.get(String(id)) === batchRequest) CUSTOM_ANIME_IMAGE_REQUESTS.delete(String(id));
+                }
+            }
+        });
+        for (const id of batch) CUSTOM_ANIME_IMAGE_REQUESTS.set(String(id), batchRequest);
     }
+
+    const pending = requested.map(id => CUSTOM_ANIME_IMAGE_REQUESTS.get(String(id))).filter(Boolean);
     await Promise.all(pending);
 }
 function applyCustomAnimeImages(anime) {
