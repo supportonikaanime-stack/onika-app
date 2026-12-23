@@ -1,0 +1,1 @@
+export default function CommunityPage() { return <><span className="eyebrow">Общайся и делись</span><h1>Сообщество</h1><section className="panel"><p>Лента, обсуждения и комментарии с проверкой авторства и прав доступа.</p></section></>; }
