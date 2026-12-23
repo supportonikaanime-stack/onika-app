@@ -96,3 +96,10 @@ p { color: var(--muted); line-height: 1.7; }
   .library-list li { grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; }
   .library-list li span:last-child { grid-column:1 / -1; }
 }
+
+.library-entry { display:flex; align-items:center; gap:13px; min-width:0; }
+.library-entry img,.library-poster-placeholder { display:grid; flex:0 0 54px; width:54px; height:72px; object-fit:cover; border-radius:8px; background:var(--surface-2); }
+.library-poster-placeholder { place-items:center; color:var(--gold); font-size:22px; }
+.library-entry-copy { display:grid; min-width:0; gap:4px; }
+.library-entry-copy strong { overflow:hidden; text-overflow:ellipsis; }
+.library-entry-copy small { color:var(--muted); font-size:11px; }
