@@ -1656,13 +1656,12 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         body { background-image: none !important; }
         .screen { background-color: #000000 !important; }
         #bg-canvas {
-            z-index: 0;
+            z-index: -1;
             opacity: 0.72;
             pointer-events: none;
             contain: strict;
         }
         body { position: relative; isolation: isolate; }
-        body > :not(#bg-canvas) { position: relative; z-index: 1; }
         .bottom-nav {
             background: rgba(0, 0, 0, 0.96) !important;
             border-color: rgba(175, 150, 255, 0.16) !important;
