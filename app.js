@@ -1498,7 +1498,7 @@ async function renderBannersInShop(container) {
 
         let stats = getStats();
         let itemsToShow = banners || [];
-        if (currentShopView === 'inventory') itemsToShow = itemsToShow.filter(b => ownedIds.has(b.id));
+        if (currentShopView === 'inventory') itemsToShow = itemsToShow.filter(b => ownedIds.has(String(b.id)));
 
         let html = '';
         const rarities = [
