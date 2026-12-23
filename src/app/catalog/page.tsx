@@ -44,7 +44,8 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
           {animes.map((anime) => {
             const id = String(anime.id);
             const title = anime.russian || anime.name || `Аниме #${id}`;
-            const poster = anime.image?.original || anime.image?.preview;
+            const candidatePoster = anime.image?.original || anime.image?.preview;
+            const poster = candidatePoster && /^https:\/\/[^\s"'()]+$/i.test(candidatePoster) ? candidatePoster : undefined;
             return (
               <Link className="anime-card" href={`/anime/${encodeURIComponent(id)}`} key={id}>
                 <div className="poster" style={poster ? { backgroundImage: `linear-gradient(0deg,rgba(5,9,17,.88),transparent 65%),url("${poster.replace(/["\\\\]/g, "")}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
