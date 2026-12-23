@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fetchCatalog } from "@/lib/catalog";
+import { fetchCatalog, type CatalogAnime } from "@/lib/catalog";
 
 type SearchParams = Promise<{ q?: string; kind?: string; page?: string }>;
 
@@ -10,7 +10,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
   const page = typeof params.page === "string" && /^[1-9][0-9]{0,2}$/.test(params.page) ? Number(params.page) : 1;
   const apiPath = `api/animes?order=popularity&limit=24&page=${page}${kind ? `&kind=${encodeURIComponent(kind)}` : ""}${query ? `&search=${encodeURIComponent(query)}` : ""}`;
 
-  let animes = [];
+  let animes: CatalogAnime[] = [];
   let error = "";
   try {
     animes = await fetchCatalog(apiPath);
