@@ -5906,9 +5906,9 @@ async function loadHomePage() {
         heroData = heroItems.value.map(a => ({
             id: a.id,
             title: a.title_ru || a.russian || a.name || 'Аниме',
-            // Hero background uses the custom banner if available, otherwise the regular image.
+            // Keep the wide banner and portrait poster separate so the poster can back up a broken banner.
             banner: a.banner_url || a.banner || '',
-            poster: a.banner_url || a.banner || a.images?.jpg?.image_url,
+            poster: a.images?.jpg?.image_url || a.poster || '',
             posterCandidates: a.posterCandidates || a.images?.jpg?.alternatives || [],
             score: a.score ? Number(a.score).toFixed(1) : '?',
             type: a.kind || 'TV',
@@ -5951,7 +5951,12 @@ function initHeroSlider() {
         const metaParts = [anime.score && anime.score !== '?' ? `★ ${escapeHTML(anime.score)}` : '', anime.year ? escapeHTML(anime.year) : '', anime.type ? escapeHTML(anime.type) : '', episodeLabel].filter(Boolean);
         const synopsisText = String(anime.synopsis || '').replace(/<[^>]*>/g, ' ').replace(/\[\[[^\]]*\]\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 180);
         const synopsisHTML = synopsisText ? `<p class="hero-synopsis">${escapeHTML(synopsisText)}${synopsisText.length >= 180 ? '…' : ''}</p>` : '';
-        sliderHTML += `<div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}"><div class="hero-bg-poster" id="hero-bg-poster-${index}" style="background-image: url('${safeUrl(anime.poster) || PLACEHOLDER_POSTER}'); background-position: center top;"></div><div class="hero-gradient"></div><div class="hero-content"><span class="hero-kicker">В ФОКУСЕ</span><h1 class="hero-title">${escapeHTML(anime.title)}</h1><div class="hero-meta">${metaParts.map((item, metaIndex) => `<span class="hero-meta-item ${metaIndex === 0 && anime.score !== '?' ? 'hero-meta-rating' : ''}">${item}</span>`).join('<span class="hero-meta-separator">·</span>')}${oaAgeBadge(anime)}</div>${synopsisHTML}<div class="hero-actions"><button class="btn-primary" onclick="openAnimeDetail('${escapeHTML(anime.id)}', 'home')">▶ Смотреть</button><button class="btn-icon-heart" aria-label="Добавить в список" onclick="openStatusModal('${escapeHTML(anime.id)}', this)"><svg><use href="#oa-bookmark"></use></svg></button></div></div></div>`;
+        const bannerUrl = safeUrl(anime.banner);
+        const posterUrl = safeUrl(anime.poster) || PLACEHOLDER_POSTER;
+        const heroBackground = bannerUrl && bannerUrl !== posterUrl
+            ? `url('${bannerUrl}'), url('${posterUrl}')`
+            : `url('${posterUrl}')`;
+        sliderHTML += `<div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}"><div class="hero-bg-poster" id="hero-bg-poster-${index}" style="background-image: ${heroBackground}; background-position: center top;"></div><div class="hero-gradient"></div><div class="hero-content"><span class="hero-kicker">В ФОКУСЕ</span><h1 class="hero-title">${escapeHTML(anime.title)}</h1><div class="hero-meta">${metaParts.map((item, metaIndex) => `<span class="hero-meta-item ${metaIndex === 0 && anime.score !== '?' ? 'hero-meta-rating' : ''}">${item}</span>`).join('<span class="hero-meta-separator">·</span>')}${oaAgeBadge(anime)}</div>${synopsisHTML}<div class="hero-actions"><button class="btn-primary" onclick="openAnimeDetail('${escapeHTML(anime.id)}', 'home')">▶ Смотреть</button><button class="btn-icon-heart" aria-label="Добавить в список" onclick="openStatusModal('${escapeHTML(anime.id)}', this)"><svg><use href="#oa-bookmark"></use></svg></button></div></div></div>`;
     });
     slider.innerHTML = sliderHTML;
     if (progressBar) progressBar.innerHTML = `<button type="button" id="heroNotificationButton" class="hero-notification-button" aria-label="Уведомления" onclick="openHeroNotifications(event)"><svg aria-hidden="true"><use href="#oa-bell"></use></svg><span id="heroNotificationCount" class="hero-notification-count"></span></button>`;
