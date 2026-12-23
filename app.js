@@ -13,6 +13,7 @@ try {
 }
 
 let MY_ID = null, MY_PUBLIC_ID = null, MY_NAME = 'Гость', MY_PHOTO_URL = '';
+const OA_PUBLIC_USER_FIELDS = 'id,public_id,name,avatar_url,xp,coins,minutes_watched,episodes_watched,days_streak,unlocked_achievements,last_watched,active_banner,active_title,active_effect,active_badge,active_frame,created_at,updated_at';
 let ACTIVE_BANNER_URL = '', ACTIVE_TITLE_DATA = null, ACTIVE_EFFECT_CSS = '', ACTIVE_BADGE_URL = '';
 let PENDING_VERIFY_EMAIL = '';
 let currentFriendsTab = 'friends';
@@ -927,7 +928,7 @@ async function loadProfileData() {
 
     if (MY_ID && supabaseClient) {
         try {
-            const { data: dbUser } = await supabaseClient.from('users').select('*').eq('id', MY_ID).single();
+            const { data: dbUser } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).eq('id', MY_ID).single();
             if (account !== MY_ID) return;
             if (dbUser) {
                 MY_PUBLIC_ID = dbUser.public_id;
@@ -1583,22 +1584,84 @@ async function buyItem(type, itemId, price, btnEl = null) {
     } finally { if (btnEl) btnEl.disabled = false; }
 }
 
-async function applyTitle(titleId) { if (!supabaseClient) return; let stats = getStats(); try { await supabaseClient.from('users').update({ active_title: titleId }).eq('id', MY_ID); stats.active_title = titleId; saveStats(stats); showToast('Титул надет!'); await loadProfileData(); switchShopView('inventory'); } catch {} }
-async function resetTitle() { if (!supabaseClient) return; let stats = getStats(); try { await supabaseClient.from('users').update({ active_title: null }).eq('id', MY_ID); stats.active_title = null; saveStats(stats); ACTIVE_TITLE_DATA = null; showToast('Титул снят'); await loadProfileData(); switchShopView('inventory'); } catch {} }
-async function applyEffect(effectId) { if (!supabaseClient) return; let stats = getStats(); try { await supabaseClient.from('users').update({ active_effect: effectId }).eq('id', MY_ID); stats.active_effect = effectId; saveStats(stats); showToast('Эффект надет!'); await loadProfileData(); switchShopView('inventory'); } catch {} }
-async function resetEffect() { if (!supabaseClient) return; let stats = getStats(); try { await supabaseClient.from('users').update({ active_effect: null }).eq('id', MY_ID); stats.active_effect = null; saveStats(stats); ACTIVE_EFFECT_CSS = ''; showToast('Эффект снят'); await loadProfileData(); switchShopView('inventory'); } catch {} }
-async function applyBadge(badgeId) { if (!supabaseClient) return; let stats = getStats(); try { await supabaseClient.from('users').update({ active_badge: badgeId }).eq('id', MY_ID); stats.active_badge = badgeId; saveStats(stats); showToast('Значок надет!'); await loadProfileData(); switchShopView('inventory'); } catch {} }
-async function resetBadge() { if (!supabaseClient) return; let stats = getStats(); try { await supabaseClient.from('users').update({ active_badge: null }).eq('id', MY_ID); stats.active_badge = null; saveStats(stats); ACTIVE_BADGE_URL = ''; showToast('Значок снят'); await loadProfileData(); switchShopView('inventory'); } catch {} }
-async function applyFrame(frameId) { if (!supabaseClient) return; let stats = getStats(); try { await supabaseClient.from('users').update({ active_frame: frameId }).eq('id', MY_ID); stats.active_frame = frameId; saveStats(stats); showToast('Рамка обновлена!'); await loadProfileData(); switchShopView('inventory'); } catch {} }
+async function oaEquipOwnedItem(type, itemId) {
+    const account = MY_ID;
+    if (!account || !supabaseClient) return false;
+    const { data, error } = await supabaseClient.rpc('oa_equip_item', {
+        p_type: type,
+        p_item: itemId == null ? null : Number(itemId)
+    });
+    if (error) throw error;
+    if (MY_ID !== account) return false;
+    if (data?.ok !== true) throw new Error('equip_failed');
+    await loadProfileData();
+    return MY_ID === account;
+}
+
+async function applyTitle(titleId) {
+    try {
+        if (await oaEquipOwnedItem('title', titleId)) switchShopView('inventory');
+    } catch (error) {
+        console.error('Equip title failed:', error);
+        showToast('Не удалось надеть титул');
+    }
+}
+async function resetTitle() {
+    try {
+        if (await oaEquipOwnedItem('title', null)) switchShopView('inventory');
+    } catch (error) {
+        console.error('Unequip title failed:', error);
+        showToast('Не удалось снять титул');
+    }
+}
+async function applyEffect(effectId) {
+    try {
+        if (await oaEquipOwnedItem('effect', effectId)) switchShopView('inventory');
+    } catch (error) {
+        console.error('Equip effect failed:', error);
+        showToast('Не удалось надеть эффект');
+    }
+}
+async function resetEffect() {
+    try {
+        if (await oaEquipOwnedItem('effect', null)) switchShopView('inventory');
+    } catch (error) {
+        console.error('Unequip effect failed:', error);
+        showToast('Не удалось снять эффект');
+    }
+}
+async function applyBadge(badgeId) {
+    try {
+        if (await oaEquipOwnedItem('badge', badgeId)) switchShopView('inventory');
+    } catch (error) {
+        console.error('Equip badge failed:', error);
+        showToast('Не удалось надеть значок');
+    }
+}
+async function resetBadge() {
+    try {
+        if (await oaEquipOwnedItem('badge', null)) switchShopView('inventory');
+    } catch (error) {
+        console.error('Unequip badge failed:', error);
+        showToast('Не удалось снять значок');
+    }
+}
+async function applyFrame(frameId) {
+    try {
+        if (await oaEquipOwnedItem('frame', frameId)) switchShopView('inventory');
+    } catch (error) {
+        console.error('Equip frame failed:', error);
+        showToast('Не удалось надеть рамку');
+    }
+}
 
 async function buyBanner(bannerId) {
     const account = MY_ID;
     try {
         if (!await oaXPCall('oa_xp_buy', {p_type:'banner', p_item:String(bannerId)}) || account !== MY_ID) return;
-        const {error} = await supabaseClient.from('users').update({active_banner:bannerId}).eq('id',account);
-        if (error) { showToast('Баннер в инвентаре, но не удалось его надеть'); return; }
+        if (account !== MY_ID) return;
+        if (!await oaEquipOwnedItem('banner', bannerId)) return;
         showToast('Баннер надет!');
-        await loadProfileData();
         switchShopView('inventory');
     } catch (error) {
         showToast(error.message === 'not_enough_coins' ? 'Недостаточно монет!' : 'Не удалось получить баннер');
@@ -1607,14 +1670,14 @@ async function buyBanner(bannerId) {
 
 async function resetBanner() {
     if (!MY_ID || !supabaseClient) return;
-    const {error} = await supabaseClient.from('users').update({active_banner:null}).eq('id',MY_ID);
-    if (error) { showToast('Не удалось снять баннер'); return; }
-    ACTIVE_BANNER_URL = '';
-    const bannerEl = document.getElementById('profile-banner');
-    if (bannerEl) bannerEl.style.backgroundImage = 'none';
-    showToast('Баннер снят');
-    await loadProfileData();
-    switchShopView('inventory');
+    try {
+        if (!await oaEquipOwnedItem('banner', null)) return;
+        showToast('Баннер снят');
+        switchShopView('inventory');
+    } catch (error) {
+        console.error('Unequip banner failed:', error);
+        showToast('Не удалось снять баннер');
+    }
 }
 
 // ==========================================
@@ -1654,7 +1717,7 @@ async function loadFriends() {
             return;
         }
         const accIds = accepted.map(f => f.friend_id);
-        const { data: accUsers } = await supabaseClient.from('users').select('*').in('id', accIds);
+        const { data: accUsers } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).in('id', accIds);
         if (!accUsers || accUsers.length === 0) {
             listContainer.innerHTML = '<div style="padding: 20px; color: #888; text-align: center;">Ошибка загрузки друзей</div>';
             return;
@@ -1688,7 +1751,7 @@ async function loadFriendRequests() {
         if (incoming && incoming.length > 0) {
             html += '<h3 style="padding: 0 20px 10px; font-size: 16px; color: #ffd700;">Входящие заявки</h3>';
             const inIds = incoming.map(f => f.user_id);
-            const { data: inUsers } = await supabaseClient.from('users').select('*').in('id', inIds);
+            const { data: inUsers } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).in('id', inIds);
             if (inUsers && inUsers.length > 0) {
                 inUsers.forEach(u => {
                     const nameChar = u.name && u.name[0] ? escapeHTML(u.name[0].toUpperCase()) : '?';
@@ -1700,7 +1763,7 @@ async function loadFriendRequests() {
         if (outgoing && outgoing.length > 0) {
             html += '<h3 style="padding: 20px 20px 10px; font-size: 16px; color: #00d2ff;">Исходящие заявки</h3>';
             const outIds = outgoing.map(f => f.friend_id);
-            const { data: outUsers } = await supabaseClient.from('users').select('*').in('id', outIds);
+            const { data: outUsers } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).in('id', outIds);
             if (outUsers && outUsers.length > 0) {
                 outUsers.forEach(u => {
                     const nameChar = u.name && u.name[0] ? escapeHTML(u.name[0].toUpperCase()) : '?';
@@ -1739,7 +1802,7 @@ async function searchFriend() {
     }
     resultContainer.innerHTML = '<div style="color: #888; text-align: center; font-size: 14px; padding: 10px;">Поиск...</div>';
     try {
-        const { data: userData } = await supabaseClient.from('users').select('*').eq('public_id', searchId).single();
+        const { data: userData } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).eq('public_id', searchId).single();
         if (!userData) {
             resultContainer.innerHTML = '<div style="color: #ff4444; text-align: center; font-size: 14px; padding: 10px;">Игрок с таким ID не найден</div>';
             return;
@@ -1865,7 +1928,7 @@ async function openFriendProfile(id, name = '') {
     container.innerHTML = '<div style="text-align: center; padding: 40px; color: #888;">Загрузка...</div>';
 
     try {
-        const { data: friend, error } = await supabaseClient.from('users').select('*').eq('id', id).single();
+        const { data: friend, error } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).eq('id', id).single();
         if (error || !friend) throw new Error('Не найден');
 
         let friendshipStatus = 'none';
