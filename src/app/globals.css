@@ -109,3 +109,8 @@ p { color: var(--muted); line-height: 1.7; }
 .anime-list-control .form-field { margin:0; }
 .anime-list-control select { min-height:44px; padding:0 12px; color:var(--text); background:var(--surface-2); border:1px solid var(--line); border-radius:10px; }
 .anime-list-control [role="status"] { font-size:12px; color:var(--muted); }
+
+.profile-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:18px; }
+.profile-actions .button { cursor:pointer; }
+.auth-switch { margin-top:18px; }
+.auth-panel a { color:var(--gold); font-weight:700; }
