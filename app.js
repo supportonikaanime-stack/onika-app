@@ -4232,6 +4232,9 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         persist();
         updateProgress();
     });
+    // Update controls as soon as playback is requested; `playing` remains the
+    // authoritative event for starting progress persistence after media is ready.
+    on(video,'play',refreshButtons);
     on(video,'playing',() => {
         if (!sessionStarted) {
             sessionStarted = true;
