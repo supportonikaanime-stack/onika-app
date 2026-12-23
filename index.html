@@ -1649,6 +1649,31 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .upcoming-meta>.oa-age,.seasonal-meta>.oa-age{font-size:9px;padding:1px 4px}
 :is(#popular-list,#oa-collection-grid) .popular-card>.oa-age--top-right{padding:4px 7px;border-radius:8px;font-size:11px;line-height:1.1;font-weight:900;pointer-events:none}
 </style>
+
+    <style id="oa-black-cosmic-theme">
+        :root { --bg: #000000; }
+        html, body { background: #000000 !important; }
+        body { background-image: none !important; }
+        .screen { background-color: #000000 !important; }
+        #bg-canvas {
+            z-index: 0;
+            opacity: 0.72;
+            pointer-events: none;
+            contain: strict;
+        }
+        body { position: relative; isolation: isolate; }
+        body > :not(#bg-canvas) { position: relative; z-index: 1; }
+        .bottom-nav {
+            background: rgba(0, 0, 0, 0.96) !important;
+            border-color: rgba(175, 150, 255, 0.16) !important;
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.62), 0 0 18px rgba(130, 105, 255, 0.07) !important;
+            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(18px);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #bg-canvas { opacity: 0.42; }
+        }
+    </style>
 </head>
 <body>
 
@@ -2375,35 +2400,111 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     <script>
         (function initNeuralBackground() {
             const canvas = document.getElementById('bg-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            let width, height, particles = [];
-            const particleCount = 40, maxDistance = 120, speed = 0.5;
-            const dotColor = 'rgba(180, 120, 255, 0.8)';
-            function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
-            function createParticles() { particles = []; for (let i = 0; i < particleCount; i++) { particles.push({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * speed, vy: (Math.random() - 0.5) * speed }); } }
-            function animate() {
-                ctx.clearRect(0, 0, width, height);
-                particles.forEach(p => {
-                    p.x += p.vx; p.y += p.vy;
-                    if (p.x < 0 || p.x > width) p.vx *= -1;
-                    if (p.y < 0 || p.y > height) p.vy *= -1;
-                    ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); ctx.fillStyle = dotColor; ctx.fill();
-                });
+            if (!canvas || typeof canvas.getContext !== 'function') return;
+
+            const context = canvas.getContext('2d', { alpha: true });
+            if (!context) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const state = { width: 0, height: 0, dpr: 1, particles: [], frame: 0, running: false };
+            const MAX_PARTICLES = 46;
+            const MAX_DISTANCE = 142;
+            const SPEED = 0.18;
+
+            function resize() {
+                state.width = Math.max(1, window.innerWidth);
+                state.height = Math.max(1, window.innerHeight);
+                state.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                canvas.width = Math.round(state.width * state.dpr);
+                canvas.height = Math.round(state.height * state.dpr);
+                canvas.style.width = state.width + 'px';
+                canvas.style.height = state.height + 'px';
+                context.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+                state.particles = Array.from({ length: MAX_PARTICLES }, () => ({
+                    x: Math.random() * state.width,
+                    y: Math.random() * state.height,
+                    vx: (Math.random() - 0.5) * SPEED,
+                    vy: (Math.random() - 0.5) * SPEED,
+                    phase: Math.random() * Math.PI * 2,
+                    radius: 0.7 + Math.random() * 1.15
+                }));
+            }
+
+            function draw(timestamp) {
+                if (!state.running) return;
+                context.clearRect(0, 0, state.width, state.height);
+
+                const time = timestamp * 0.00035;
+                const particles = state.particles;
                 for (let i = 0; i < particles.length; i++) {
+                    const point = particles[i];
+                    if (!reducedMotion.matches) {
+                        point.x += point.vx;
+                        point.y += point.vy;
+                        if (point.x < -4 || point.x > state.width + 4) point.vx *= -1;
+                        if (point.y < -4 || point.y > state.height + 4) point.vy *= -1;
+                    }
+
+                    const pulse = reducedMotion.matches ? 0.72 : 0.48 + (Math.sin(time + point.phase) + 1) * 0.22;
+                    const glow = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, 10);
+                    glow.addColorStop(0, 'rgba(190, 160, 255, ' + (pulse * 0.28) + ')');
+                    glow.addColorStop(1, 'rgba(190, 160, 255, 0)');
+                    context.fillStyle = glow;
+                    context.beginPath();
+                    context.arc(point.x, point.y, 10, 0, Math.PI * 2);
+                    context.fill();
+
+                    context.fillStyle = 'rgba(226, 216, 255, ' + pulse + ')';
+                    context.beginPath();
+                    context.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
+                    context.fill();
+
                     for (let j = i + 1; j < particles.length; j++) {
-                        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < maxDistance) {
-                            ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.strokeStyle = `rgba(140, 80, 255, ${0.4 * (1 - dist / maxDistance)})`; ctx.lineWidth = 1; ctx.stroke();
-                        }
+                        const other = particles[j];
+                        const dx = point.x - other.x;
+                        const dy = point.y - other.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance >= MAX_DISTANCE) continue;
+
+                        const opacity = (1 - distance / MAX_DISTANCE) * 0.28;
+                        const gradient = context.createLinearGradient(point.x, point.y, other.x, other.y);
+                        gradient.addColorStop(0, 'rgba(120, 154, 255, ' + opacity + ')');
+                        gradient.addColorStop(0.52, 'rgba(190, 132, 255, ' + (opacity * 0.9) + ')');
+                        gradient.addColorStop(1, 'rgba(255, 190, 225, ' + opacity + ')');
+                        context.strokeStyle = gradient;
+                        context.lineWidth = 0.7;
+                        context.beginPath();
+                        context.moveTo(point.x, point.y);
+                        context.lineTo(other.x, other.y);
+                        context.stroke();
                     }
                 }
-                requestAnimationFrame(animate);
+                state.frame = window.requestAnimationFrame(draw);
             }
-            window.addEventListener('resize', () => { resize(); createParticles(); });
-            resize(); createParticles(); animate();
+
+            function start() {
+                if (state.running || document.hidden) return;
+                state.running = true;
+                state.frame = window.requestAnimationFrame(draw);
+            }
+
+            function stop() {
+                state.running = false;
+                if (state.frame) window.cancelAnimationFrame(state.frame);
+                state.frame = 0;
+            }
+
+            resize();
+            start();
+            window.addEventListener('resize', resize, { passive: true });
+            document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+            if (typeof reducedMotion.addEventListener === 'function') {
+                reducedMotion.addEventListener('change', () => {
+                    if (reducedMotion.matches) {
+                        state.particles.forEach(point => { point.vx = 0; point.vy = 0; });
+                    }
+                });
+            }
         })();
     </script>
 
