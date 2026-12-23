@@ -4556,15 +4556,16 @@ async function loadCatalog(reset = false, keepPage = false) {
         hasMoreCatalog = items.length >= 30;
         renderCatalogPagination();
     } catch (e) {
-        if (e.name === 'AbortError') return;
+        if (e.name === 'AbortError' || myVersion !== catalogRequestVersion) return;
         console.error(e);
-        if (myVersion === catalogRequestVersion && reset) {
+        if (reset) {
             grid.innerHTML = '<div class="loading-text" style="color:#ff4444;">Ошибка загрузки</div>';
         }
         hasMoreCatalog = false;
         renderCatalogPagination();
     } finally {
-        isCatalogLoading = false;
+        // Завершившийся старый запрос не должен разблокировать новый.
+        if (myVersion === catalogRequestVersion) isCatalogLoading = false;
     }
 }
 
