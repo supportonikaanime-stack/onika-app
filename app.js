@@ -3465,13 +3465,19 @@ function oaStartPlayerProgressSync(account) {
 }
 
 window.addEventListener('online', () => {
-    if (MY_ID) void oaSyncPlayerProgress(MY_ID);
+    if (!MY_ID) return;
+    void oaFlushPlayerProgressSync(MY_ID);
+    void oaSyncPlayerProgress(MY_ID);
 });
 window.addEventListener('pageshow', () => {
-    if (MY_ID) void oaSyncPlayerProgress(MY_ID);
+    if (!MY_ID) return;
+    void oaFlushPlayerProgressSync(MY_ID);
+    void oaSyncPlayerProgress(MY_ID);
 });
 document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && MY_ID) void oaSyncPlayerProgress(MY_ID);
+    if (document.hidden || !MY_ID) return;
+    void oaFlushPlayerProgressSync(MY_ID);
+    void oaSyncPlayerProgress(MY_ID);
 });
 function oaOrdinal(episode, index) { return episode?.ordinal ?? episode?.episode ?? episode?.number ?? index + 1; }
 function oaEpisodeKey(anime, release, ordinal) { return JSON.stringify([String(anime?.id ?? ''), String(getAniLibertyReleaseKey(release) ?? ''), String(ordinal)]); }
