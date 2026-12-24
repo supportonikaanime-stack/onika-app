@@ -4912,14 +4912,20 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
         if (supabaseClient) {
             try {
                 const results = await Promise.all([
-                    account ? supabaseClient.from('user_lists').select('rating').eq('user_id', account).eq('anime_id', `shikimori_${getAnimeShikimoriId(anime)}`).maybeSingle() : null,
+                    account ? (async () => {
+                        const token = await oaPlayerProgressAccessToken(account);
+                        if (!token || MY_ID !== account) throw new Error('Сессия Supabase недоступна');
+                        return oaPlayerProgressRequest('my-list-entry', token, {
+                            animeId: `shikimori_${getAnimeShikimoriId(anime)}`
+                        });
+                    })() : null,
                     supabaseClient.from('anime_comments').select('*').eq('anime_id', anime.id).order('created_at', {ascending:false})
                 ]);
                 if (results[0]?.error) {
                     ratingLoadError = 'Не удалось загрузить сохранённую оценку.';
                     console.warn('Rating read failed:', results[0].error);
                 } else {
-                    userRating = Number(results[0]?.data?.rating) || 0;
+                    userRating = Number(results[0]?.entry?.rating) || 0;
                 }
                 if (results[1]?.error) {
                     console.warn('Comments read failed:', results[1].error);
@@ -5131,16 +5137,17 @@ async function rateAnime(animeId, rating) {
     const account = MY_ID;
     const storedAnimeId = `shikimori_${normalizedAnimeId}`;
     try {
-        const list = supabaseClient.from('user_lists');
-        const { data: entry, error: readError } = await list.select('id').eq('user_id', account).eq('anime_id', storedAnimeId).maybeSingle();
+        const token = await oaPlayerProgressAccessToken(account);
         if (MY_ID !== account) return false;
-        if (readError) throw readError;
-        const result = entry
-            ? await list.update({ rating }).eq('id', entry.id).eq('user_id', account).select('id').maybeSingle()
-            : await list.insert({ user_id: account, anime_id: storedAnimeId, status: 'planned', rating }).select('id').maybeSingle();
+        if (!token) throw new Error('Сессия Supabase недоступна');
+        const result = await oaPlayerProgressRequest('my-list-rating', token, {
+            animeId: storedAnimeId,
+            rating
+        });
         if (MY_ID !== account) return false;
-        if (result.error) throw result.error;
-        if (!result.data?.id) throw new Error('Изменение оценки не подтверждено базой данных');
+        if (result?.ok !== true || result.rating !== rating) {
+            throw new Error('Изменение оценки не подтверждено сервером');
+        }
         showToast(`Оценка ${rating}`);
         return true;
     } catch (error) {
