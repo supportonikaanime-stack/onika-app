@@ -4847,7 +4847,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
     const request = Symbol('detail');
     container.oaDetailRequest = request;
     container.innerHTML = '<div style="text-align: center; padding: 40px; color: #888;">Загрузка...</div>';
-    let userRating = 0, comments = [];
+    let userRating = 0, comments = [], ratingLoadError = '';
     try {
         const anime = applyCustomAnimeImages(await API.getDetails(id, detailController.signal));
         if (detailController.signal.aborted || container.oaDetailRequest !== request) return;
@@ -4863,9 +4863,21 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                     account ? supabaseClient.from('user_lists').select('rating').eq('user_id', account).eq('anime_id', `shikimori_${getAnimeShikimoriId(anime)}`).maybeSingle() : null,
                     supabaseClient.from('anime_comments').select('*').eq('anime_id', anime.id).order('created_at', {ascending:false})
                 ]);
-                userRating = results[0]?.data?.rating || 0;
-                comments = results[1]?.data || [];
-            } catch (error) { console.error(error); }
+                if (results[0]?.error) {
+                    ratingLoadError = 'Не удалось загрузить сохранённую оценку.';
+                    console.warn('Rating read failed:', results[0].error);
+                } else {
+                    userRating = Number(results[0]?.data?.rating) || 0;
+                }
+                if (results[1]?.error) {
+                    console.warn('Comments read failed:', results[1].error);
+                } else {
+                    comments = results[1]?.data || [];
+                }
+            } catch (error) {
+                ratingLoadError = 'Не удалось загрузить сохранённую оценку.';
+                console.warn('Detail personal data read failed:', error);
+            }
         }
         if (container.oaDetailRequest !== request) return;
         if (account !== MY_ID) {
@@ -4988,6 +5000,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 <section class="oa-detail-rating">
                     <h3 id="oa-detail-rating-label">Ваша оценка</h3>
                     <div class="oa-detail-stars" role="group" aria-labelledby="oa-detail-rating-label">${starsHtml}</div>
+                    ${ratingLoadError ? '<p class="oa-detail-rating-error" role="status">Не удалось загрузить сохранённую оценку. Попробуйте обновить карточку.</p>' : ''}
                 </section>
                 <section class="oa-detail-section">
                     <h3>Комментарии</h3>
@@ -5079,8 +5092,14 @@ async function rateAnime(animeId, rating) {
         showToast(`Оценка ${rating}`);
         return true;
     } catch (error) {
-        console.error(error);
-        showToast('Не удалось сохранить оценку');
+        console.error('Rating save failed:', error);
+        const code = String(error?.code || error?.status || '').slice(0, 24);
+        const reason = code === '42501' ? 'Нет разрешения на запись' :
+            code === '23505' ? 'Запись оценки уже существует' :
+            code === '23514' ? 'Оценка не проходит проверку базы' :
+            code === '401' || code === '403' ? 'Сессия или доступ отклонены' :
+            code ? `Ошибка базы/API (${code})` : 'Проверьте подключение и повторите попытку';
+        showToast(`Не удалось сохранить оценку. ${reason}`);
         return false;
     }
 }
