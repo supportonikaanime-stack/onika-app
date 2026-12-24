@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>404 — OnikaAnime</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{min-height:100%;margin:0}
+    body{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      overflow:hidden;padding:24px;color:#fff;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:radial-gradient(ellipse at 70% 40%,#25134b 0%,#0a0a0f 65%,#050508 100%);
+    }
+    .stars{position:fixed;inset:0;pointer-events:none;opacity:.8;
+      background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),
+      radial-gradient(2px 2px at 70% 20%,#bca4ff,transparent),
+      radial-gradient(1px 1px at 45% 80%,#fff,transparent),
+      radial-gradient(2px 2px at 85% 70%,#a9caff,transparent);
+      background-size:190px 190px;animation:twinkle 5s ease-in-out infinite alternate}
+    @keyframes twinkle{to{opacity:.3}}
+    .petal{position:fixed;top:-30px;color:#9c8cff;pointer-events:none;animation:fall linear infinite}
+    @keyframes fall{to{transform:translate(100px,110vh) rotate(540deg)}}
+    .container{position:relative;z-index:1;width:min(900px,100%);display:flex;align-items:center;gap:35px;padding:clamp(12px,4vw,35px)}
+    .content{flex:1;min-width:0}
+    .logo{font-size:27px;font-weight:900;letter-spacing:.2px;
+      background:linear-gradient(90deg,#aaaaff,#5b5bff,#9a8cff);
+      color:transparent;background-clip:text;-webkit-background-clip:text;margin-bottom:42px}
+    .error{font-size:clamp(90px,18vw,160px);font-weight:900;line-height:1;
+      background:linear-gradient(130deg,#d9d4ff,#5b5bff,#8e82ff);
+      color:transparent;background-clip:text;-webkit-background-clip:text;
+      filter:drop-shadow(0 0 24px rgba(91,91,255,.32))}
+    h1{font-size:clamp(23px,4vw,34px);margin:18px 0 10px}
+    p{color:#aaaac4;line-height:1.7;margin:0;max-width:510px}
+    .buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+    a{min-height:48px;display:inline-flex;align-items:center;justify-content:center;
+      padding:13px 20px;border-radius:12px;text-decoration:none;color:#f5f5ff;
+      border:1px solid rgba(123,123,255,.55);background:rgba(26,26,32,.72);
+      transition:transform .2s,box-shadow .2s,border-color .2s}
+    a.primary{background:linear-gradient(110deg,#5050e8,#7777ff);border:0;font-weight:750}
+    a:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(91,91,255,.3);border-color:#8585ff}
+    a:focus-visible{outline:3px solid #aaaaff;outline-offset:3px}
+    .art{font-size:clamp(110px,22vw,230px);filter:drop-shadow(0 0 35px rgba(91,91,255,.35));animation:float 5s ease-in-out infinite}
+    @keyframes float{50%{transform:translateY(-12px)}}
+    @media(max-width:600px){.container{text-align:center;justify-content:center;padding:12px}.content{display:flex;flex-direction:column;align-items:center}.art{display:none}.logo{margin-bottom:38px}.buttons{justify-content:center}p{max-width:34ch}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <main class="container">
+    <section class="content" aria-labelledby="error-title">
+      <div class="logo">✦ OnikaAnime</div>
+      <div class="error" aria-hidden="true">404</div>
+      <h1 id="error-title">Страница потерялась...</h1>
+      <p>Похоже, этой страницы не существует или она была перемещена. Но не переживай — в мире аниме ещё много интересного!</p>
+      <nav class="buttons" aria-label="Навигация">
+        <a class="primary" href="/">⌂ На главную</a>
+        <a href="/?tab=catalog">⌕ Каталог аниме</a>
+      </nav>
+    </section>
+    <div class="art" aria-hidden="true">🌸</div>
+  </main>
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (let i=0;i<18;i++) {
+        const petal=document.createElement('span');
+        petal.className='petal';
+        petal.textContent='✿';
+        petal.setAttribute('aria-hidden','true');
+        petal.style.left=Math.random()*100+'%';
+        petal.style.animationDuration=(9+Math.random()*12)+'s';
+        petal.style.animationDelay=(-Math.random()*15)+'s';
+        petal.style.fontSize=(10+Math.random()*14)+'px';
+        document.body.appendChild(petal);
+      }
+    }
+  </script>
+</body>
+</html>
