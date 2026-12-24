@@ -4860,7 +4860,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
         if (supabaseClient) {
             try {
                 const results = await Promise.all([
-                    account ? supabaseClient.from('user_lists').select('rating').eq('user_id', account).eq('anime_id', anime.id).maybeSingle() : null,
+                    account ? supabaseClient.from('user_lists').select('rating').eq('user_id', account).eq('anime_id', `shikimori_${getAnimeShikimoriId(anime)}`).maybeSingle() : null,
                     supabaseClient.from('anime_comments').select('*').eq('anime_id', anime.id).order('created_at', {ascending:false})
                 ]);
                 userRating = results[0]?.data?.rating || 0;
@@ -5070,11 +5070,12 @@ async function rateAnime(animeId, rating) {
         const { data: entry, error: readError } = await list.select('id').eq('user_id', account).eq('anime_id', storedAnimeId).maybeSingle();
         if (MY_ID !== account) return false;
         if (readError) throw readError;
-        const { error } = entry
-            ? await list.update({ rating }).eq('id', entry.id).eq('user_id', account)
-            : await list.insert({ user_id: account, anime_id: storedAnimeId, status: 'planned', rating });
+        const result = entry
+            ? await list.update({ rating }).eq('id', entry.id).eq('user_id', account).select('id').maybeSingle()
+            : await list.insert({ user_id: account, anime_id: storedAnimeId, status: 'planned', rating }).select('id').maybeSingle();
         if (MY_ID !== account) return false;
-        if (error) throw error;
+        if (result.error) throw result.error;
+        if (!result.data?.id) throw new Error('Изменение оценки не подтверждено базой данных');
         showToast(`Оценка ${rating}`);
         return true;
     } catch (error) {
