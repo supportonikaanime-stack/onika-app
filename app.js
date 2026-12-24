@@ -3828,7 +3828,11 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     renderDrawer();
 
     function play() {
-        video.play().catch(error => { if (!disposed && error.name === 'NotAllowedError') setStatus('Нажмите ▶, чтобы начать просмотр.'); });
+        video.play().catch(error => {
+            if (disposed || error?.name === 'AbortError') return;
+            if (error?.name === 'NotAllowedError') setStatus('Нажмите ▶, чтобы начать просмотр.');
+            else setStatus('Не удалось запустить видео. Проверьте источник и попробуйте ещё раз.');
+        });
     }
     function toggle() { if (video.paused) play(); else video.pause(); }
     function seek(time) {
@@ -4176,7 +4180,16 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             instance.on(window.Hls.Events.ERROR,(_event,data) => {
                 if (!data.fatal || epoch !== streamEpoch || disposed) return;
                 if (!loaded && nativeHls()) { hls.destroy(); hls = null; activeQuality = `source:${index}`; renderQuality(); video.src = source.url; return; }
-                setStatus('Ошибка HLS. Попробуйте другой вариант качества.');
+                const responseCode = Number(data.response?.code || data.networkDetails?.status || 0);
+                if (responseCode === 503) {
+                    setStatus('Видеосервер временно недоступен (HTTP 503). Попробуйте другой источник позже.');
+                } else if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+                    setStatus('Не удалось загрузить HLS-поток. Проверьте сеть или выберите другой источник.');
+                } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+                    setStatus('Ошибка обработки видеопотока. Попробуйте другое качество.');
+                } else {
+                    setStatus('Ошибка HLS. Попробуйте другой вариант качества.');
+                }
             });
             instance.attachMedia(video); instance.loadSource(source.url);
         } else video.src = source.url;
