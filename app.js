@@ -4363,7 +4363,10 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     on(window,'pagehide',() => {
         flushPlaybackXP(true);
         writeProgress();
-        oaSchedulePlayerProgressSync(playbackAccount, 0, true);
+        clearTimeout(oaProgressSyncTimer);
+        oaProgressSyncTimer = null;
+        oaProgressSyncKeepalive = true;
+        void oaFlushPlayerProgressSync(playbackAccount);
     });
     on(document,'visibilitychange',() => {
         if (document.hidden) {
