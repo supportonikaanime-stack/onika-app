@@ -2566,5 +2566,21 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 })();
     </script>
 
+
+<script id="oa-404-query-navigation">
+/* Allow the static 404 page to open the SPA catalog through ?tab=catalog. */
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tab') !== 'catalog') return;
+  const openCatalog = () => {
+    if (typeof window.switchTab === 'function') window.switchTab('catalog');
+    params.delete('tab');
+    const query = params.toString();
+    history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openCatalog, { once: true });
+  else openCatalog();
+})();
+</script>
 </body>
 </html>
