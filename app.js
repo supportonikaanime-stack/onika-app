@@ -2416,6 +2416,7 @@ let currentAniLibertyReleases = [], currentAniLibertyEpisodes = [], currentAniLi
 let isAniLibertySearchLoading = false;
 let currentAniLibertySearchDiagnostics = { anime: null, seasonNumber: null, attempts: [] };
 let oaRecentRequest = 0;
+let oaResumeRequestController = null;
 let oaWatchBackTab = 'episodes';
 let oaHomeVisit = 0;
 const ANILIBERTY_API_BASE = 'https://aniliberty.top/api/v1';
@@ -3520,6 +3521,7 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
     if (!oaRequireAccount()) return;
     const account = MY_ID;
     const request = ++oaRecentRequest;
+    oaResumeRequestController?.abort();
     const visibleScreen = document.querySelector('.screen.active');
     const visit = oaHomeVisit;
     const stillHere = () => account === MY_ID && request === oaRecentRequest && visibleScreen?.classList.contains('active') && (backTab !== 'home' || visit === oaHomeVisit);
@@ -3527,6 +3529,7 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     const controller = new AbortController();
+    oaResumeRequestController = controller;
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
         const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
@@ -3552,6 +3555,7 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
         if (stillHere()) showToast('Не удалось открыть сохранённую серию. Попробуйте ещё раз.');
     } finally {
         clearTimeout(timer);
+        if (oaResumeRequestController === controller) oaResumeRequestController = null;
         button.disabled = false;
         button.removeAttribute('aria-busy');
     }
