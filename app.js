@@ -2552,6 +2552,15 @@ function ensureAniLibertyPlayerStyles() {
       .oa-al-episode{background:#14141f;border:1px solid rgba(255,255,255,.1);padding:14px;border-radius:12px;color:#fff;display:flex;flex-direction:column;gap:10px}
       .oa-al-streams{display:flex;flex-wrap:wrap;gap:8px}
       .oa-al-streams button{border:0;border-radius:9px;background:#5b5bff;color:#fff;padding:10px 13px;font-weight:700;cursor:pointer}
+      .oa-playback-error{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 28px));max-height:calc(100% - 120px);overflow:auto;padding:22px;border:1px solid rgba(123,123,255,.48);border-radius:18px;background:rgba(13,13,25,.96);box-shadow:0 18px 60px rgba(0,0,0,.62),0 0 34px rgba(91,91,255,.18);color:#fff;text-align:center;pointer-events:auto}
+      .oa-playback-error h2{margin:0 0 10px;font-size:clamp(18px,4vw,24px)}
+      .oa-playback-error p{margin:0;color:#c5c5df;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+      .oa-playback-error .oa-playback-error-hint{margin-top:10px;color:#a8a8c8;font-size:12px}
+      .oa-playback-error-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:18px}
+      .oa-playback-error-actions button{min-height:42px;padding:10px 15px;border:1px solid rgba(139,139,255,.55);border-radius:11px;background:#242440;color:#fff;font-weight:700}
+      .oa-playback-error-actions button:first-child{border:0;background:linear-gradient(110deg,#5050e8,#7777ff)}
+      .oa-playback-error-actions button:disabled{opacity:.45;cursor:not-allowed}
+      @media(max-width:600px){.oa-playback-error{padding:18px 14px}.oa-playback-error p{font-size:13px}}
     `;
     document.head.appendChild(style);
 }
@@ -3651,7 +3660,23 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     let idleTimer, feedbackTimer, wake, wakePending = false, gesture, tap, activeSegment, openDrawer = '';
     const skipped = new Set();
     let advertisedMedia = false;
+    const playbackError = find('.oa-playback-error');
+    const playbackErrorMessage = find('.oa-playback-error-message');
+    const retryPlaybackButton = find('[data-control="retry-playback"]');
+    const alternatePlaybackButton = find('[data-control="alternate-playback"]');
     const setStatus = text => { if (status.textContent !== text) status.textContent = text; };
+    function clearPlaybackError() {
+        playbackError.hidden = true;
+        playbackErrorMessage.textContent = '';
+    }
+    function showPlaybackError(message) {
+        playbackErrorMessage.textContent = message;
+        const hasAlternate = streams.some((stream,index) => index !== sourceIndex && canPlayStream(stream));
+        alternatePlaybackButton.hidden = !hasAlternate;
+        playbackError.hidden = false;
+        stage.classList.remove('oa-idle');
+        clearTimeout(idleTimer);
+    }
     const persist = () => { if (playbackAccount && MY_ID === playbackAccount) oaWritePersonal(OA_PLAYER_PREFS,prefs); };
     const duration = () => Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
     const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
@@ -3837,7 +3862,11 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         video.play().catch(error => {
             if (disposed || error?.name === 'AbortError') return;
             if (error?.name === 'NotAllowedError') setStatus('Нажмите ▶, чтобы начать просмотр.');
-            else setStatus('Не удалось запустить видео. Проверьте источник и попробуйте ещё раз.');
+            else {
+                const message = 'Не удалось запустить видео. Проверьте источник и попробуйте ещё раз.';
+                setStatus(message);
+                showPlaybackError(message);
+            }
         });
     }
     function toggle() { if (video.paused) play(); else video.pause(); }
@@ -4151,20 +4180,25 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         video.removeAttribute('src'); video.load();
         sourceIndex = index;
         activeQuality = `source:${index}`;
+        clearPlaybackError();
         setStatus('Загружаю видео…');
         renderQuality();
         listen('loadedmetadata',() => {
+            clearPlaybackError();
             loaded = true;
             if (duration() && wantedPosition > 0) seek(Math.min(wantedPosition,Math.max(0,duration()-.25)));
             updateProgress();
             if (startPlaying && video.paused) play();
         },{once:true});
-        listen('canplay',() => { if (video.paused) setStatus('Видео загружено.'); },{once:true});
+        listen('canplay',() => { clearPlaybackError(); if (video.paused) setStatus('Видео загружено.'); },{once:true});
         listen('error',() => {
             if (sourceHlsFailed) return;
-            setStatus(isHls(source) && !nativeHls() && !canHls()
-                ? 'Этот браузер не поддерживает HLS.'
-                : 'Не удалось загрузить видео. Попробуйте другой вариант качества.');
+            const unsupported = isHls(source) && !nativeHls() && !canHls();
+            const message = unsupported
+                ? 'Этот браузер не поддерживает воспроизведение HLS.'
+                : 'Не удалось загрузить видеопоток. Возможно, источник временно недоступен или соединение блокируется сетью.';
+            setStatus(message);
+            showPlaybackError(message);
         });
         if (isHls(source) && canHls()) {
             const instance = hls = new window.Hls({enableWorker:true});
@@ -4194,19 +4228,22 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
                 if (!loaded && nativeHls()) { hls.destroy(); hls = null; activeQuality = `source:${index}`; renderQuality(); video.src = source.url; return; }
                 sourceHlsFailed = true;
                 const responseCode = Number(data.response?.code || data.networkDetails?.status || 0);
+                let message;
                 if (responseCode === 401 || responseCode === 403) {
-                    setStatus(`Видеосервер отклонил доступ (HTTP ${responseCode}). Попробуйте другой источник.`);
+                    message = `Видеосервер отклонил доступ (HTTP ${responseCode}). Попробуйте другой источник.`;
                 } else if (responseCode === 404) {
-                    setStatus('Видеопоток не найден (HTTP 404). Возможно, релиз больше недоступен.');
+                    message = 'Видеопоток не найден (HTTP 404). Возможно, релиз больше недоступен.';
                 } else if (responseCode === 503 || responseCode >= 500) {
-                    setStatus(`Видеосервер временно недоступен (HTTP ${responseCode}). Попробуйте позже или выберите другой источник.`);
+                    message = `Видеосервер временно недоступен (HTTP ${responseCode}). Попробуйте позже или выберите другой источник.`;
                 } else if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-                    setStatus('Не удалось загрузить HLS-поток. Проверьте сеть или выберите другой источник.');
+                    message = 'Не удалось загрузить HLS-поток. Проверьте подключение к интернету или выберите другой источник.';
                 } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-                    setStatus('Ошибка обработки видеопотока. Попробуйте другое качество.');
+                    message = 'Ошибка обработки видеопотока. Попробуйте другое качество.';
                 } else {
-                    setStatus('Ошибка HLS. Попробуйте другой вариант качества.');
+                    message = 'Ошибка HLS. Попробуйте другой вариант качества.';
                 }
+                setStatus(message);
+                showPlaybackError(message);
             });
             instance.attachMedia(video); instance.loadSource(source.url);
         } else video.src = source.url;
@@ -4232,6 +4269,15 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         renderQuality();
     });
 
+    on(retryPlaybackButton,'click',() => {
+        if (sourceIndex < 0 || !streams[sourceIndex]) return;
+        loadSource(sourceIndex,position(),true,prefs.quality);
+    });
+    on(alternatePlaybackButton,'click',() => {
+        const nextIndex = streams.findIndex((stream,index) => index !== sourceIndex && canPlayStream(stream));
+        if (nextIndex < 0) return;
+        loadSource(nextIndex,position(),true,prefs.quality);
+    });
     on(control('play'),'click',toggle);
     on(control('center'),'click',toggle);
     on(nextEpisodeButton,'click',() => {
