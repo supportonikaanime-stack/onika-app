@@ -3635,7 +3635,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     find('.oa-episode-badge').textContent = ordinal;
     const poster = episode?.preview?.src ?? (typeof episode?.preview === 'string' ? episode.preview : '') ?? '';
     if (poster) { try { const url = new URL(poster, ANILIBERTY_API_BASE + '/'); if (/^https?:$/.test(url.protocol)) video.poster = url.href; } catch (_) {} }
-    let hls, sourceController, sourceIndex = -1, activeQuality = '', streamEpoch = 0;
+    let hls, sourceController, sourceIndex = -1, activeQuality = '', streamEpoch = 0, sourceHlsFailed = false;
     let disposed = false, loaded = false, seekingBar = false, wantedPosition = saved?.done ? 0 : Math.max(0, Number(saved?.position) || 0);
     let latestProgressStamp = Number(saved?.updated) || 0;
     let sessionStarted = false, done = Boolean(saved?.done), lastSaved = 0;
@@ -4137,6 +4137,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         sourceController = new AbortController();
         const listen = (event,fn,options = {}) => video.addEventListener(event,fn,{...options,signal:sourceController.signal});
         loaded = false;
+        sourceHlsFailed = false;
         wantedPosition = resume;
         video.pause();
         hls?.destroy(); hls = null;
@@ -4153,7 +4154,12 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             if (startPlaying && video.paused) play();
         },{once:true});
         listen('canplay',() => { if (video.paused) setStatus('Видео загружено.'); },{once:true});
-        listen('error',() => setStatus(isHls(source) && !nativeHls() && !canHls() ? 'Этот браузер не поддерживает HLS.' : 'Не удалось загрузить видео. Попробуйте другой вариант качества.'));
+        listen('error',() => {
+            if (sourceHlsFailed) return;
+            setStatus(isHls(source) && !nativeHls() && !canHls()
+                ? 'Этот браузер не поддерживает HLS.'
+                : 'Не удалось загрузить видео. Попробуйте другой вариант качества.');
+        });
         if (isHls(source) && canHls()) {
             const instance = hls = new window.Hls({enableWorker:true});
             instance.on(window.Hls.Events.MANIFEST_PARSED,() => {
@@ -4180,9 +4186,14 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             instance.on(window.Hls.Events.ERROR,(_event,data) => {
                 if (!data.fatal || epoch !== streamEpoch || disposed) return;
                 if (!loaded && nativeHls()) { hls.destroy(); hls = null; activeQuality = `source:${index}`; renderQuality(); video.src = source.url; return; }
+                sourceHlsFailed = true;
                 const responseCode = Number(data.response?.code || data.networkDetails?.status || 0);
-                if (responseCode === 503) {
-                    setStatus('Видеосервер временно недоступен (HTTP 503). Попробуйте другой источник позже.');
+                if (responseCode === 401 || responseCode === 403) {
+                    setStatus(`Видеосервер отклонил доступ (HTTP ${responseCode}). Попробуйте другой источник.`);
+                } else if (responseCode === 404) {
+                    setStatus('Видеопоток не найден (HTTP 404). Возможно, релиз больше недоступен.');
+                } else if (responseCode === 503 || responseCode >= 500) {
+                    setStatus(`Видеосервер временно недоступен (HTTP ${responseCode}). Попробуйте позже или выберите другой источник.`);
                 } else if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
                     setStatus('Не удалось загрузить HLS-поток. Проверьте сеть или выберите другой источник.');
                 } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
