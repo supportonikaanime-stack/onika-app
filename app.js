@@ -4340,6 +4340,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         flushPlaybackXP(true);
         writeProgress();
         void oaFlushPlayerProgressSync(playbackAccount);
+        mediaSession('paused');
         releaseWake();
         refreshButtons();
     });
