@@ -1994,6 +1994,15 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
                 <button class="oa-icon" data-control="forward" type="button" aria-label="Вперёд на 10 секунд" ><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 3 4 4-4 4m4-4h-7a7 7 0 1 0 6.7 9"/></svg><small>10</small></button>
             </div>
             <p id="watch-status" role="status"></p>
+            <section class="oa-playback-error" role="alert" aria-live="assertive" aria-labelledby="oa-playback-error-title" hidden>
+                <h2 id="oa-playback-error-title">Не удалось загрузить видео</h2>
+                <p class="oa-playback-error-message">Источник временно недоступен.</p>
+                <p class="oa-playback-error-hint">Попробуйте включить или отключить VPN, сменить сеть либо выбрать другое качество. Доступность видео зависит от источника и региона.</p>
+                <div class="oa-playback-error-actions">
+                    <button type="button" data-control="retry-playback">Повторить</button>
+                    <button type="button" data-control="alternate-playback" hidden>Другой источник</button>
+                </div>
+            </section>
             <button class="oa-skip" type="button" hidden></button>
             <div class="oa-controls">
                 <div class="oa-slider-row">
@@ -2484,7 +2493,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
-    <script src="app.js?v=progress-reconnect-20261224-1" defer></script>
+    <script src="app.js?v=player-error-panel-20261224-1" defer></script>
     <script>
     /* Image loading performance layer: lazy-load non-critical images and eagerly decode the visible hero.
        This safely enhances existing image elements and does not replace poster/banner selection logic. */
