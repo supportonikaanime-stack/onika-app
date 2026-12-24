@@ -328,6 +328,8 @@ document.addEventListener('keydown', event => {
 function oaUseSession(session) {
     const account = session?.user?.id || null;
     if (account === MY_ID) return;
+    oaResumeRequestController?.abort();
+    oaResumeRequestController = null;
     const wasSignedIn = Boolean(MY_ID);
     MY_ID = account;
     MY_PUBLIC_ID = null;
