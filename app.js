@@ -3226,15 +3226,15 @@ function oaProgressDebug(event, details = {}) {
     }
     const output = document.getElementById('oa-progress-debug-output');
     if (output) output.textContent = oaProgressDebugEvents.slice(-18).map(item =>
-        item.time + '  ' + item.event + (Object.keys(item.details).length ? '\\n' + JSON.stringify(item.details) : '')
+        item.time + '  ' + item.event + (Object.keys(item.details).length ? '\n' + JSON.stringify(item.details) : '')
     ).join('\\n\\n');
 }
 function oaProgressValidationErrors(row) {
     if (!row || typeof row !== 'object') return ['row_not_object'];
     const errors = [];
-    if (!/^(?:shikimori_)?[1-9]\\d{0,14}$/.test(String(row.animeId ?? ''))) errors.push('animeId_invalid');
+    if (!/^(?:shikimori_)?[1-9]\d{0,14}$/.test(String(row.animeId ?? ''))) errors.push('animeId_invalid');
     if (!/^[a-zA-Z0-9_.-]{1,180}$/.test(String(row.releaseKey ?? ''))) errors.push('releaseKey_invalid');
-    if (!/^\\d{1,6}(?:\\.\\d{1,6})?$/.test(String(row.ordinal ?? ''))) errors.push('ordinal_invalid');
+    if (!/^\d{1,6}(?:\.\d{1,6})?$/.test(String(row.ordinal ?? ''))) errors.push('ordinal_invalid');
     if (!Number.isSafeInteger(row.updated) || row.updated <= 0) errors.push('updated_invalid');
     if (!Number.isFinite(row.position) || row.position < 0 || row.position > 86400) errors.push('position_invalid');
     if (!Number.isFinite(row.duration) || row.duration < 0 || row.duration > 86400) errors.push('duration_invalid');
