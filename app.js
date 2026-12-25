@@ -3176,6 +3176,71 @@ function oaSaved(key) { return oaProgress()[key]; }
 // authenticated API. The server validates the Supabase access token and RLS
 // remains responsible for row ownership.
 const OA_PROGRESS_SYNC_BATCH_SIZE = 12;
+
+// Temporary, opt-in player-progress diagnostics. Enable with ?oa-progress-debug=1.
+const OA_PROGRESS_DEBUG_ENABLED = new URLSearchParams(location.search).get('oa-progress-debug') === '1';
+const oaProgressDebugEvents = [];
+let oaProgressDebugPanel = null;
+function oaProgressDebug(event, details = {}) {
+    if (!OA_PROGRESS_DEBUG_ENABLED) return;
+    const safeDetails = {};
+    for (const [key, value] of Object.entries(details || {})) {
+        if (/token|authorization|password|email/i.test(key)) continue;
+        if (typeof value === 'string') safeDetails[key] = value.slice(0, 180);
+        else if (typeof value === 'number' || typeof value === 'boolean' || value == null) safeDetails[key] = value;
+        else if (Array.isArray(value)) safeDetails[key] = value.slice(0, 12);
+        else safeDetails[key] = '[object]';
+    }
+    const entry = {time: new Date().toLocaleTimeString(), event, details: safeDetails};
+    oaProgressDebugEvents.push(entry);
+    if (oaProgressDebugEvents.length > 60) oaProgressDebugEvents.shift();
+    console.info('[OA progress diagnostic]', entry);
+    if (!oaProgressDebugPanel && document.body) {
+        const panel = document.createElement('section');
+        panel.id = 'oa-progress-debug-panel';
+        panel.style.cssText = 'position:fixed;z-index:1000000;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 82px);max-height:42vh;overflow:auto;background:#11111eee;color:#fff;border:1px solid #8585ff;border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,monospace;box-shadow:0 8px 30px #0009';
+        const header = document.createElement('div');
+        header.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px';
+        const title = document.createElement('strong');
+        title.textContent = 'Диагностика прогресса';
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:6px';
+        const copy = document.createElement('button');
+        copy.type = 'button'; copy.textContent = 'Копировать';
+        copy.style.cssText = 'padding:6px 9px;border:0;border-radius:7px;background:#5555c9;color:white';
+        copy.addEventListener('click', async () => {
+            const report = JSON.stringify(oaProgressDebugEvents, null, 2);
+            try { await navigator.clipboard.writeText(report); copy.textContent = 'Скопировано'; }
+            catch (_) { const area = document.createElement('textarea'); area.value = report; panel.append(area); area.select(); copy.textContent = 'Выделено'; }
+        });
+        const close = document.createElement('button');
+        close.type = 'button'; close.textContent = 'Скрыть';
+        close.style.cssText = 'padding:6px 9px;border:0;border-radius:7px;background:#333;color:white';
+        close.addEventListener('click', () => panel.remove());
+        actions.append(copy, close); header.append(title, actions);
+        const output = document.createElement('pre');
+        output.id = 'oa-progress-debug-output';
+        output.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;margin:0';
+        panel.append(header, output); document.body.append(panel);
+        oaProgressDebugPanel = panel;
+    }
+    const output = document.getElementById('oa-progress-debug-output');
+    if (output) output.textContent = oaProgressDebugEvents.slice(-18).map(item =>
+        item.time + '  ' + item.event + (Object.keys(item.details).length ? '\\n' + JSON.stringify(item.details) : '')
+    ).join('\\n\\n');
+}
+function oaProgressValidationErrors(row) {
+    if (!row || typeof row !== 'object') return ['row_not_object'];
+    const errors = [];
+    if (!/^(?:shikimori_)?[1-9]\\d{0,14}$/.test(String(row.animeId ?? ''))) errors.push('animeId_invalid');
+    if (!/^[a-zA-Z0-9_.-]{1,180}$/.test(String(row.releaseKey ?? ''))) errors.push('releaseKey_invalid');
+    if (!/^\\d{1,6}(?:\\.\\d{1,6})?$/.test(String(row.ordinal ?? ''))) errors.push('ordinal_invalid');
+    if (!Number.isSafeInteger(row.updated) || row.updated <= 0) errors.push('updated_invalid');
+    if (!Number.isFinite(row.position) || row.position < 0 || row.position > 86400) errors.push('position_invalid');
+    if (!Number.isFinite(row.duration) || row.duration < 0 || row.duration > 86400) errors.push('duration_invalid');
+    if (typeof row.done !== 'boolean') errors.push('done_invalid');
+    return errors;
+}
 const OA_PROGRESS_SYNC_DEBOUNCE_MS = 900;
 const OA_PROGRESS_SYNC_POLL_MS = 5000;
 const OA_PROGRESS_SYNC_MAX_RETRY_MS = 30000;
@@ -3242,6 +3307,7 @@ async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
         keepalive
     });
     const data = await response.json().catch(() => null);
+    oaProgressDebug('api_response', {path, status: response.status, ok: response.ok, error: data?.error, itemCount: Array.isArray(data?.items) ? data.items.length : null});
     if (!response.ok) {
         const error = new Error('Player progress API HTTP ' + response.status);
         error.code = typeof data?.error === 'string' ? data.error : String(response.status);
@@ -3263,10 +3329,25 @@ function oaSchedulePlayerProgressSync(account, delay = OA_PROGRESS_SYNC_DEBOUNCE
 }
 
 function oaQueuePlayerProgressSync(account, row) {
-    if (MY_ID !== account || !oaProgressIsSyncable(row)) return;
+    if (MY_ID !== account) {
+        oaProgressDebug('queue_skipped_account_changed');
+        return;
+    }
+    const validationErrors = oaProgressValidationErrors(row);
+    if (validationErrors.length) {
+        oaProgressDebug('queue_rejected_validation', {
+            errors: validationErrors, animeId: row?.animeId, releaseKey: row?.releaseKey,
+            ordinal: row?.ordinal, updated: row?.updated, position: row?.position, duration: row?.duration
+        });
+        return;
+    }
     const key = oaProgressSyncKey(row);
-    if (!key) return;
+    if (!key) {
+        oaProgressDebug('queue_rejected_empty_key');
+        return;
+    }
     oaPendingPlayerProgress(account).set(key, { ...row });
+    oaProgressDebug('queue_added', {animeId: row.animeId, releaseKey: row.releaseKey, ordinal: row.ordinal, position: row.position, pending: oaPendingPlayerProgress(account).size});
     oaSchedulePlayerProgressSync(account);
 }
 
@@ -3274,6 +3355,7 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
     if (!account || MY_ID !== account) return;
     const pending = oaPendingPlayerProgress(account);
     if (!pending.size) return;
+    oaProgressDebug('save_begin', {pending: pending.size});
     if (oaProgressSyncPromise) {
         await oaProgressSyncPromise.catch(() => {});
         if (MY_ID !== account) return;
@@ -3304,8 +3386,10 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
             firstBatch = false;
             if (MY_ID !== account) return;
             if (!Array.isArray(result.items) || result.items.length !== batch.length) {
+                oaProgressDebug('save_invalid_response', {expected: batch.length, received: Array.isArray(result.items) ? result.items.length : null});
                 throw new Error('Incomplete player progress save response');
             }
+            oaProgressDebug('save_confirmed', {count: result.items.length, items: result.items.map(row => ({animeId: row.animeId, releaseKey: row.releaseKey, ordinal: row.ordinal, position: row.position}))});
 
             const savedByKey = new Map(result.items.map(row => [oaProgressSyncKey(row), row]));
             const responseServerTime = Number(result.serverTime);
@@ -3359,6 +3443,7 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
         await operation;
     } catch (error) {
         if (MY_ID === account) {
+            oaProgressDebug('save_failed', {name: error?.name, message: error?.message, status: error?.status, code: error?.code});
             console.warn('Синхронизация прогресса плеера недоступна:', error);
             retryDelay = oaProgressSyncRetryMs;
             oaProgressSyncRetryMs = Math.min(oaProgressSyncRetryMs * 2, OA_PROGRESS_SYNC_MAX_RETRY_MS);
@@ -3387,7 +3472,9 @@ async function oaSyncPlayerProgress(account = MY_ID) {
     const operation = (async () => {
         const token = await oaPlayerProgressAccessToken(account);
         if (!token || MY_ID !== account) return;
+        oaProgressDebug('pull_begin');
         const remote = await oaPlayerProgressRequest('player-progress', token, {});
+        oaProgressDebug('pull_received', {count: Array.isArray(remote.items) ? remote.items.length : null, serverTime: remote.serverTime});
         if (MY_ID !== account) return;
 
         const serverTime = Number(remote.serverTime);
@@ -3711,6 +3798,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         const total = duration() || Number(saved?.duration) || 0;
         const currentPosition = done && total > 0 ? total : Math.max(0, position() || 0);
         progress[key] = {position:currentPosition, duration:total, done, kind:xpMeta?.kind, status:xpMeta?.status, total:xpMeta?.episodes, updated, ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
+        oaProgressDebug('playback_progress_created', {animeTitle: title, animeId: progress[key].animeId, shikimoriId: progress[key].shikimoriId, releaseKey: progress[key].releaseKey, ordinal, position: currentPosition, duration: total, valid: oaProgressIsSyncable(progress[key]), errors: oaProgressValidationErrors(progress[key])});
         latestProgressStamp = updated;
         const rows = Object.entries(progress).sort((x,y) => y[1].updated - x[1].updated);
         oaWritePersonal(OA_PLAYER_PROGRESS,Object.fromEntries(rows.slice(0,600)));
