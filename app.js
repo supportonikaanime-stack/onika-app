@@ -6564,3 +6564,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     launch('Не удалось проверить авторизацию', initAuth);
 });
+
+// Diagnostic preview deployment trigger.
