@@ -3705,6 +3705,40 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     const find = selector => stage.querySelector(selector);
     const control = name => find(`[data-control="${name}"]`);
     const video = find('video');
+    // Diagnostic-only lifecycle trace: capture native media events independently
+    // of the player persistence handlers, so a missing progress event is actionable.
+    if (new URLSearchParams(location.search).has('oa-progress-debug')) {
+        oaProgressDebug('player_mount', {
+            hasVideo: Boolean(video),
+            streamCount: Array.isArray(streams) ? streams.length : null,
+            hasAccount: Boolean(playbackAccount),
+            episodeOrdinal: ordinal
+        });
+        if (video) {
+            let lastDebugTimeupdate = 0;
+            ['loadstart','loadedmetadata','loadeddata','canplay','play','playing','pause','waiting','stalled','seeking','seeked','ended','error','emptied'].forEach(type => {
+                video.addEventListener(type, () => oaProgressDebug('media_' + type, {
+                    currentTime: Number.isFinite(video.currentTime) ? Math.round(video.currentTime * 10) / 10 : null,
+                    duration: Number.isFinite(video.duration) ? Math.round(video.duration * 10) / 10 : null,
+                    readyState: video.readyState,
+                    networkState: video.networkState,
+                    paused: video.paused,
+                    errorCode: video.error?.code || null
+                }), {capture:true});
+            });
+            video.addEventListener('timeupdate', () => {
+                const now = Date.now();
+                if (now - lastDebugTimeupdate < 15000) return;
+                lastDebugTimeupdate = now;
+                oaProgressDebug('media_timeupdate', {
+                    currentTime: Math.round((video.currentTime || 0) * 10) / 10,
+                    duration: Number.isFinite(video.duration) ? Math.round(video.duration * 10) / 10 : null,
+                    readyState: video.readyState,
+                    paused: video.paused
+                });
+            }, {capture:true});
+        }
+    }
     const seekBar = find('.oa-seek');
     const skip = find('.oa-skip');
     const menu = find('.oa-settings');
