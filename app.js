@@ -3229,6 +3229,8 @@ function oaProgressDebug(event, details = {}) {
         item.time + '  ' + item.event + (Object.keys(item.details).length ? '\\n' + JSON.stringify(item.details) : '')
     ).join('\n\n');
 }
+oaProgressDebug('diagnostics_enabled', {search: location.search, path: location.pathname});
+
 function oaProgressValidationErrors(row) {
     if (!row || typeof row !== 'object') return ['row_not_object'];
     const errors = [];
