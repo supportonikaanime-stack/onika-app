@@ -6419,6 +6419,10 @@ function oaCalendarDateLabel(date, compact = false) {
         : { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
+function oaCalendarDayKey(date) {
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+}
+
 function oaCalendarEntryDate(row) {
     const value = row?.next_episode_at;
     if (typeof value !== 'string' || !value) return null;
@@ -6439,7 +6443,7 @@ function oaRenderCalendarDayFilters(items) {
     if (!container) return;
     const days = new Map();
     items.forEach(item => {
-        const key = item.date.toLocaleDateString('en-CA');
+        const key = oaCalendarDayKey(item.date);
         if (!days.has(key)) days.set(key, item.date);
     });
     const options = [{ key: 'all', label: 'Все дни' }, ...[...days.entries()].map(([key, date]) => ({ key, label: oaCalendarDateLabel(date, true) }))];
@@ -6466,7 +6470,7 @@ function oaRenderReleaseCalendar() {
     oaRenderCalendarDayFilters(items);
     const visible = oaCalendarSelectedDay === 'all'
         ? items
-        : items.filter(item => item.date.toLocaleDateString('en-CA') === oaCalendarSelectedDay);
+        : items.filter(item => oaCalendarDayKey(item.date) === oaCalendarSelectedDay);
     list.replaceChildren();
     if (!visible.length) {
         const empty = document.createElement('div');
@@ -6478,7 +6482,7 @@ function oaRenderReleaseCalendar() {
     }
     const groups = new Map();
     visible.forEach(item => {
-        const key = item.date.toLocaleDateString('en-CA');
+        const key = oaCalendarDayKey(item.date);
         if (!groups.has(key)) groups.set(key, { date: item.date, rows: [] });
         groups.get(key).rows.push(item.row);
     });
