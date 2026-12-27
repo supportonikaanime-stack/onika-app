@@ -4,7 +4,7 @@ const SCOPE = self.registration.scope;
 const WORKER = new URL('player-preview-worker.js', SCOPE).href;
 const INDEX = new URL('index.html', SCOPE).href;
 const APP_SCRIPT = new URL('app.js', SCOPE).href;
-const STATIC_FILE = /\\.(?:html|js|css|svg|png|webp|ico|webmanifest|woff2?)$/i;
+const STATIC_FILE = /\.(?:html|js|css|svg|png|webp|ico|webmanifest|woff2?)$/i;
 
 self.addEventListener('install', event => event.waitUntil((async () => {
     await self.skipWaiting();
