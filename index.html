@@ -1924,6 +1924,75 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #friend-profile-content [id^="friend-stat-"]{font-variant-numeric:tabular-nums}
 .oa-public-profile-back:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
 </style>
+<style id="oa-home-profile-preview-fix">
+/* Home: keep the complete discovery flow. */
+#screen-home #section-seasonal,#screen-home #section-popular{display:block!important}
+#screen-home #section-seasonal .horizontal-scroll,#screen-home #section-popular .horizontal-scroll{min-height:180px}
+#screen-home #section-home-calendar{margin-top:22px}
+#screen-home .oa-calendar-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#screen-home .oa-calendar-card{min-height:190px}
+#screen-home .oa-calendar-poster{height:118px;flex:none}
+@media(min-width:560px){#screen-home .oa-calendar-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Compact personal rank shortcut and find-my-row interaction. */
+.oa-self-rank{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 40px);min-height:54px;margin:0 20px 10px;padding:0 16px;border:1px solid rgba(151,133,255,.32);border-radius:15px;background:linear-gradient(110deg,rgba(111,91,224,.18),rgba(22,21,35,.96));color:#fff;font-size:22px;font-weight:900;letter-spacing:.3px;text-align:left;cursor:pointer}
+.oa-self-rank svg{width:20px;height:20px;color:#b8aaff}
+.oa-self-rank:focus-visible{outline:2px solid #b8aaff;outline-offset:3px}
+.oa-leaderboard-list .oa-leaderboard-row.is-self{border-color:rgba(151,133,255,.65)!important;background:linear-gradient(100deg,rgba(105,83,220,.2),rgba(19,18,31,.98))!important}
+.oa-leaderboard-list .oa-leaderboard-row.oa-rank-focus{outline:2px solid #a99aff;outline-offset:3px;box-shadow:0 0 24px rgba(139,120,237,.32)}
+/* Public profile: structured hero, stats and panels. */
+#friend-profile-content{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#friend-profile-content .oa-public-profile{padding-bottom:28px}
+#friend-profile-content #friend-profile-banner{height:clamp(190px,52vw,280px)!important;border-radius:0 0 24px 24px;background-position:center 38%!important;overflow:visible}
+#friend-profile-content .oa-public-profile-intro{padding:76px 20px 24px!important;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(111,91,224,.12),transparent 65%)}
+#friend-profile-content .oa-public-profile-intro h1{font-size:clamp(24px,6vw,32px)!important;letter-spacing:-.7px;margin:0 0 12px!important;flex-wrap:wrap}
+#friend-profile-content .oa-public-profile-intro .id-container{background:rgba(22,21,34,.86)!important;border-color:rgba(165,148,255,.22)!important;border-radius:13px!important;padding:10px 15px!important}
+#friend-profile-content .oa-public-profile-level-wrap{margin:0 20px}
+#friend-profile-content .xp-capsule{min-height:52px;padding:13px 15px!important;border:1px solid rgba(151,133,255,.25)!important;border-radius:15px!important;background:#171625!important}
+#friend-profile-content .oa-public-profile-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important;padding:16px 20px!important}
+#friend-profile-content .oa-public-profile-metrics>div{min-width:0;min-height:92px;padding:13px 8px!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:15px!important;background:linear-gradient(155deg,#201e31,#14131e)!important;opacity:1!important}
+#friend-profile-content .oa-public-profile-metrics svg{width:22px!important;height:22px!important}
+#friend-profile-content .oa-public-profile-metrics div[style*="font-size: 20px"]{font-size:22px!important;font-weight:900}
+#friend-profile-content .oa-public-profile-panel{padding:17px!important;border:1px solid rgba(151,133,255,.16)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(31,29,48,.94),rgba(17,17,26,.96))!important;box-shadow:0 12px 30px rgba(0,0,0,.16)}
+#friend-profile-content .oa-public-profile-panel h3{font-size:16px!important;letter-spacing:-.2px}
+#friend-profile-content .oa-public-profile-panel [id^="friend-stat-"]{font-variant-numeric:tabular-nums}
+#friend-profile-content #friend-genre-chart-container{min-height:130px}
+#friend-profile-content .oa-public-profile-back{margin:14px 20px 0;background:rgba(28,26,43,.9);border-color:rgba(151,133,255,.2);font-size:13px}
+#friend-profile-content #friend-avatar-wrap{width:116px!important;height:116px!important}
+#friend-profile-content #friend-avatar-wrap>.avatar{border:4px solid #171522!important;box-shadow:0 0 0 2px rgba(151,133,255,.7),0 10px 28px rgba(0,0,0,.4)}
+/* Preview: full profile mockup and clear item information. */
+.oa-preview-screen{min-height:100%;padding-bottom:calc(100px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0,rgba(94,74,190,.18),transparent 42%),#090910!important}
+.oa-preview-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 20px 18px}
+.oa-preview-kicker{display:block;margin-bottom:7px;color:#a99aff;font-size:9px;font-weight:850;letter-spacing:1.6px}
+.oa-preview-header h1{margin:0;color:#fff;font-size:clamp(24px,6vw,31px);letter-spacing:-.7px}
+.oa-preview-header p{margin:7px 0 0;color:#9895a8;font-size:12px;line-height:1.5}
+.oa-preview-close{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.oa-preview-close svg{width:19px;height:19px}
+.oa-preview-content{max-width:760px;margin:0 auto;padding:0 16px 30px}
+.oa-preview-item-info{padding:14px 4px 16px}
+.oa-preview-item-type{color:#a99aff;font-size:9px;font-weight:850;letter-spacing:1.5px}
+.oa-preview-item-info h2{margin:5px 0 4px;color:#fff;font-size:19px;letter-spacing:-.3px}
+.oa-preview-item-info p{margin:0;color:#9390a1;font-size:12px;line-height:1.5}
+.oa-preview-profile-card{overflow:hidden;border:1px solid rgba(159,141,255,.23);border-radius:22px;background:linear-gradient(145deg,#1d1b2b,#101018);box-shadow:0 18px 48px rgba(0,0,0,.34)}
+.oa-preview-banner{position:relative;height:clamp(170px,48vw,260px);background:linear-gradient(135deg,#29263e,#12121c);background-size:cover;background-position:center;border-radius:22px 22px 0 0}
+.oa-preview-banner:after{position:absolute;inset:35% 0 0;content:"";background:linear-gradient(180deg,transparent,rgba(10,9,16,.52));pointer-events:none}
+.oa-preview-banner .effect-container{border-radius:22px 22px 0 0}
+.oa-preview-avatar-position{position:absolute;left:50%;bottom:-48px;z-index:5;transform:translateX(-50%)}
+.oa-preview-avatar-position .avatar-container{position:relative;width:104px;height:104px;border-radius:50%;padding:4px;background:#171522;box-shadow:0 0 0 2px #a18bff,0 12px 26px rgba(0,0,0,.45)}
+.oa-preview-avatar-position .avatar{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border:0;border-radius:50%;background:#272536;color:#fff;font-size:36px;font-weight:900}
+.oa-preview-avatar-position .avatar img{width:100%;height:100%;object-fit:cover}
+.oa-preview-profile-body{padding:62px 18px 20px;text-align:center}
+.oa-preview-profile-body h3{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;color:#fff;font-size:24px;font-weight:900}
+.oa-preview-profile-body h3 img{width:24px;height:24px;object-fit:contain}
+.oa-preview-profile-body [hidden]{display:none!important}
+.oa-preview-profile-caption{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;color:#8f8b9f;font-size:10px}
+.oa-preview-profile-caption svg{width:16px;height:16px;color:#a99aff}
+.oa-preview-tip{display:flex;align-items:flex-start;gap:9px;margin:14px 2px 0;padding:12px 13px;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:rgba(255,255,255,.035);color:#aaa6b8;font-size:11px;line-height:1.5}
+.oa-preview-tip svg{width:17px;height:17px;flex:0 0 17px;color:#a99aff}
+.oa-preview-screen .preview-bar{z-index:10000}
+.oa-preview-screen .preview-btn-buy{min-height:50px;border-radius:14px}
+@media(max-width:380px){#friend-profile-content .oa-public-profile-metrics{gap:6px!important;padding-inline:14px!important}#friend-profile-content .oa-public-profile-metrics>div{padding-inline:5px!important}.oa-preview-content{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.oa-leaderboard-row,.oa-self-rank{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 
