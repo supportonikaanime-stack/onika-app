@@ -947,9 +947,20 @@ const API = {
         return { hero, seasonal, popular, upcoming, errors: payload.errors || [] };
     },
     async getCalendar(signal) {
-        const payload = await this._fetchJson(BACKEND_URL + '/api/calendar', signal);
-        if (!payload || !Array.isArray(payload.items)) throw new Error('Unexpected Shikimori calendar response');
-        return payload.items;
+        try {
+            const payload = await this._fetchJson(BACKEND_URL + '/api/calendar', signal);
+            if (payload && Array.isArray(payload.items)) return payload.items;
+            throw new Error('Unexpected Shikimori calendar response');
+        } catch (edgeError) {
+            if (signal?.aborted) throw edgeError;
+            try {
+                const fallback = await this.request('calendar?censored=true', signal);
+                if (Array.isArray(fallback)) return fallback;
+            } catch (fallbackError) {
+                console.warn('Оба маршрута календаря недоступны:', edgeError, fallbackError);
+            }
+            throw edgeError;
+        }
     },
     async getRandom(limit = 5, signal) {
         const list = [...await this._cached('random_pool', () => this._list({ limit: 50, order: 'popularity' }, signal))];
