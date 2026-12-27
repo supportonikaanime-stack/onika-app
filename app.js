@@ -13,6 +13,15 @@ try {
 }
 
 let MY_ID = null, MY_PUBLIC_ID = null, MY_NAME = 'Гость', MY_PHOTO_URL = '';
+let oaAuthReady = false;
+let oaAuthReadyResolve;
+let oaAuthReadyPromise = new Promise(resolve => { oaAuthReadyResolve = resolve; });
+let oaPlayerOpenRequest = 0;
+// Player startup waits until Supabase has restored the persisted session.
+let oaAuthReady = false;
+let oaAuthReadyResolve;
+let oaAuthReadyPromise = new Promise(resolve => { oaAuthReadyResolve = resolve; });
+let oaPlayerOpenRequest = 0;
 const OA_PUBLIC_USER_FIELDS = 'id,public_id,name,avatar_url,xp,coins,minutes_watched,episodes_watched,days_streak,unlocked_achievements,last_watched,active_banner,active_title,active_effect,active_badge,active_frame,created_at,updated_at';
 let ACTIVE_BANNER_URL = '', ACTIVE_TITLE_DATA = null, ACTIVE_EFFECT_CSS = '', ACTIVE_BADGE_URL = '', ACTIVE_FRAME_URL = '';
 let PENDING_VERIFY_EMAIL = '';
@@ -380,6 +389,7 @@ let oaAuthInitPromise = null;
 function initAuth() {
     if (!supabaseClient) {
         showAuthError('Не удалось подключиться к сервису авторизации. Обновите страницу и попробуйте снова.');
+        oaAuthReady = true; oaAuthReadyResolve();
         return Promise.resolve(null);
     }
     if (oaAuthInitPromise) return oaAuthInitPromise;
@@ -404,6 +414,7 @@ function initAuth() {
             showAuthError('Не удалось восстановить сессию. Проверьте подключение и обновите страницу.');
             return null;
         });
+    oaAuthInitPromise = oaAuthInitPromise.finally(() => { oaAuthReady = true; oaAuthReadyResolve(); });
     return oaAuthInitPromise;
 }
 async function signOut() {
@@ -3199,6 +3210,19 @@ function oaSaved(key) { return oaProgress()[key]; }
 // authenticated API. The server validates the Supabase access token and RLS
 // remains responsible for row ownership.
 const OA_PROGRESS_SYNC_BATCH_SIZE = 12;
+
+function oaProgressValidationErrors(row) {
+    if (!row || typeof row !== 'object') return ['row_not_object'];
+    const errors = [];
+    if (!/^(?:shikimori_)?[1-9]\d{0,14}$/.test(String(row.animeId ?? ''))) errors.push('animeId_invalid');
+    if (!/^[a-zA-Z0-9_.-]{1,180}$/.test(String(row.releaseKey ?? ''))) errors.push('releaseKey_invalid');
+    if (!/^\d{1,6}(?:\.\d{1,6})?$/.test(String(row.ordinal ?? ''))) errors.push('ordinal_invalid');
+    if (!Number.isSafeInteger(row.updated) || row.updated <= 0) errors.push('updated_invalid');
+    if (!Number.isFinite(row.position) || row.position < 0 || row.position > 86400) errors.push('position_invalid');
+    if (!Number.isFinite(row.duration) || row.duration < 0 || row.duration > 86400) errors.push('duration_invalid');
+    if (typeof row.done !== 'boolean') errors.push('done_invalid');
+    return errors;
+}
 const OA_PROGRESS_SYNC_DEBOUNCE_MS = 900;
 const OA_PROGRESS_SYNC_POLL_MS = 5000;
 const OA_PROGRESS_SYNC_MAX_RETRY_MS = 30000;
@@ -3256,15 +3280,23 @@ async function oaPlayerProgressAccessToken(account) {
 }
 
 async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
-    const response = await oaApiFetch(BACKEND_URL + '/api/personal/' + path, {
+    const startedAt = Date.now();
+    let response;
+    try {
+        response = await oaApiFetch(BACKEND_URL + '/api/personal/' + path, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify(body),
         cache: 'no-store',
         credentials: 'omit',
         keepalive
+        });
+    } catch (error) {
+        throw error;
+    }
+    const data = await response.json().catch(error => {
+        return null;
     });
-    const data = await response.json().catch(() => null);
     if (!response.ok) {
         const error = new Error('Player progress API HTTP ' + response.status);
         error.code = typeof data?.error === 'string' ? data.error : String(response.status);
@@ -3286,9 +3318,13 @@ function oaSchedulePlayerProgressSync(account, delay = OA_PROGRESS_SYNC_DEBOUNCE
 }
 
 function oaQueuePlayerProgressSync(account, row) {
-    if (MY_ID !== account || !oaProgressIsSyncable(row)) return;
+    if (MY_ID !== account) { return; }
+    const validationErrors = oaProgressValidationErrors(row);
+    if (validationErrors.length) {
+        return;
+    }
     const key = oaProgressSyncKey(row);
-    if (!key) return;
+    if (!key) { return; }
     oaPendingPlayerProgress(account).set(key, { ...row });
     oaSchedulePlayerProgressSync(account);
 }
@@ -3410,6 +3446,7 @@ async function oaSyncPlayerProgress(account = MY_ID) {
     const operation = (async () => {
         const token = await oaPlayerProgressAccessToken(account);
         if (!token || MY_ID !== account) return;
+        const localBeforePull = Object.values(oaProgress()).filter(oaProgressIsSyncable);
         const remote = await oaPlayerProgressRequest('player-progress', token, {});
         if (MY_ID !== account) return;
 
@@ -3434,7 +3471,8 @@ async function oaSyncPlayerProgress(account = MY_ID) {
 
         const pending = oaPendingPlayerProgress(account);
         const localRowsToUpload = [];
-        for (const [storageKey, row] of Object.entries(oaProgress())) {
+        const localRowsAfterPull = Object.entries(oaProgress());
+        for (const [storageKey, row] of localRowsAfterPull) {
             const key = oaProgressSyncKey(row);
             if (!key) {
                 merged.set(storageKey, { row, stamp: Number(row?.updated) || 0 });
@@ -3442,6 +3480,8 @@ async function oaSyncPlayerProgress(account = MY_ID) {
             }
             const localStamp = Number(row.updated) || 0;
             const serverRow = merged.get(key);
+            if (serverRow) {
+            }
             if (!serverRow || localStamp > serverRow.stamp) {
                 merged.set(key, { row, stamp: localStamp });
                 remoteKeys.delete(key);
@@ -3475,7 +3515,9 @@ async function oaSyncPlayerProgress(account = MY_ID) {
     try {
         await operation;
     } catch (error) {
-        if (MY_ID === account) console.warn('Не удалось загрузить прогресс с сервера:', error);
+        if (MY_ID === account) {
+            console.warn('Не удалось загрузить прогресс с сервера:', error);
+        }
     } finally {
         if (oaProgressPullPromise === operation) {
             oaProgressPullPromise = null;
@@ -3602,6 +3644,15 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
 }
 
 function openAniLibertyPlayer(streams, ordinal, episode, autoplay = false, options = {}) {
+    if (!oaAuthReady) {
+        const requestId = ++oaPlayerOpenRequest;
+        const queuedStreams = Array.isArray(streams) ? [...streams] : streams;
+        void oaAuthReadyPromise.then(() => {
+            if (requestId === oaPlayerOpenRequest) openAniLibertyPlayer(queuedStreams, ordinal, episode, autoplay, options);
+        });
+        return;
+    }
+    oaPlayerOpenRequest++;
     streams = (Array.isArray(streams) ? streams : [streams]).filter(stream => stream?.url);
     if (!streams.length) { showToast('Для серии не найдена ссылка на видео'); return; }
     const stage = document.getElementById('watch-player-container');
@@ -3648,7 +3699,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     const find = selector => stage.querySelector(selector);
     const control = name => find(`[data-control="${name}"]`);
     const video = find('video');
-    const seekBar = find('.oa-seek');
+        const seekBar = find('.oa-seek');
     const skip = find('.oa-skip');
     const menu = find('.oa-settings');
     const qualityPanel = find('.oa-quality-panel');
@@ -3728,18 +3779,28 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     renderRate();
 
     function writeProgress() {
-        if (!sessionStarted || !playbackAccount || MY_ID !== playbackAccount) return;
-        const progress = oaProgress();
-        const updated = Date.now();
-        const total = duration() || Number(saved?.duration) || 0;
-        const currentPosition = done && total > 0 ? total : Math.max(0, position() || 0);
-        progress[key] = {position:currentPosition, duration:total, done, kind:xpMeta?.kind, status:xpMeta?.status, total:xpMeta?.episodes, updated, ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
-        latestProgressStamp = updated;
-        const rows = Object.entries(progress).sort((x,y) => y[1].updated - x[1].updated);
-        oaWritePersonal(OA_PLAYER_PROGRESS,Object.fromEntries(rows.slice(0,600)));
-        oaQueuePlayerProgressSync(playbackAccount, progress[key]);
-        lastSaved = Date.now();
-        flushPlaybackXP(false);
+        if (!sessionStarted || !playbackAccount || MY_ID !== playbackAccount) {
+            return;
+        }
+        try {
+            const progress = oaProgress();
+            const updated = Date.now();
+            const total = duration() || Number(saved?.duration) || 0;
+            const measuredPosition = position() || 0;
+            const currentPosition = done && total > 0 ? total : Math.max(0, measuredPosition);
+            const nextRow = {position:currentPosition, duration:total, done, updated, ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
+            progress[key] = nextRow;
+            latestProgressStamp = updated;
+            const rows = Object.entries(progress).sort((x,y) => y[1].updated - x[1].updated);
+            oaWritePersonal(OA_PLAYER_PROGRESS,Object.fromEntries(rows.slice(0,600)));
+            const persisted = oaProgress()[key];
+            oaQueuePlayerProgressSync(playbackAccount, progress[key]);
+            lastSaved = Date.now();
+            flushPlaybackXP(false);
+        } catch (error) {
+            console.warn('Не удалось сформировать локальный прогресс воспроизведения:', error);
+            throw error;
+        }
         if (video.paused || done) {
             try {
                 if (document.getElementById('screen-home')?.classList.contains('active')) oaRenderContinueHome();
