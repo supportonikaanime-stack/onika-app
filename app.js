@@ -6162,12 +6162,13 @@ function renderSectionCards(container, items, fromScreen = 'home', { kind, offse
         container.innerHTML = '<div class="loading-text">Не удалось загрузить</div>';
         return;
     }
-    const isSeasonal = kind === 'seasonal' || container.id === 'seasonal-list';
-    const isUpcoming = kind === 'upcoming' || container.id === 'upcoming-list';
+    const isAnnounced = kind === 'announced' || container.id === 'announced-list';
+    const isSeasonal = kind === 'seasonal' || container.id === 'seasonal-list' || isAnnounced;
+    const isUpcoming = !isAnnounced && (kind === 'upcoming' || container.id === 'upcoming-list');
     const renderItems = isUpcoming ? [...items].sort(compareAnimePremiereDates) : items;
     const isPopular = kind === 'popular' || container.id === 'popular-list';
     const cardAccess = kind ? ' role="button" tabindex="0"' : '';
-    const statusLabels = { ongoing: 'Выходит', released: 'Завершено', anons: 'Скоро' };
+    const statusLabels = { ongoing: 'Выходит', released: 'Завершено', anons: 'Анонс' };
     const cards = renderItems.map((anime, i) => {
         const title = escapeHTML(anime.title_ru || anime.title || 'Аниме');
         let img = safeUrl(anime.images?.jpg?.image_url);
@@ -6352,7 +6353,7 @@ let heroParallaxAttached = false;
 async function loadHomePage() {
     const seasonalList = document.getElementById('seasonal-list');
     const popularList = document.getElementById('popular-list');
-    const upcomingList = document.getElementById('upcoming-list');
+    const upcomingList = document.getElementById('announced-list');
     const heroSlider = document.getElementById('heroSlider');
     const heroProgressBar = document.getElementById('heroProgressBar');
 
@@ -6405,15 +6406,23 @@ async function loadHomePage() {
     } else heroData = [];
     initHeroSlider();
 
-    const fill = (list, settled, emptyMsg) => {
+    const fill = (list, settled, emptyMsg, kind) => {
         if (!list) return;
-        if (settled.value.length) renderSectionCards(list, settled.value, 'home');
+        if (settled.value.length) renderSectionCards(list, settled.value, 'home', kind ? { kind } : undefined);
         else list.innerHTML = `<div class="loading-text">${emptyMsg}</div>`;
+        if (kind && settled.value.length) {
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'oa-home-more';
+            more.textContent = 'Ещё ›';
+            more.setAttribute('aria-label', kind === 'announced' ? 'Ещё анонсы' : kind === 'seasonal' ? 'Ещё новинки сезона' : 'Ещё популярное аниме');
+            more.addEventListener('click', () => openOaCollection(kind === 'announced' ? 'upcoming' : kind));
+            list.append(more);
+        }
     };
-    fill(seasonalList, seasonalItems, 'Не удалось загрузить');
-    fill(popularList, popularItems, 'Не удалось загрузить');
-    fill(upcomingList, upcomingItems, 'Пока нет анонсов');
-    void loadOaReleaseCalendar();
+    fill(seasonalList, seasonalItems, 'Не удалось загрузить', 'seasonal');
+    fill(popularList, popularItems, 'Не удалось загрузить', 'popular');
+    fill(upcomingList, upcomingItems, 'Пока нет анонсов', 'announced');
 
     loadTopUsers();
 
