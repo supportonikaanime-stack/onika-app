@@ -1873,36 +1873,56 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   #screen-profile *,#screen-profile *::before,#screen-profile *::after {animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
 </style>
-<style id="oa-calendar-styles">
-.oa-calendar-shell{width:min(100%,920px);margin:0 auto;padding:20px 16px 110px}
-.oa-calendar-back{min-height:42px;padding:8px 13px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#171722;color:#ddd;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.oa-calendar-header{padding:24px 2px 18px}
-.oa-calendar-eyebrow{color:#a99aff;font-size:10px;font-weight:800;letter-spacing:1.8px}
-.oa-calendar-header h1{margin:8px 0;font-size:clamp(26px,6vw,36px);line-height:1.1}
-.oa-calendar-header p{max-width:560px;color:#999;font-size:13px;line-height:1.55}
-.oa-calendar-days{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 14px;scrollbar-width:thin}
-.oa-calendar-day{flex:0 0 auto;min-height:38px;padding:8px 13px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:#171722;color:#aaa;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
-.oa-calendar-day.active{border-color:#8b78ed;background:rgba(123,104,238,.2);color:#fff}
-.oa-calendar-status{min-height:22px;margin:4px 2px 12px;color:#999;font-size:12px}
-.oa-calendar-retry{margin:0 0 14px;padding:10px 14px;border:1px solid rgba(139,120,237,.45);border-radius:10px;background:#211b37;color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.oa-calendar-group{margin:16px 0 22px}
-.oa-calendar-group h2{margin:0 0 10px;padding:0 2px;color:#e8e4ff;font-size:17px}
-.oa-calendar-card{display:flex;align-items:center;gap:13px;width:100%;min-height:104px;margin:0 0 9px;padding:10px;border:1px solid rgba(255,255,255,.075);border-radius:15px;background:#15151f;color:#fff;text-align:left;cursor:pointer}
-.oa-calendar-card:focus-visible,.oa-calendar-day:focus-visible,.oa-calendar-back:focus-visible,.oa-calendar-retry:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
-.oa-calendar-card:disabled{opacity:.65;cursor:default}
-.oa-calendar-poster{width:58px;height:82px;flex:0 0 58px;object-fit:cover;border-radius:8px;background:#252532}
-.oa-calendar-info{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:6px}
-.oa-calendar-info strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
-.oa-calendar-episode{color:#c4b8ff;font-size:12px}
-.oa-calendar-time{color:#aaa;font-size:12px;font-variant-numeric:tabular-nums}
-.oa-calendar-empty{padding:28px 16px;border:1px dashed rgba(255,255,255,.12);border-radius:14px;color:#aaa;text-align:center;font-size:13px;line-height:1.5}
-@media(min-width:700px){.oa-calendar-card{max-width:760px}.oa-calendar-poster{width:64px;height:90px;flex-basis:64px}}
-@media(prefers-reduced-motion:reduce){.oa-calendar-shell *{scroll-behavior:auto!important;transition:none!important}}
-</style>
 
-<style id="oa-for-you-styles">
-.oa-for-you-status{padding:0 20px;color:#999;font-size:12px;line-height:1.5}
-.oa-for-you-retry{margin:0 20px 12px;padding:8px 12px;border:1px solid rgba(139,120,237,.4);border-radius:10px;background:#211b37;color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+
+
+<style id="oa-community-refresh">
+.oa-section-kicker{display:block;margin-bottom:5px;color:#a99aff;font-size:9px;font-weight:850;letter-spacing:1.6px}
+.oa-calendar-section-head{align-items:flex-end}.oa-calendar-section-head h2{display:flex;align-items:center;gap:8px}
+.oa-live-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(105,225,171,.2);border-radius:999px;background:rgba(48,180,123,.09);color:#9be7c2;font-size:10px;font-weight:750}
+.oa-live-pill i{width:6px;height:6px;border-radius:50%;background:#61d6a0;box-shadow:0 0 9px #61d6a0}
+.oa-home-calendar-note{padding:0 20px;color:#89899b;font-size:11px;line-height:1.5}
+.oa-calendar-days{display:flex;gap:7px;overflow-x:auto;padding:10px 20px 12px;scrollbar-width:none}.oa-calendar-days::-webkit-scrollbar{display:none}
+.oa-calendar-day{flex:0 0 auto;min-height:34px;padding:7px 12px;border:1px solid rgba(255,255,255,.09);border-radius:999px;background:#171722;color:#aaa;font:600 11px inherit;cursor:pointer}
+.oa-calendar-day.active{border-color:#8b78ed;background:rgba(123,104,238,.2);color:#fff;box-shadow:0 4px 16px rgba(123,104,238,.13)}
+.oa-calendar-status{min-height:16px;margin:0 20px 7px;color:#858596;font-size:10px}
+.oa-calendar-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 20px 8px}
+.oa-calendar-group{display:contents}.oa-calendar-group h2{grid-column:1/-1;margin:7px 0 0;color:#d9d4ff;font-size:12px}
+.oa-calendar-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:0;margin:0;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:linear-gradient(150deg,#1b1b2a,#11111a);color:#fff;text-align:left;cursor:pointer;overflow:hidden}
+.oa-calendar-poster{width:100%;height:112px;flex:auto;object-fit:cover;border-radius:9px;background:#252532}
+.oa-calendar-info{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;padding-top:8px}
+.oa-calendar-info strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11px;line-height:1.35}
+.oa-calendar-episode{color:#c4b8ff;font-size:10px}.oa-calendar-time{color:#a5e5c4;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.oa-calendar-empty{grid-column:1/-1;padding:20px 14px;border:1px dashed rgba(255,255,255,.12);border-radius:14px;color:#aaa;text-align:center;font-size:12px;line-height:1.5}
+.oa-calendar-retry{margin:0 20px 12px;padding:9px 13px;border:1px solid rgba(139,120,237,.45);border-radius:10px;background:#211b37;color:#fff;font:600 12px inherit;cursor:pointer}
+.oa-community-grid{display:grid;grid-template-columns:1fr;gap:9px;padding:0 20px}
+.oa-community-card{display:flex;align-items:center;gap:12px;min-height:70px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:linear-gradient(115deg,rgba(255,255,255,.045),rgba(255,255,255,.015));color:#fff;text-decoration:none;transition:transform .18s ease,border-color .18s ease}
+.oa-community-card:active{transform:scale(.985)}.oa-community-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px}
+.oa-community-icon svg{width:22px;height:22px}.oa-community-telegram .oa-community-icon{background:rgba(0,136,204,.16);color:#37b9f4}
+.oa-community-vk .oa-community-icon{background:rgba(0,119,255,.16);color:#62a8ff}.oa-community-tiktok .oa-community-icon{background:rgba(255,255,255,.09);color:#fff}
+.oa-community-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}.oa-community-copy strong{font-size:13px;font-weight:800}.oa-community-copy small{color:#9292a4;font-size:10px;line-height:1.3}
+.oa-community-arrow{width:18px;height:18px;flex:0 0 18px;color:#777}
+.oa-rank-caption{padding:6px 9px;border:1px solid rgba(255,215,0,.2);border-radius:999px;background:rgba(255,215,0,.07);color:#e9cf79;font-size:9px;font-weight:800;letter-spacing:1px}
+.oa-leaderboard-list{display:flex;flex-direction:column;gap:9px;padding:0 20px 14px!important}
+.oa-leaderboard-list>div{min-height:74px;padding:11px 12px!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:15px!important;background:linear-gradient(110deg,rgba(35,34,55,.98),rgba(18,18,28,.98))!important;box-shadow:0 7px 18px rgba(0,0,0,.12)}
+.oa-leaderboard-list>div:first-child{border-color:rgba(255,211,105,.35)!important;background:linear-gradient(110deg,rgba(103,78,32,.22),rgba(18,18,28,.98))!important}
+.oa-leaderboard-list .friend-avatar{width:44px!important;height:44px!important;border:2px solid rgba(170,155,255,.45);box-shadow:0 0 0 3px rgba(139,120,237,.08)}
+.oa-leaderboard-list h3{font-size:13px!important}
+.oa-profile-tryon{position:absolute;top:20px;right:122px;z-index:20;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(0,0,0,.6);color:#d8ceff;backdrop-filter:blur(10px);cursor:pointer}
+.oa-profile-tryon svg{width:21px;height:21px}#preview-avatar-wrap .oa-preview-frame{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);object-fit:contain;pointer-events:none;z-index:5}
+.oa-calendar-card:focus-visible,.oa-community-card:focus-visible,.oa-profile-tryon:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
+@media(min-width:560px){.oa-calendar-list{grid-template-columns:repeat(3,minmax(0,1fr))}.oa-calendar-poster{height:150px}.oa-community-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.oa-community-card{align-items:flex-start;flex-direction:column}.oa-community-arrow{align-self:flex-end}}
+@media(prefers-reduced-motion:reduce){.oa-community-card{transition:none}}
+</style>
+<style id="oa-public-profile-polish">
+.oa-public-profile-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:12px 20px 0;padding:8px 13px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.045);color:#d8d5ed;font:600 12px inherit;cursor:pointer}
+.oa-public-profile-back svg{width:17px;height:17px}
+#friend-profile-content h1{letter-spacing:-.4px}
+#friend-profile-content .xp-capsule{overflow:hidden;box-shadow:0 6px 20px rgba(90,80,200,.14)}
+#friend-profile-content .avatar-container .avatar{box-shadow:0 0 0 5px rgba(145,126,255,.1),0 8px 24px rgba(0,0,0,.35)}
+#friend-profile-content .id-container{background:rgba(255,255,255,.035)!important}
+#friend-profile-content [id^="friend-stat-"]{font-variant-numeric:tabular-nums}
+.oa-public-profile-back:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -2029,73 +2049,31 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
             </div>
             <div class="horizontal-scroll oa-continue-list" id="continue-list"></div>
         </section>
-        <section class="content-section" id="section-for-you" aria-labelledby="oa-for-you-title" hidden>
-            <div class="section-header">
-                <h2 id="oa-for-you-title"><svg class="icon-inline" style="color:#b69aff;"><use href="#oa-sparkles"></use></svg> Для тебя</h2>
-                <button type="button" class="oa-home-all" onclick="oaLoadPersonalRecommendations(true)" aria-label="Обновить персональные рекомендации"><span>Обновить</span></button>
-            </div>
-            <p id="oa-for-you-status" class="oa-for-you-status" role="status" aria-live="polite">Подборка по жанрам из вашего списка.</p>
-            <button type="button" id="oa-for-you-retry" class="oa-for-you-retry" onclick="oaLoadPersonalRecommendations(true)" hidden>Повторить</button>
-            <div class="horizontal-scroll" id="oa-for-you-list"></div>
-        </section>
-        <section class="content-section" id="section-seasonal">
-            <div class="section-header"><h2><svg class="icon-inline" style="color:#fff;"><use href="#oa-calendar"></use></svg> Новинки сезона</h2>
-                <button type="button" class="oa-home-all" onclick="openOaCollection('seasonal')" id="oa-open-seasonal" aria-label="Все: новинки сезона"><span>Все</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-            <div class="horizontal-scroll" id="seasonal-list"></div>
-        </section>
-        <section class="content-section" id="section-popular">
-            <div class="section-header"><h2><svg class="icon-inline" style="color:#ff4500;"><use href="#oa-fire"></use></svg> Популярное сейчас</h2>
-                <button type="button" class="oa-home-all" onclick="openOaCollection('popular')" id="oa-open-popular" aria-label="Все: популярное сейчас"><span>Все</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-            <div class="horizontal-scroll" id="popular-list"></div>
-        </section>
-        
-        <section class="content-section" id="section-socials">
-            <div class="section-header"><h2><svg class="icon-inline" style="color:#fff;"><use href="#oa-planet"></use></svg> Наши сообщества</h2></div>
-            <div style="display: flex; flex-direction: column; gap: 12px; padding: 0 20px;">
-                <a href="https://t.me/onikaanime" target="_blank" class="tg-banner" style="background: rgba(0,136,204,0.1); border-color: rgba(0,136,204,0.2);">
-                    <div style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 15px;">
-                        <img src="telegram.png" style="width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 0 4px rgba(0,136,204,0.8));" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg class=\'icon-inline\' style=\'color:#0088cc;width:32px;height:32px;\'><use href=\'#oa-send\'></use></svg>';">
-                    </div>
-                    <div class="tg-text"><h3>Наш Telegram-канал</h3><p>Новости, розыгрыши и анонсы</p></div>
-                </a>
-                <a href="https://vk.com/onikaanime" target="_blank" class="tg-banner" style="background: rgba(0,119,255,0.1); border-color: rgba(0,119,255,0.2);">
-                    <div style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 15px;">
-                        <img src="vk.png" style="width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 0 4px rgba(0,119,255,0.8));" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg class=\'icon-inline\' style=\'color:#0077FF;width:32px;height:32px;\'><use href=\'#oa-friends\'></use></svg>';">
-                    </div>
-                    <div class="tg-text"><h3>Мы во ВКонтакте</h3><p>Мемы, обсуждения и опросы</p></div>
-                </a>
-                <a href="https://tiktok.com/@onikaanime" target="_blank" class="tg-banner" style="background: rgba(255,0,80,0.1); border-color: rgba(255,0,80,0.2);">
-                    <div style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 15px;">
-                        <img src="tiktok.png" style="width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 0 4px rgba(255,255,255,0.5));" onerror="this.style.display='none'; this.parentElement.innerHTML='<svg class=\'icon-inline\' style=\'color:#fff;width:32px;height:32px;\'><use href=\'#oa-play\'></use></svg>';">
-                    </div>
-                    <div class="tg-text"><h3>Мы в TikTok</h3><p>Короткие видео и нарезки</p></div>
-                </a>
-            </div>
+        <section class="content-section oa-home-calendar" id="section-home-calendar">
+            <div class="section-header"><div><span class="oa-section-kicker">ОНГОИНГИ · РАСПИСАНИЕ</span><h2><svg class="icon-inline"><use href="#oa-calendar"></use></svg> Выход серий</h2></div><span class="oa-live-pill"><i></i> Ближайшие</span></div>
+            <p class="oa-home-calendar-note">Когда выйдет следующая серия. Время указано по часовому поясу устройства.</p>
+            <div id="oa-home-calendar-days" class="oa-calendar-days" role="group" aria-label="Фильтр по дням"></div>
+            <p id="oa-home-calendar-status" class="oa-calendar-status" role="status" aria-live="polite">Загружаем расписание…</p>
+            <button type="button" id="oa-home-calendar-retry" class="oa-calendar-retry" onclick="loadOaReleaseCalendar()" hidden>Повторить загрузку</button>
+            <div id="oa-home-calendar-list" class="oa-calendar-list" aria-live="polite"></div>
         </section>
 
-        <section class="content-section" id="section-upcoming">
-            <div class="section-header"><h2><svg class="icon-inline" style="color:#fff;"><use href="#oa-sparkles"></use></svg> Скоро выйдет</h2>
-                <button type="button" class="oa-home-all" onclick="openOaCollection('upcoming')" id="oa-open-upcoming" aria-label="Все: скоро выйдет"><span>Все</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <section class="content-section oa-community" id="section-socials">
+            <div class="section-header"><div><span class="oa-section-kicker">ONIKAANIME · COMMUNITY</span><h2><svg class="icon-inline"><use href="#oa-planet"></use></svg> Наши сообщества</h2></div></div>
+            <div class="oa-community-grid">
+                <a class="oa-community-card oa-community-telegram" href="https://t.me/onikaanime" target="_blank" rel="noopener noreferrer"><span class="oa-community-icon"><svg viewBox="0 0 24 24"><path d="m21.5 3.5-3.1 16.1c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.2l-5-1.6c-1.1-.3-1.1-1.1.2-1.6L20.4 2.5c.9-.3 1.6.2 1.1 1z" fill="currentColor"/></svg></span><span class="oa-community-copy"><strong>Telegram</strong><small>Новости, розыгрыши и анонсы</small></span><svg class="oa-community-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+                <a class="oa-community-card oa-community-vk" href="https://vk.com/onikaanime" target="_blank" rel="noopener noreferrer"><span class="oa-community-icon"><svg viewBox="0 0 24 24"><path d="M3.5 7.2c.2-.8.8-1.2 1.8-1.2h2c.7 0 1 .3 1.3 1 .7 1.8 1.6 3.4 2.3 4.1.4.4.7.3.8-.2V7.4c-.1-.9-.4-1.2-1.1-1.4-.4-.1-.4-.5 0-.8.6-.4 1.7-.6 2.7-.6 1.2 0 1.6.3 1.6 1.3v5c0 .7.3.9.7.4 1.1-1.2 1.9-2.8 2.5-4.4.2-.6.6-.9 1.2-.9h2.1c.8 0 1.1.4.9 1.1-.4 1.6-2.2 4.2-3.4 5.7-.5.6-.5 1 .1 1.5 1 .8 2.2 2.2 2.8 3.2.4.7.1 1.2-.7 1.2h-2.3c-.7 0-1.1-.2-1.6-.8l-2.1-2.4c-.5-.6-.9-.5-1.1.2l-.2 1.8c-.1.8-.4 1.2-1.3 1.2h-.9c-3.8 0-7.5-3.2-10.1-8.6C2.5 8.3 2.7 7.7 3.5 7.2z" fill="currentColor"/></svg></span><span class="oa-community-copy"><strong>ВКонтакте</strong><small>Мемы, обсуждения и опросы</small></span><svg class="oa-community-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+                <a class="oa-community-card oa-community-tiktok" href="https://tiktok.com/@onikaanime" target="_blank" rel="noopener noreferrer"><span class="oa-community-icon"><svg viewBox="0 0 24 24"><path d="M14 3h3c.2 2 1.4 3.5 4 4v3.2c-1.6 0-3.1-.5-4.2-1.4v6.5a6.3 6.3 0 1 1-6.3-6.3c.5 0 1 .1 1.5.2v3.4a3 3 0 1 0 1.9 2.8V3z" fill="currentColor"/></svg></span><span class="oa-community-copy"><strong>TikTok</strong><small>Короткие видео и нарезки</small></span><svg class="oa-community-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
             </div>
-            <div class="horizontal-scroll" id="upcoming-list"></div>
-        </section>
-        <section class="content-section" id="section-calendar-link">
-            <div class="section-header">
-                <h2><svg class="icon-inline" style="color:#b69aff;"><use href="#oa-calendar"></use></svg> Расписание серий</h2>
-                <button type="button" class="oa-home-all" onclick="switchTab('calendar')" aria-label="Открыть календарь серий"><span>Открыть</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-            <p style="padding:0 20px;color:#999;font-size:13px;line-height:1.5;">Выход новых эпизодов по дням недели. Время показывается по часовому поясу устройства.</p>
         </section>
 
         <section class="content-section" id="section-top-users" style="display: none;">
-            <div class="section-header"><h2><svg class="icon-inline" style="color:#ffd700;"><use href="#oa-trophy"></use></svg> Топы пользователей</h2></div>
+            <div class="section-header"><h2><svg class="icon-inline" style="color:#ffd700;"><use href="#oa-trophy"></use></svg> Лидеры OnikaAnime</h2></div>
             <div style="margin:0 20px 8px;padding:8px 10px;border-radius:10px;background:rgba(92, 92, 246,.09);border:1px solid rgba(92, 92, 246,.16);color:#aaa;font-size:10px;line-height:1.35;">
                 Рейтинг учитывает XP, достижения и время просмотра. Получайте XP за зачтённые просмотры, открывайте достижения и поддерживайте серию дней с зачтённым просмотром. Прогресс уровня обновляется каждые 100 XP.
             </div>
             <div id="top-users-self" style="display:none;"></div>
-            <div id="top-users-list" style="display:flex;flex-direction:column;gap:7px;padding:0 20px 12px;"></div>
+            <div id="top-users-list" class="oa-leaderboard-list"></div>
         </section>
     </div>
 
@@ -2349,7 +2327,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     <div id="screen-profile" class="screen" style="background: var(--bg);">
         <div id="profile-banner" style="position: relative; width: 100%; height: 280px; background: linear-gradient(180deg, #2a2a3e 0%, #14141f 100%); background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
             <div style="position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; z-index: 20;">
-                <button onclick="switchTab('shop')" class="ripple-btn" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                <button <button type="button" onclick="startProfileTryOn()" class="oa-profile-tryon" aria-label="Примерить оформление профиля"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.5 8.5 20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>onclick="switchTab('shop')" class="ripple-btn" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                     <svg style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;"><use href="#oa-image"></use></svg>
                 </button>
                 <button onclick="switchTab('settings')" class="ripple-btn" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
@@ -2558,7 +2536,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
             <div id="preview-banner" style="position: relative; width: 100%; height: 280px; background: linear-gradient(180deg, #2a2a3e 0%, #14141f 100%); background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
                 <div class="effect-container" id="preview-particle-container" style="border-radius: 0 0 24px 24px;"></div>
                 <div style="position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); z-index: 10;">
-                    <div class="avatar-container" style="position: relative; width: 110px; height: 110px; margin: 0;">
+                    <div class="avatar-container" id="preview-avatar-wrap" style="position: relative; width: 110px; height: 110px; margin: 0;">
                         <div class="avatar" id="preview-avatar" style="width: 100%; height: 100%; border-radius: 50%; background: #222; border: 4px solid #14141f; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; overflow: hidden; position: relative; z-index: 2;">
                             <span>?</span>
                         </div>
@@ -2651,21 +2629,6 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         <button class="preview-btn-cancel" onclick="cancelPreview()"><svg><use href="#oa-close"></use></svg></button>
     </div>
     <div class="preview-hint" id="previewHint">Тапни вещь — примерь её вживую до покупки</div>
-
-    <div id="screen-calendar" class="screen" aria-labelledby="oa-calendar-title">
-        <div class="oa-calendar-shell">
-            <button type="button" class="oa-calendar-back" onclick="switchTab('home')">← На главную</button>
-            <header class="oa-calendar-header">
-                <span class="oa-calendar-eyebrow">ONIKAANIME · РАСПИСАНИЕ</span>
-                <h1 id="oa-calendar-title">Календарь серий</h1>
-                <p>Ближайшие выходы эпизодов. Даты и время указаны по часовому поясу устройства.</p>
-            </header>
-            <div id="oa-calendar-days" class="oa-calendar-days" role="group" aria-label="Фильтр по дням"></div>
-            <p id="oa-calendar-status" class="oa-calendar-status" role="status" aria-live="polite">Откройте календарь, чтобы загрузить расписание.</p>
-            <button type="button" id="oa-calendar-retry" class="oa-calendar-retry" onclick="loadOaReleaseCalendar()" hidden>Повторить загрузку</button>
-            <div id="oa-calendar-list" class="oa-calendar-list" aria-live="polite"></div>
-        </div>
-    </div>
 
     <nav class="bottom-nav" aria-label="Основная навигация">
         <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')" aria-current="true"><span class="nav-icon"><svg><use href="#oa-home"></use></svg></span><span class="nav-text">Главная</span></button>

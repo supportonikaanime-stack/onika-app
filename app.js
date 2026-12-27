@@ -321,7 +321,7 @@ async function handleVerifyCode() {
 }
 
 const OA_LOGIN_REQUIRED = 'Сначала войдите или зарегистрируйтесь на сайте';
-const OA_PRIVATE_TABS = new Set(['profile', 'my', 'friends', 'friend-profile', 'history', 'shop', 'settings', 'preview', 'achievements']);
+const OA_PRIVATE_TABS = new Set(['profile', 'my', 'friends', 'history', 'shop', 'settings', 'preview', 'achievements']);
 let oaAuthReturnFocus = null;
 
 function showAuthScreen(message = '') {
@@ -399,7 +399,7 @@ function oaUseSession(session) {
         }
         oaRenderContinueHome();
         oaRefreshReminderUI();
-        void oaLoadPersonalRecommendations();
+
         const detail = document.querySelector('#screen-detail.active .oa-detail-save');
         if (detail?.dataset.animeId) void openAnimeDetail(detail.dataset.animeId, 'detail');
         if (account) {
@@ -947,9 +947,20 @@ const API = {
         return { hero, seasonal, popular, upcoming, errors: payload.errors || [] };
     },
     async getCalendar(signal) {
-        const payload = await this._fetchJson(BACKEND_URL + '/api/calendar', signal);
-        if (!payload || !Array.isArray(payload.items)) throw new Error('Unexpected Shikimori calendar response');
-        return payload.items;
+        try {
+            const payload = await this._fetchJson(BACKEND_URL + '/api/calendar', signal);
+            if (payload && Array.isArray(payload.items)) return payload.items;
+            throw new Error('Unexpected Shikimori calendar response');
+        } catch (edgeError) {
+            if (signal?.aborted) throw edgeError;
+            try {
+                const fallback = await this.request('calendar?censored=true', signal);
+                if (Array.isArray(fallback)) return fallback;
+            } catch (fallbackError) {
+                console.warn('Оба маршрута календаря недоступны:', edgeError, fallbackError);
+            }
+            throw edgeError;
+        }
     },
     async getRandom(limit = 5, signal) {
         const list = [...await this._cached('random_pool', () => this._list({ limit: 50, order: 'popularity' }, signal))];
@@ -1020,7 +1031,7 @@ function switchTab(tabName) {
     }
 
     if (['home', 'catalog', 'my', 'friends', 'profile'].includes(tabName)) activeBottomTab = tabName;
-    if (tabName === 'collection' || tabName === 'calendar') activeBottomTab = 'home';
+    if (tabName === 'collection') activeBottomTab = 'home';
     if (tabName === 'history') activeBottomTab = oaHistoryFromHome ? 'home' : 'profile';
     if (tabName === 'achievements' || tabName === 'settings') activeBottomTab = 'profile';
     nav?.querySelectorAll('[data-tab]').forEach(item => {
@@ -1032,9 +1043,8 @@ function switchTab(tabName) {
 
     if (tabName !== 'home') stopSlideShow();
     else { oaRenderContinueHome(); if (heroData.length) startSlideShow(); }
-    if (tabName === 'home') void oaLoadPersonalRecommendations();
-    if (tabName === 'calendar') void loadOaReleaseCalendar();
-    else oaCalendarRequestController?.abort();
+
+    if (tabName !== 'home') oaCalendarRequestController?.abort();
     if (tabName === 'profile') loadProfileData();
     if (tabName === 'catalog' && document.getElementById('catalog-grid').children.length === 0) {
         initCatalogFilters();
@@ -1101,7 +1111,7 @@ function resetCatalogFilters() {
     loadCatalog(true);
 }
 
-function openUserFromTop(id) { if (!oaRequireAccount()) return; previousScreen = 'home'; openFriendProfile(id); }
+function openUserFromTop(id) { previousScreen = 'home'; openFriendProfile(id); }
 function openUserFromComments(id) { if (!oaRequireAccount()) return; previousScreen = 'detail'; openFriendProfile(id); }
 
 function applyTitleToElement(titleEl, titleData) {
@@ -1566,6 +1576,7 @@ function startPreview(type, item, isOwned = false) {
     savedStats._active_title_data = ACTIVE_TITLE_DATA;
     savedStats._active_effect_css = ACTIVE_EFFECT_CSS;
     savedStats._active_badge_url = ACTIVE_BADGE_URL;
+    savedStats._active_frame_url = ACTIVE_FRAME_URL;
 
     if (type === 'banner') ACTIVE_BANNER_URL = safeUrl(item.image_url);
     else if (type === 'title') ACTIVE_TITLE_DATA = item;
@@ -1579,6 +1590,7 @@ function startPreview(type, item, isOwned = false) {
 
     const bar = document.getElementById('previewBar');
     const btn = document.getElementById('preview-btn-buy');
+    btn?.removeAttribute('hidden');
     if (!bar || !btn) return;
     const stats = getStats();
     const activeFieldByType = {
@@ -1655,6 +1667,8 @@ function renderPreviewCard() {
         if (ACTIVE_TITLE_DATA) { titleContainer.style.display = 'block'; applyTitleToElement(titleEl, ACTIVE_TITLE_DATA); }
         else titleContainer.style.display = 'none';
     }
+    const frameWrap = document.getElementById('preview-avatar-wrap');
+    if (frameWrap) { let frame = frameWrap.querySelector('.oa-preview-frame'); if (ACTIVE_FRAME_URL) { if (!frame) { frame = document.createElement('img'); frame.className = 'oa-preview-frame'; frame.alt = ''; frame.setAttribute('aria-hidden','true'); frameWrap.append(frame); } frame.src = ACTIVE_FRAME_URL; } else frame?.remove(); }
     renderEffectParticles(document.getElementById('preview-particle-container'), ACTIVE_EFFECT_CSS);
 }
 
@@ -1665,13 +1679,31 @@ function cancelPreview() {
         ACTIVE_TITLE_DATA = savedStats._active_title_data || null;
         ACTIVE_EFFECT_CSS = savedStats._active_effect_css || '';
         ACTIVE_BADGE_URL = savedStats._active_badge_url || '';
+        ACTIVE_FRAME_URL = savedStats._active_frame_url || '';
     }
     isPreviewMode = false;
     previewItem = null;
     savedStats = null;
     document.getElementById('previewBar')?.classList.remove('active');
-    switchTab('shop');
-    switchShopView('catalog');
+    const returnTab = window.oaPreviewReturnTab || 'shop';
+    window.oaPreviewReturnTab = 'shop';
+    switchTab(returnTab);
+    if (returnTab === 'shop') switchShopView('catalog');
+}
+
+function startProfileTryOn() {
+    if (!oaRequireAccount()) return;
+    window.oaPreviewReturnTab = 'profile';
+    isPreviewMode = true; previewItem = null;
+    savedStats = JSON.parse(JSON.stringify(getStats()));
+    savedStats._active_banner_url = ACTIVE_BANNER_URL; savedStats._active_title_data = ACTIVE_TITLE_DATA;
+    savedStats._active_effect_css = ACTIVE_EFFECT_CSS; savedStats._active_badge_url = ACTIVE_BADGE_URL;
+    savedStats._active_frame_url = ACTIVE_FRAME_URL;
+    renderPreviewCard(); document.getElementById('previewBar')?.classList.remove('active');
+    document.getElementById('preview-btn-buy')?.setAttribute('hidden','');
+    document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+    document.getElementById('screen-preview')?.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
 }
 
 async function executePreview() {
@@ -1695,6 +1727,7 @@ async function executePreview() {
     }
 
     document.getElementById('previewBar')?.classList.remove('active');
+    document.getElementById('preview-btn-buy')?.removeAttribute('hidden');
     isPreviewMode = false;
     previewItem = null;
 
@@ -2288,7 +2321,6 @@ async function removeFriend(friendId) {
 }
 
 async function openFriendProfile(id, name = '') {
-    if (!oaRequireAccount()) return;
     if (!supabaseClient) return;
     if (window._currentFriendLoadingId === id) return;
     window._currentFriendLoadingId = id;
@@ -2452,6 +2484,8 @@ async function openFriendProfile(id, name = '') {
                 </div>
             </div>
         `;
+
+        container.insertAdjacentHTML('afterbegin', '<button type="button" class="oa-public-profile-back" onclick="switchTab(previousScreen || \'friends\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Назад</button>');
 
         if (id !== MY_ID) {
             const avatarWrap = document.getElementById('friend-avatar-wrap');
@@ -5817,16 +5851,7 @@ async function renderWatchHistory(fromRetry = false) {
 // ==========================================
 // 12. ГЛАВНАЯ
 // ==========================================
-async function loadUpcomingAnime(limit = 6) {
-    const list = document.getElementById('upcoming-list');
-    if (!list) return;
-    list.innerHTML = Skeletons.cards(4);
-    try {
-        const items = await API.getUpcoming(limit);
-        if (items && items.length > 0) renderSectionCards(list, items, 'home');
-        else list.innerHTML = '<div class="loading-text">Пока нет анонсов</div>';
-    } catch { list.innerHTML = '<div class="loading-text" style="color:#ff4444;">Ошибка</div>'; }
-}
+async function loadUpcomingAnime(limit = 6) { void limit; return loadOaReleaseCalendar(); }
 
 async function loadTopUsers() {
     const container = document.getElementById('top-users-list');
@@ -5909,6 +5934,11 @@ async function loadTopUsers() {
                 <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:5px;min-width:0;"><h3 style="color:${index === 0 ? '#b5b5fd' : 'var(--text)'};font-size:13px;margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(user.name || 'Игрок')}</h3>${user.active_badge && !user.active_title ? '' : ''}</div>${renderUserDetails(user)}</div>
             </div>`;
         }).join('');
+        [...container.children].forEach((row, index) => {
+            row.setAttribute('role', 'link'); row.tabIndex = 0;
+            row.setAttribute('aria-label', 'Место ' + (index + 1) + '. Открыть профиль ' + (visibleUsers[index]?.name || 'Игрок'));
+            row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.click(); } });
+        });
 
         if (selfContainer) {
             if (MY_ID && me) {
@@ -6348,6 +6378,7 @@ async function loadHomePage() {
     fill(seasonalList, seasonalItems, 'Не удалось загрузить');
     fill(popularList, popularItems, 'Не удалось загрузить');
     fill(upcomingList, upcomingItems, 'Пока нет анонсов');
+    void loadOaReleaseCalendar();
 
     loadTopUsers();
 
@@ -6435,128 +6466,6 @@ function addSwipeSupport(element) {
 
 
 /* ==========================================
-   ПЕРСОНАЛЬНЫЕ РЕКОМЕНДАЦИИ
-   Read-only: uses the signed-in user's existing user_lists rows and cached
-   Shikimori metadata. No new database objects or writes.
-========================================== */
-let oaPersonalRecommendationsRequest = 0;
-let oaPersonalRecommendationsCache = { account: null, updatedAt: 0, items: [] };
-
-function oaPersonalRecommendationGenres(metadata) {
-    const counts = new Map();
-    for (const row of metadata.values()) {
-        const genres = Array.isArray(row?.genres) ? row.genres : [];
-        for (const value of genres) {
-            const label = typeof value === 'string' ? value : (value?.russian || value?.name || '');
-            const genre = GENRES.find(item => item.ru === label || item.name === label);
-            if (!genre) continue;
-            counts.set(genre.ru, (counts.get(genre.ru) || 0) + 1);
-        }
-    }
-    return [...counts.entries()]
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'))
-        .slice(0, 3)
-        .map(([name]) => name);
-}
-
-async function oaLoadPersonalRecommendations(force = false) {
-    const section = document.getElementById('section-for-you');
-    const list = document.getElementById('oa-for-you-list');
-    const status = document.getElementById('oa-for-you-status');
-    const retry = document.getElementById('oa-for-you-retry');
-    if (!section || !list || !status) return;
-    const account = MY_ID;
-    if (!account || !supabaseClient) {
-        section.hidden = true;
-        list.replaceChildren();
-        return;
-    }
-    const cached = oaPersonalRecommendationsCache;
-    if (!force && cached.account === account && cached.items.length &&
-        Date.now() - cached.updatedAt < 15 * 60 * 1000) {
-        section.hidden = false;
-        status.textContent = 'Подборка по жанрам из вашего списка.';
-        renderSectionCards(list, cached.items, 'home');
-        return;
-    }
-    const request = ++oaPersonalRecommendationsRequest;
-    const isCurrent = () => MY_ID === account && request === oaPersonalRecommendationsRequest &&
-        document.getElementById('screen-home')?.classList.contains('active');
-    section.hidden = false;
-    list.innerHTML = Skeletons.cards(4);
-    status.textContent = 'Подбираем аниме по вашему списку…';
-    if (retry) retry.hidden = true;
-    try {
-        const { data: rows, error } = await supabaseClient.from('user_lists')
-            .select('anime_id')
-            .eq('user_id', account)
-            .limit(80);
-        if (!isCurrent()) return;
-        if (error) throw error;
-        const ids = [...new Set((rows || []).map(row => getAnimeShikimoriId({ id: row.anime_id }))
-            .filter(id => /^[1-9]\d{0,14}$/.test(String(id || ''))))];
-        if (!ids.length) {
-            section.hidden = true;
-            list.replaceChildren();
-            return;
-        }
-        const metadata = await getCachedAnimeBatch(ids);
-        if (!isCurrent()) return;
-        const missingMetadataIds = ids.filter(id => !metadata.has(String(id))).slice(0, 16);
-        if (missingMetadataIds.length) {
-            const fallbackRows = await processWithLimit(missingMetadataIds, 4, async id => {
-                try { return await API.getDetails(id); } catch { return null; }
-            });
-            fallbackRows.filter(Boolean).forEach(anime => {
-                const id = String(anime.rawId || anime.shikimoriId || '');
-                if (id) metadata.set(id, { genres: anime.genres || [] });
-            });
-        }
-        if (!isCurrent()) return;
-        const genres = oaPersonalRecommendationGenres(metadata);
-        if (!genres.length) {
-            section.hidden = true;
-            list.replaceChildren();
-            return;
-        }
-        const settled = await Promise.allSettled(genres.slice(0, 2).map(genre =>
-            API.getCatalog(1, 18, { genre, sort: 'popularity' })
-        ));
-        if (!isCurrent()) return;
-        if (settled.every(result => result.status === 'rejected')) throw settled[0].reason || new Error('Recommendation API unavailable');
-        const results = settled.filter(result => result.status === 'fulfilled').flatMap(result => result.value || []);
-        const savedIds = new Set(ids.map(String));
-        const seen = new Set();
-        const recommendations = results.filter(anime => {
-            const id = String(getAnimeShikimoriId(anime) || '');
-            if (!id || savedIds.has(id) || seen.has(id)) return false;
-            seen.add(id);
-            return true;
-        }).slice(0, 10);
-        if (!recommendations.length) {
-            list.replaceChildren();
-            status.textContent = 'Пока нет новых рекомендаций по жанрам из вашего списка.';
-            oaPersonalRecommendationsCache = { account, updatedAt: Date.now(), items: [] };
-            return;
-        }
-        await Promise.race([
-            applyCustomAnimeImagesBatch(recommendations).catch(() => {}),
-            new Promise(resolve => setTimeout(resolve, 1800))
-        ]);
-        if (!isCurrent()) return;
-        oaPersonalRecommendationsCache = { account, updatedAt: Date.now(), items: recommendations };
-        renderSectionCards(list, recommendations, 'home');
-        status.textContent = 'Подборка по жанрам из вашего списка.';
-    } catch (error) {
-        if (!isCurrent()) return;
-        list.replaceChildren();
-        status.textContent = 'Не удалось обновить рекомендации. Попробуйте ещё раз.';
-        if (retry) retry.hidden = false;
-        console.warn('Персональные рекомендации недоступны:', error);
-    }
-}
-
-/* ==========================================
    РАСПИСАНИЕ ВЫХОДА СЕРИЙ
    Fresh data comes from the fixed Shikimori calendar endpoint via Onika API edge.
    The edge cache is used only as a transient-failure fallback for this exact query.
@@ -6598,7 +6507,7 @@ function oaCalendarVisibleItems() {
 }
 
 function oaRenderCalendarDayFilters(items) {
-    const container = document.getElementById('oa-calendar-days');
+    const container = document.getElementById('oa-home-calendar-days');
     if (!container) return;
     const days = new Map();
     items.forEach(item => {
@@ -6622,8 +6531,8 @@ function oaRenderCalendarDayFilters(items) {
 }
 
 function oaRenderReleaseCalendar() {
-    const list = document.getElementById('oa-calendar-list');
-    const status = document.getElementById('oa-calendar-status');
+    const list = document.getElementById('oa-home-calendar-list');
+    const status = document.getElementById('oa-home-calendar-status');
     if (!list) return;
     const items = oaCalendarVisibleItems();
     oaRenderCalendarDayFilters(items);
@@ -6680,7 +6589,7 @@ function oaRenderReleaseCalendar() {
             info.append(name, episode, time);
             card.append(poster, info);
             card.setAttribute('aria-label', title + ', ' + episode.textContent + ', ' + time.textContent);
-            if (/^[1-9]\d{0,14}$/.test(id)) card.addEventListener('click', () => openAnimeDetail(id, 'calendar'));
+            if (/^[1-9]\d{0,14}$/.test(id)) card.addEventListener('click', () => openAnimeDetail(id, 'home'));
             else card.disabled = true;
             section.append(card);
         }
@@ -6690,9 +6599,9 @@ function oaRenderReleaseCalendar() {
 }
 
 async function loadOaReleaseCalendar() {
-    const list = document.getElementById('oa-calendar-list');
-    const status = document.getElementById('oa-calendar-status');
-    const retry = document.getElementById('oa-calendar-retry');
+    const list = document.getElementById('oa-home-calendar-list');
+    const status = document.getElementById('oa-home-calendar-status');
+    const retry = document.getElementById('oa-home-calendar-retry');
     if (!list || !status) return;
     oaCalendarRequestController?.abort();
     const controller = new AbortController();
@@ -6705,7 +6614,7 @@ async function loadOaReleaseCalendar() {
     if (!oaCalendarItems.length) list.replaceChildren();
     try {
         const rows = await API_Shikimori.getCalendar(controller.signal);
-        if (request !== oaCalendarRequestVersion || !document.getElementById('screen-calendar')?.classList.contains('active')) return;
+        if (request !== oaCalendarRequestVersion || !document.getElementById('screen-home')?.classList.contains('active')) return;
         oaCalendarItems = rows.filter(row => row && row.anime && oaShikiListed(row.anime) && oaCalendarEntryDate(row));
         oaCalendarSelectedDay = 'all';
         oaRenderReleaseCalendar();
