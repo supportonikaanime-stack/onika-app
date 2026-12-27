@@ -6574,6 +6574,13 @@ function oaRenderReleaseCalendar() {
             card.append(poster, info);
             card.setAttribute('aria-label', title + ', ' + episode.textContent + ', ' + time.textContent);
             if (/^[1-9]\d{0,14}$/.test(id)) card.addEventListener('click', () => openAnimeDetail(id, 'home'));
+            else if (anime.anilist_id && title !== 'Без названия') card.addEventListener('click', () => {
+                switchTab('catalog');
+                const input = document.getElementById('search-input');
+                if (input) input.value = title;
+                currentFilters.search = title;
+                loadCatalog(true);
+            });
             else card.disabled = true;
             section.append(card);
         }
@@ -6591,7 +6598,7 @@ async function loadOaReleaseCalendar() {
     const controller = new AbortController();
     oaCalendarRequestController = controller;
     const request = ++oaCalendarRequestVersion;
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 25000);
     list.setAttribute('aria-busy', 'true');
     status.textContent = 'Загружаем расписание…';
     if (retry) { retry.hidden = true; retry.disabled = false; }
