@@ -3296,10 +3296,16 @@ function oaProgressIsSyncable(row) {
 function oaPendingPlayerProgress(account) {
     let pending = oaProgressPendingByAccount.get(account);
     if (!pending) {
-        pending = new Map();
+        const saved = oaRead(`onika.player.progress.pending.v1:${account}`, {});
+        pending = new Map(Object.entries(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}));
         oaProgressPendingByAccount.set(account, pending);
     }
     return pending;
+}
+function oaPersistPendingPlayerProgress(account) {
+    const pending = oaProgressPendingByAccount.get(account);
+    if (!pending) return;
+    oaWrite(`onika.player.progress.pending.v1:${account}`, Object.fromEntries(pending));
 }
 
 async function oaPlayerProgressAccessToken(account) {
@@ -3350,6 +3356,7 @@ function oaQueuePlayerProgressSync(account, row) {
     const key = oaProgressSyncKey(row);
     if (!key) return;
     oaPendingPlayerProgress(account).set(key, { ...row });
+    oaPersistPendingPlayerProgress(account);
     oaSchedulePlayerProgressSync(account);
 }
 
@@ -3408,6 +3415,7 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
                 const sameQueuedItem = queued && Number(queued.updated) === Number(sent.updated);
                 if (!sameQueuedItem) continue;
                 pending.delete(key);
+                oaPersistPendingPlayerProgress(account);
                 const current = local[key];
                 if (current && Number(current.updated) === Number(sent.updated)) {
                     const savedServerStamp = Number(saved.updated);
@@ -3497,22 +3505,32 @@ async function oaSyncPlayerProgress(account = MY_ID) {
 
         const pending = oaPendingPlayerProgress(account);
         const localRowsToUpload = [];
-        for (const [storageKey, row] of Object.entries(oaProgress())) {
+        const localProgress = oaProgress();
+        for (const [storageKey, row] of Object.entries(localProgress)) {
             const key = oaProgressSyncKey(row);
-            if (!key) {
-                merged.set(storageKey, { row, stamp: Number(row?.updated) || 0 });
+            if (!key) continue;
+            const serverRow = merged.get(key);
+            const queuedRow = pending.get(key);
+            // The server is authoritative for already-synced rows. A local row
+            // missing remotely is retained only when it is in the durable outbox
+            // (for example, playback saved while offline).
+            if (!serverRow) {
+                if (queuedRow && oaProgressIsSyncable(queuedRow)) {
+                    merged.set(key, { row: queuedRow, stamp: Number(queuedRow.updated) || 0 });
+                    localRowsToUpload.push(queuedRow);
+                }
                 continue;
             }
-            const localStamp = Number(row.updated) || 0;
-            const serverRow = merged.get(key);
-            if (!serverRow || localStamp > serverRow.stamp) {
-                merged.set(key, { row, stamp: localStamp });
+            if (queuedRow && oaProgressIsSyncable(queuedRow) &&
+                Number(queuedRow.updated) > serverRow.stamp) {
+                merged.set(key, { row: queuedRow, stamp: Number(queuedRow.updated) });
                 remoteKeys.delete(key);
-                if (oaProgressIsSyncable(row)) localRowsToUpload.push(row);
+                localRowsToUpload.push(queuedRow);
             } else {
                 pending.delete(key);
             }
         }
+        oaPersistPendingPlayerProgress(account);
 
         const selected = [...merged.entries()]
             .sort((a, b) => b[1].stamp - a[1].stamp)
