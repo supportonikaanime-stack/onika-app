@@ -6468,6 +6468,17 @@ async function oaLoadPersonalRecommendations(force = false) {
         }
         const metadata = await getCachedAnimeBatch(ids);
         if (!isCurrent()) return;
+        const missingMetadataIds = ids.filter(id => !metadata.has(String(id))).slice(0, 16);
+        if (missingMetadataIds.length) {
+            const fallbackRows = await processWithLimit(missingMetadataIds, 4, async id => {
+                try { return await API.getDetails(id); } catch { return null; }
+            });
+            fallbackRows.filter(Boolean).forEach(anime => {
+                const id = String(anime.rawId || anime.shikimoriId || '');
+                if (id) metadata.set(id, { genres: anime.genres || [] });
+            });
+        }
+        if (!isCurrent()) return;
         const genres = oaPersonalRecommendationGenres(metadata);
         if (!genres.length) {
             section.hidden = true;
