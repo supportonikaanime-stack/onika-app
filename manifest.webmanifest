@@ -15,7 +15,7 @@
   "theme_color": "#5b5bff",
   "icons": [
     {
-      "src": "./onika-logo.webp",
+      "src": "./onika-logo.webp?v=2",
       "sizes": "256x256",
       "type": "image/webp",
       "purpose": "any maskable"

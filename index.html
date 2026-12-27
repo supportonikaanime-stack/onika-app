@@ -57,8 +57,8 @@
         .oa-loader-stars{position:absolute;inset:0;z-index:-1;opacity:.5;background-image:radial-gradient(2px 2px at 12% 18%,#d9b8ff 50%,transparent 100%),radial-gradient(1px 1px at 78% 24%,#fff 50%,transparent 100%),radial-gradient(2px 2px at 88% 72%,#b58aff 50%,transparent 100%),radial-gradient(1px 1px at 28% 80%,#fff 50%,transparent 100%);background-size:190px 190px,230px 230px,270px 270px,160px 160px;animation:oaStarDrift 24s linear infinite}
         @keyframes oaStarDrift{to{background-position:190px 190px,-230px 230px,270px -270px,-160px 160px}}
         .oa-loader-brand{display:flex;flex-direction:column;align-items:center;padding:24px 20px 30px;animation:oaLoaderFloat 4.2s ease-in-out infinite}
-        .oa-loader-mark{width:116px;height:116px;display:grid;place-items:center;margin-bottom:16px;animation:oaLoaderGlow 3s ease-in-out infinite}
-        .oa-loader-mark img{width:100%;height:100%;object-fit:contain}
+        .oa-loader-mark{width:116px;height:116px;display:grid;place-items:center;margin-bottom:16px;overflow:hidden;border-radius:26%;isolation:isolate;box-shadow:0 0 34px rgba(173,104,255,.32),0 0 0 1px rgba(220,190,255,.2);animation:oaLoaderGlow 3s ease-in-out infinite}
+        .oa-loader-mark img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
         .oa-loader-wordmark{font-size:clamp(30px,8vw,40px);font-weight:900;letter-spacing:-1.6px;color:#f7f1ff;text-shadow:0 0 22px rgba(171,116,255,.3)}
         .oa-loader-wordmark span{background:linear-gradient(100deg,#c7a2ff,#8e67ed 55%,#e0b5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
         .oa-loader-caption{margin-top:7px;color:#a89bbd;font-size:9px;font-weight:700;letter-spacing:3px}
@@ -2184,7 +2184,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 </style>
 <style id="oa-home-profile-refresh-20261227">
 #screen-home .oa-home-topbar{position:relative;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,4vw,28px) 12px;background:rgba(9,8,17,.72);border-bottom:1px solid rgba(164,145,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.oa-home-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#f7f5ff}.oa-home-brand-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,rgba(132,104,245,.25),rgba(50,193,226,.13));border:1px solid rgba(160,139,255,.32);color:#b8a5ff}.oa-home-brand-icon svg{width:29px;height:29px}.oa-home-brand>span:last-child{display:flex;flex-direction:column;gap:2px}.oa-home-brand strong{font-size:17px;font-weight:760;letter-spacing:-.04em;line-height:1.05}.oa-home-brand small{font-size:8px;letter-spacing:.14em;color:#938ba9;font-weight:650}.oa-home-notifications{display:flex;align-items:center;justify-content:flex-end;min-width:44px}
+.oa-home-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#f7f5ff}.oa-home-brand-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,rgba(132,104,245,.25),rgba(50,193,226,.13));border:1px solid rgba(160,139,255,.32);color:#b8a5ff}.oa-home-brand-icon{overflow:hidden;border-radius:12px;padding:0;background:rgba(13,8,27,.9)}.oa-home-brand-icon img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}.oa-home-brand>span:last-child{display:flex;flex-direction:column;gap:2px}.oa-home-brand strong{font-size:17px;font-weight:760;letter-spacing:-.04em;line-height:1.05}.oa-home-brand small{font-size:8px;letter-spacing:.14em;color:#938ba9;font-weight:650}.oa-home-notifications{display:flex;align-items:center;justify-content:flex-end;min-width:44px}
 #screen-home .hero-section{margin-top:0!important;margin-bottom:8px!important}#screen-home #heroProgressBar{display:none!important}
 #screen-home .hero-notification-button{width:38px!important;height:38px!important;background:rgba(28,25,43,.62)!important;border-color:rgba(164,145,255,.2)!important;box-shadow:none!important}#screen-home .hero-notification-button svg{width:18px!important;height:18px!important}
 #screen-home{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}#screen-home .content-section{margin:11px 0 0!important;padding:0 14px!important}#screen-home .section-header{align-items:center;gap:10px;margin:0 0 10px!important;padding:0!important}#screen-home .section-header h2{font-size:clamp(17px,4.7vw,22px)!important;font-weight:720!important;letter-spacing:-.045em!important;line-height:1.16!important}#screen-home .section-header h2 .icon-inline{width:19px;height:19px}
@@ -2272,7 +2272,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         <div class="oa-loader-stars" aria-hidden="true"></div>
         <div class="oa-loader-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="oa-loader-brand">
-            <div class="oa-loader-mark"><img src="./onika-logo.webp" alt="" width="112" height="112"></div>
+            <div class="oa-loader-mark"><img src="./onika-logo.webp?v=2" alt="" width="112" height="112"></div>
             <div class="oa-loader-wordmark">Onika<span>Anime</span></div>
             <div class="oa-loader-caption">АНИМЕ · КАТАЛОГ · ОНЛАЙН</div>
         </div>
@@ -2376,7 +2376,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </div>
     
     <div id="screen-home" class="screen active">
-        <header class="oa-home-topbar"><div class="oa-home-brand"><span class="oa-home-brand-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 36 12v16L20 37 4 28V12L20 3Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m12 25 8-14 8 14M15 20h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>OnikaAnime</strong><small>ТВОЯ АНИМЕ-ВСЕЛЕННАЯ</small></span></div><div id="homeNotificationSlot" class="oa-home-notifications" aria-live="polite"></div></header>
+        <header class="oa-home-topbar"><div class="oa-home-brand"><span class="oa-home-brand-icon" aria-hidden="true"><img src="./onika-logo.webp?v=2" alt="" width="38" height="38"></span><span><strong>OnikaAnime</strong><small>ТВОЯ АНИМЕ-ВСЕЛЕННАЯ</small></span></div><div id="homeNotificationSlot" class="oa-home-notifications" aria-live="polite"></div></header>
         <section class="hero-section" id="heroSection">
             <button type="button" id="oa-guest-login" onclick="showAuthScreen()" aria-label="Войти или зарегистрироваться" aria-haspopup="dialog">
                 <span class="oa-guest-login-pill"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#oa-profile"></use></svg><span>Войти</span></span>
