@@ -1333,18 +1333,32 @@ async function loadGenreChart(userId, isFriend) {
     const container = document.getElementById(containerId);
     if (!container || !supabaseClient || !userId) return;
 
-    container.innerHTML = '<div style="color: #888; font-size: 12px; text-align: center; width: 100%;">Загрузка данных...</div>';
+    const setState = (state, message) => {
+        container.classList.remove('is-loading', 'is-empty', 'is-error');
+        if (state) container.classList.add(state);
+        container.replaceChildren();
+        if (message) {
+            const note = document.createElement('div');
+            note.className = 'oa-genre-empty';
+            note.textContent = message;
+            container.append(note);
+        }
+    };
+    setState('is-loading', 'Анализирую ваш список…');
 
     try {
-        const { data: lists } = await supabaseClient.from('user_lists').select('anime_id').eq('user_id', userId);
+        const { data: lists, error: listsError } = await supabaseClient
+            .from('user_lists')
+            .select('anime_id')
+            .eq('user_id', userId);
+        if (listsError) throw listsError;
         if (!lists || lists.length === 0) {
-            container.innerHTML = '<div style="color: #888; font-size: 12px; text-align: center; width: 100%;">Нет данных для анализа (список пуст).</div>';
+            setState('is-empty', 'Добавьте аниме в список, и здесь появятся ваши любимые жанры.');
             return;
         }
 
-        const animeIds = lists.map(l => String(l.anime_id));
+        const animeIds = [...new Set(lists.map(l => String(l.anime_id)))];
         const cacheMap = await getCachedAnimeBatch(animeIds);
-
         const missingIds = animeIds.filter(id => {
             const cached = cacheMap.get(id);
             return !cached || !cached.genres || cached.genres.length === 0;
@@ -1352,10 +1366,17 @@ async function loadGenreChart(userId, isFriend) {
 
         if (missingIds.length > 0) {
             const toFetch = missingIds.slice(0, 50);
-            const fetchedGenres = await Promise.all(toFetch.map(async id => { try { const a = await API.getDetails('shikimori_' + id); return { id, genres: a?.genres || [] }; } catch { return { id, genres: [] }; } }));
+            const fetchedGenres = await Promise.all(toFetch.map(async id => {
+                try {
+                    const anime = await API.getDetails('shikimori_' + id);
+                    return { id, genres: anime?.genres || [] };
+                } catch {
+                    return { id, genres: [] };
+                }
+            }));
 
             fetchedGenres.forEach(item => {
-                if (item.genres && item.genres.length > 0) {
+                if (item.genres.length > 0) {
                     const existing = cacheMap.get(String(item.id)) || {};
                     existing.genres = item.genres;
                     cacheMap.set(String(item.id), existing);
@@ -1365,52 +1386,51 @@ async function loadGenreChart(userId, isFriend) {
 
         const genreCounts = {};
         cacheMap.forEach(anime => {
-            if (anime.genres && Array.isArray(anime.genres)) {
-                anime.genres.forEach(g => { genreCounts[g] = (genreCounts[g] || 0) + 1; });
+            if (Array.isArray(anime.genres)) {
+                anime.genres.forEach(genre => {
+                    genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+                });
             }
         });
 
-        const sortedGenres = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+        const sortedGenres = Object.entries(genreCounts)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6);
 
         if (sortedGenres.length === 0) {
-            container.innerHTML = '<div style="color: #888; font-size: 12px; text-align: center; width: 100%;">Жанры не найдены.</div>';
+            setState('is-empty', 'Жанры появятся здесь, когда удастся получить данные об аниме из вашего списка.');
             return;
         }
 
+        container.classList.remove('is-loading', 'is-empty', 'is-error');
         const maxCount = sortedGenres[0][1];
         const maxBarHeight = 90;
+        const ruMap = {
+            'Slice of Life': 'Повседневность', 'Sci-Fi': 'Фантастика', 'Action': 'Экшен',
+            'Romance': 'Романтика', 'Comedy': 'Комедия', 'Fantasy': 'Фэнтези',
+            'Drama': 'Драма', 'Adventure': 'Приключения', 'Mystery': 'Детектив',
+            'Thriller': 'Триллер', 'Horror': 'Ужасы'
+        };
 
         container.innerHTML = sortedGenres.map(([genre, count], index) => {
             const heightPx = Math.max(28, (count / maxCount) * maxBarHeight);
-            const isTop = index === 0;
-            const bgColor = 'linear-gradient(180deg, #2b2be2 0%, #5b5bff 100%)';
-            const glow = 'box-shadow: 0 0 15px rgba(43, 43, 226,0.6);';
-
-            const ruMap = {
-                'Slice of Life': 'Повседневность', 'Sci-Fi': 'Фантастика', 'Action': 'Экшен',
-                'Romance': 'Романтика', 'Comedy': 'Комедия', 'Fantasy': 'Фэнтези',
-                'Drama': 'Драма', 'Adventure': 'Приключения', 'Mystery': 'Детектив',
-                'Thriller': 'Триллер', 'Horror': 'Ужасы'
-            };
             const displayGenre = ruMap[genre] || genre;
-
+            const isTop = index === 0;
             return `
-                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
-                    <div style="width: 100%; max-width: 24px; height: ${heightPx}px; background: ${bgColor}; border-radius: 6px; ${glow} position: relative; transition: height 0.5s ease-out; display: flex; align-items: center; justify-content: center;">
-                        <div style="font-size: 9px; font-weight: bold; color: #fff; position: absolute; top: 3px; left: 50%; transform: translateX(-50%); z-index: 2; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">${count}</div>
-                        ${isTop ? `<div style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(91,91,255,0.2); border: 1px solid #5b5bff; color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 8px; z-index: 10;">#1</div>` : ''}
+                <div class="oa-genre-column">
+                    <div class="oa-genre-bar" style="height:${heightPx}px">
+                        <span>${count}</span>
+                        ${isTop ? '<b>#1</b>' : ''}
                     </div>
-                    <div style="font-size: 9px; color: #888; margin-top: 6px; text-align: center; word-break: break-word; line-height: 1.1; height: 22px; display: flex; align-items: center; justify-content: center;">${escapeHTML(displayGenre)}</div>
+                    <div class="oa-genre-label">${escapeHTML(displayGenre)}</div>
                 </div>
             `;
         }).join('');
-
     } catch (e) {
         console.error('Ошибка графика жанров:', e);
-        container.innerHTML = '<div style="color: #ff4444; font-size: 12px; text-align: center; width: 100%;">Ошибка загрузки</div>';
+        setState('is-error', 'Не удалось загрузить жанры. Попробуйте позже.');
     }
 }
-
 async function uploadAvatar(event) {
     const file = event.target.files[0];
     if (!file) return;
