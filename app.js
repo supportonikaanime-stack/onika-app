@@ -375,11 +375,36 @@ async function oaLoadAccountProfile(account) {
     } catch (error) { console.error(error); }
     if (account === MY_ID) await loadProfileData().catch(error => console.error(error));
 }
+let oaAuthListener = null;
+let oaAuthInitPromise = null;
 function initAuth() {
-    if (!supabaseClient) return;
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) oaUseSession(session);
+    if (!supabaseClient) {
+        showAuthError('Не удалось подключиться к сервису авторизации. Обновите страницу и попробуйте снова.');
+        return Promise.resolve(null);
+    }
+    if (oaAuthInitPromise) return oaAuthInitPromise;
+
+    // Subscribe before reading the session so sign-in events cannot be missed.
+    oaAuthListener = supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) {
+            oaUseSession(session);
+        }
     });
+
+    oaAuthInitPromise = supabaseClient.auth.getSession()
+        .then(({ data, error }) => {
+            if (error) throw error;
+            // The auth event normally restores this first. This is a safe fallback
+            // for delayed INITIAL_SESSION delivery; oaUseSession ignores duplicates.
+            oaUseSession(data?.session || null);
+            return data?.session || null;
+        })
+        .catch(error => {
+            console.error('Не удалось восстановить сессию Supabase:', error);
+            showAuthError('Не удалось восстановить сессию. Проверьте подключение и обновите страницу.');
+            return null;
+        });
+    return oaAuthInitPromise;
 }
 async function signOut() {
     if (!supabaseClient || !MY_ID) return;
@@ -1216,13 +1241,11 @@ async function loadProfileStats(userId = null, isFriend = false) {
         if (el('stat-favorite')) el('stat-favorite').textContent = counts.favorite;
         if (el('stat-dropped')) el('stat-dropped').textContent = counts.dropped;
 
-        let minutes = 0;
-        if (isFriend) {
-            const { data: friendData } = await supabaseClient.from('users').select('minutes_watched').eq('id', targetId).single();
-            if (friendData) minutes = friendData.minutes_watched || 0;
-        } else {
-            minutes = getStats().minutesWatched || 0;
-        }
+        // The database is the source of truth for watch time on every device.
+        const { data: profileStats, error: profileStatsError } = await supabaseClient
+            .from('users').select('minutes_watched').eq('id', targetId).single();
+        if (profileStatsError) throw profileStatsError;
+        const minutes = Number(profileStats?.minutes_watched) || 0;
 
         const totalHours = Math.floor(minutes / 60);
         const days = Math.floor(totalHours / 24);
@@ -6464,10 +6487,46 @@ function renderAchievementsPage() {
 // 15. ИНИЦИАЛИЗАЦИЯ
 // ==========================================
 
+let oaAccountRefreshAt = 0;
+let oaAccountRefreshPromise = null;
+
+async function oaRefreshActiveAccountScreen() {
+    const account = MY_ID;
+    if (!account || !supabaseClient || document.hidden) return;
+    const screen = document.querySelector('.screen.active')?.id;
+    if (screen !== 'screen-profile' && screen !== 'screen-my') return;
+
+    // Coalesce pageshow + visibilitychange and avoid hammering the API on tab switches.
+    if (oaAccountRefreshPromise) return oaAccountRefreshPromise;
+    if (Date.now() - oaAccountRefreshAt < 1200) return;
+    oaAccountRefreshAt = Date.now();
+
+    const refresh = (async () => {
+        if (screen === 'screen-profile') {
+            await loadProfileData();
+        } else {
+            await renderMyList();
+        }
+    })();
+    oaAccountRefreshPromise = refresh;
+    try {
+        await refresh;
+    } catch (error) {
+        console.warn('Не удалось обновить данные аккаунта:', error);
+    } finally {
+        if (oaAccountRefreshPromise === refresh) oaAccountRefreshPromise = null;
+    }
+}
+
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopSlideShow();
-    else { checkUpcomingReminderDates(); if (document.getElementById('screen-home')?.classList.contains('active')) startSlideShow(); }
+    else {
+        checkUpcomingReminderDates();
+        if (document.getElementById('screen-home')?.classList.contains('active')) startSlideShow();
+        void oaRefreshActiveAccountScreen();
+    }
 });
+window.addEventListener('pageshow', () => void oaRefreshActiveAccountScreen());
 setInterval(checkUpcomingReminderDates, 60000);
 
 document.addEventListener('DOMContentLoaded', () => {
