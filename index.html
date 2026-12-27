@@ -2094,6 +2094,65 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 @media(max-width:380px){#friend-profile-content .oa-public-profile-metrics{gap:6px!important;padding-inline:14px!important}#friend-profile-content .oa-public-profile-metrics>div{padding-inline:5px!important}.oa-preview-content{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){.oa-leaderboard-row,.oa-self-rank{scroll-behavior:auto}}
 </style>
+
+<style id="oa-profile-genre-horizontal-v2">
+/* One compact, responsive genre chart shared by the owner and public profiles. */
+#screen-profile #genre-chart-container,
+#friend-profile-content #friend-genre-chart-container {
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important;
+ justify-content:stretch!important;gap:11px!important;width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;
+ box-sizing:border-box!important;padding:12px!important;margin:0 0 12px!important;
+ border:1px solid rgba(151,133,255,.15)!important;border-radius:14px!important;
+ background:rgba(9,8,19,.28)!important;
+}
+#screen-profile #genre-chart-container .oa-genre-column,
+#friend-profile-content #friend-genre-chart-container .oa-genre-column {
+ display:grid!important;grid-template-columns:minmax(76px,34%) minmax(0,1fr) 22px!important;
+ align-items:center!important;gap:9px!important;width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;overflow:hidden!important;
+}
+#screen-profile #genre-chart-container .oa-genre-label,
+#friend-profile-content #friend-genre-chart-container .oa-genre-label {
+ display:block!important;min-width:0!important;max-width:100%!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ color:#d9d3e6!important;font-size:12px!important;line-height:1.35!important;
+}
+#screen-profile #genre-chart-container .oa-genre-bar,
+#friend-profile-content #friend-genre-chart-container .oa-genre-bar {
+ position:relative!important;display:block!important;width:100%!important;height:9px!important;
+ min-height:9px!important;max-width:100%!important;padding:0!important;margin:0!important;
+ border:0!important;border-radius:99px!important;background:rgba(255,255,255,.10)!important;
+ overflow:hidden!important;box-shadow:none!important;
+}
+#screen-profile #genre-chart-container .oa-genre-fill,
+#friend-profile-content #friend-genre-chart-container .oa-genre-fill {
+ display:block!important;height:100%!important;max-width:100%!important;border-radius:inherit!important;
+ background:linear-gradient(90deg,#35cfee,#8b68ed)!important;
+ transition:width .35s ease!important;
+}
+#screen-profile #genre-chart-container .oa-genre-count,
+#friend-profile-content #friend-genre-chart-container .oa-genre-count {
+ display:block!important;min-width:0!important;color:#fff!important;text-align:right!important;
+ font-size:12px!important;font-weight:850!important;font-variant-numeric:tabular-nums!important;
+}
+#screen-profile #genre-chart-container.is-empty,
+#screen-profile #genre-chart-container.is-error,
+#screen-profile #genre-chart-container.is-loading,
+#friend-profile-content #friend-genre-chart-container.is-empty,
+#friend-profile-content #friend-genre-chart-container.is-error,
+#friend-profile-content #friend-genre-chart-container.is-loading {
+ display:flex!important;min-height:48px!important;align-items:center!important;justify-content:center!important;
+}
+@media(max-width:380px){
+ #screen-profile #genre-chart-container .oa-genre-column,
+ #friend-profile-content #friend-genre-chart-container .oa-genre-column {
+  grid-template-columns:minmax(68px,32%) minmax(0,1fr) 20px!important;gap:7px!important;
+ }
+ #screen-profile #genre-chart-container .oa-genre-label,
+ #friend-profile-content #friend-genre-chart-container .oa-genre-label {font-size:11px!important}
+}
+</style>
 </head>
 <body>
 
@@ -2236,7 +2295,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
             <p class="oa-home-calendar-note">Когда выйдет следующая серия. Время указано по часовому поясу устройства.</p>
             <div id="oa-home-calendar-days" class="oa-calendar-days" role="group" aria-label="Фильтр по дням"></div>
             <p id="oa-home-calendar-status" class="oa-calendar-status" role="status" aria-live="polite">Загружаем расписание…</p>
-            <button type="button" id="oa-home-calendar-retry" class="oa-calendar-retry" onclick="loadOaReleaseCalendar()" hidden>Повторить загрузку</button>
+            <button type="button" id="oa-home-calendar-retry" class="oa-calendar-retry" hidden>Повторить загрузку</button>
             <div id="oa-home-calendar-list" class="oa-calendar-list" aria-live="polite"></div>
         </section>
 

@@ -1456,20 +1456,20 @@ async function loadGenreChart(userId, isFriend) {
         for (const [genre, count] of sortedGenres) {
             const column = document.createElement('div');
             column.className = 'oa-genre-column';
-            const bar = document.createElement('div');
-            bar.className = 'oa-genre-bar';
-            bar.style.height = Math.max(28, (count / maxCount) * 90) + 'px';
-            const number = document.createElement('span');
-            number.textContent = String(count);
-            bar.append(number);
-            if (count === maxCount) {
-                const top = document.createElement('b');
-                top.textContent = '#1';
-                bar.append(top);
-            }
             const label = document.createElement('div');
             label.className = 'oa-genre-label';
             label.textContent = ruMap[genre] || genre;
+            const bar = document.createElement('div');
+            bar.className = 'oa-genre-bar';
+            bar.setAttribute('role', 'meter');
+            bar.setAttribute('aria-valuemin', '0');
+            bar.setAttribute('aria-valuemax', String(maxCount));
+            bar.setAttribute('aria-valuenow', String(count));
+            bar.setAttribute('aria-label', (ruMap[genre] || genre) + ': ' + count);
+            const fill = document.createElement('span');
+            fill.className = 'oa-genre-fill';
+            fill.style.width = Math.max(4, (count / maxCount) * 100) + '%';
+            bar.append(fill);
             const countLabel = document.createElement('span');
             countLabel.className = 'oa-genre-count';
             countLabel.textContent = String(count);
@@ -3801,7 +3801,7 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
     button.setAttribute('aria-busy', 'true');
     const controller = new AbortController();
     oaResumeRequestController = controller;
-    const timer = setTimeout(() => controller.abort(), 25000);
+    const timer = setTimeout(() => controller.abort(new DOMException('Calendar request timed out', 'TimeoutError')), 45000);
     try {
         const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
         if (!stillHere() || oldPlayer !== oaActivePlayer) return;
@@ -6608,6 +6608,16 @@ function oaRenderReleaseCalendar() {
     if (status) status.textContent = 'Показано ' + visible.length + ' запланированных эпизодов.';
 }
 
+document.addEventListener('click', event => {
+    const retryButton = event.target.closest('#oa-home-calendar-retry');
+    if (!retryButton) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (retryButton.disabled) return;
+    retryButton.disabled = true;
+    loadOaReleaseCalendar();
+});
+
 async function loadOaReleaseCalendar() {
     const list = document.getElementById('oa-home-calendar-list');
     const status = document.getElementById('oa-home-calendar-status');
@@ -6632,7 +6642,7 @@ async function loadOaReleaseCalendar() {
     } catch (error) {
         if (request !== oaCalendarRequestVersion || error?.name === 'AbortError') return;
         list.replaceChildren();
-        status.textContent = 'Не удалось получить расписание. Проверьте подключение и попробуйте ещё раз.';
+        status.textContent = error?.name === 'TimeoutError' ? 'Сервис расписания отвечает слишком долго. Попробуйте загрузить ещё раз.' : 'Не удалось получить расписание. Проверьте подключение и попробуйте ещё раз.';
         if (retry) retry.hidden = false;
         oaDebug('calendar_load_failed',{name:error?.name,message:error?.message,status:error?.status});
         console.warn('Календарь серий недоступен:', error);
