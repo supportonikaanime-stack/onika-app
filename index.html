@@ -1681,40 +1681,35 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </style>
 
 
+
 <style id="oa-profile-clean-rebuild">
-/* OnikaAnime profile: compact moonlit layout */
+/* Profile layout v3: clear vertical rhythm, visible global backdrop */
 #screen-profile {
-  background:
-    radial-gradient(ellipse at 50% 12%, rgba(89,48,154,.19), transparent 38%),
-    linear-gradient(180deg,#0b0815 0%,#090811 58%,#08070f 100%) !important;
-  padding-bottom: calc(116px + env(safe-area-inset-bottom,0px)) !important;
+  background: transparent !important;
+  position: relative;
+  padding-bottom: calc(118px + env(safe-area-inset-bottom,0px)) !important;
   overflow-x: clip !important;
 }
 #screen-profile #profile-banner {
   position: relative !important;
-  height: clamp(176px,50vw,208px) !important;
+  height: clamp(184px,48vw,210px) !important;
   border-radius: 0 0 24px 24px !important;
   border: 0 !important;
   border-bottom: 1px solid rgba(151,111,255,.55) !important;
   overflow: visible !important;
   background-position: center 34% !important;
-  box-shadow: 0 12px 30px rgba(0,0,0,.32),0 0 20px rgba(126,81,255,.10);
+  box-shadow: 0 12px 30px rgba(0,0,0,.32);
   isolation: isolate;
 }
 #screen-profile #profile-banner::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
   border-radius:0 0 24px 24px;
-  background:linear-gradient(180deg,rgba(8,6,16,.03) 42%,rgba(8,6,16,.32) 100%);
+  background:linear-gradient(180deg,rgba(8,6,16,.02) 45%,rgba(8,6,16,.24) 100%);
 }
 #screen-profile #profile-banner > div:first-child {
-  z-index:12 !important;
+  z-index:20 !important;
   top:max(13px,env(safe-area-inset-top,0px)) !important;
-  right:15px !important;
-  gap:8px !important;
+  right:15px !important;gap:8px !important;
 }
 #screen-profile #profile-banner > div:first-child button {
   width:42px !important;height:42px !important;
@@ -1723,11 +1718,14 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   border-radius:50% !important;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
-#screen-profile #particle-effect-container {opacity:.10 !important;pointer-events:none}
+#screen-profile #particle-effect-container {opacity:.08 !important;pointer-events:none}
+#screen-profile #profile-banner > div[style*="bottom: -40px"] {
+  bottom:-37px !important;
+  z-index:25 !important;
+}
 #screen-profile .avatar-container {
-  width:94px !important;height:94px !important;
-  bottom:-43px !important;
-  z-index:15 !important;
+  width:92px !important;height:92px !important;
+  margin:0 !important;
   filter:drop-shadow(0 7px 16px rgba(0,0,0,.48));
 }
 #screen-profile .avatar {
@@ -1738,19 +1736,21 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   background:linear-gradient(135deg,#9b65ff,#585cff) !important;
   border-color:#100c1d !important;
 }
+/* Name and title begin only after the avatar has fully cleared the banner. */
 #screen-profile > div:nth-child(2) {
-  padding:55px 16px 15px !important;
+  position:relative !important;
+  z-index:5 !important;
+  padding:82px 16px 13px !important;
   background:transparent !important;
   text-align:center;
 }
 #screen-profile #tg-name {
   display:flex;justify-content:center;align-items:center;
-  margin:0 0 7px !important;
+  margin:0 0 8px !important;
   font-size:clamp(25px,6.5vw,30px) !important;
-  line-height:1.12 !important;
-  letter-spacing:-.035em;
+  line-height:1.12 !important;letter-spacing:-.035em;
 }
-#screen-profile #user-title-container {margin:0 0 11px !important}
+#screen-profile #user-title-container {margin:0 0 12px !important}
 #screen-profile .user-title-display {
   display:inline-flex;align-items:center;justify-content:center;
   min-height:29px;padding:4px 14px;
@@ -1762,54 +1762,67 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   min-height:40px;padding:7px 13px !important;
   border:1px solid rgba(154,119,255,.30) !important;
   border-radius:13px !important;
-  background:rgba(17,13,30,.76) !important;
-  gap:9px !important;
+  background:rgba(17,13,30,.78) !important;gap:9px !important;
 }
 #screen-profile .id-container span:first-child {font-size:12px !important;color:#aaa1c2 !important}
 #screen-profile .id-container span:nth-child(2) {font-size:15px !important}
 #screen-profile .id-container svg {color:#9a78ff !important}
-#screen-profile > div:nth-child(3) {padding:0 15px !important}
+/* XP panel: label row + a real progress track, never a giant filled capsule. */
+#screen-profile > div:nth-child(3) {padding:0 16px !important}
 #screen-profile .profile-gamification {
-  height:62px !important;min-height:62px !important;
-  padding:9px 13px 15px !important;
-  border:1px solid rgba(153,108,255,.72) !important;
-  border-radius:16px !important;
-  background:linear-gradient(110deg,rgba(34,22,57,.98),rgba(17,17,40,.98)) !important;
-  box-shadow:0 4px 18px rgba(112,72,255,.16),inset 0 1px rgba(255,255,255,.06) !important;
+  position:relative !important;
+  display:block !important;
+  box-sizing:border-box !important;
+  height:72px !important;min-height:72px !important;
+  padding:13px 14px 28px !important;
+  border:1px solid rgba(153,108,255,.62) !important;
+  border-radius:17px !important;
+  background:linear-gradient(110deg,rgba(31,21,51,.96),rgba(15,17,39,.96)) !important;
+  box-shadow:0 5px 18px rgba(112,72,255,.13),inset 0 1px rgba(255,255,255,.06) !important;
   overflow:hidden;
 }
-#screen-profile .profile-gamification > div:last-child {padding:0 !important}
-#screen-profile .profile-gamification > div:last-child > div {font-size:12px !important;text-shadow:none !important}
+#screen-profile .profile-gamification::before {
+  content:"";position:absolute;left:14px;right:14px;bottom:12px;height:7px;
+  border-radius:99px;background:rgba(119,103,170,.24);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.45);
+}
+#screen-profile .profile-gamification > div:last-child {
+  position:relative !important;z-index:4 !important;
+  display:flex !important;justify-content:space-between !important;
+  align-items:center !important;padding:0 !important;
+}
+#screen-profile .profile-gamification > div:last-child > div {
+  font-size:13px !important;font-weight:800 !important;text-shadow:none !important;
+}
 #screen-profile .profile-gamification #user-xp-bar {
-  left:13px !important;bottom:8px !important;top:auto !important;
-  height:6px !important;max-width:calc(100% - 26px);
+  position:absolute !important;left:14px !important;bottom:12px !important;top:auto !important;
+  height:7px !important;max-width:calc(100% - 28px);
   border-radius:99px !important;
   background:linear-gradient(90deg,#8055f4,#35cfee) !important;
   box-shadow:0 0 10px rgba(87,151,255,.42);
+  z-index:3 !important;
 }
-#screen-profile > div:nth-child(4) {padding:12px 15px 15px !important}
+#screen-profile > div:nth-child(4) {padding:12px 16px 15px !important}
 #screen-profile > div:nth-child(4) > div {gap:8px !important}
 #screen-profile > div:nth-child(4) > div > * {
   min-width:0;min-height:74px;padding:9px 5px !important;
   border:1px solid rgba(151,119,224,.22) !important;
   border-radius:15px !important;
-  background:linear-gradient(145deg,rgba(31,23,49,.97),rgba(16,14,29,.98)) !important;
+  background:linear-gradient(145deg,rgba(31,23,49,.92),rgba(16,14,29,.94)) !important;
   box-shadow:inset 0 1px rgba(255,255,255,.045);
 }
 #screen-profile > div:nth-child(4) svg {color:#a88aff !important}
 #screen-profile > div:nth-child(4) > div > div,
 #screen-profile > div:nth-child(4) > button span:first-child {font-size:19px !important}
 #screen-profile > div:nth-child(4) > div > div:last-child,
-#screen-profile > div:nth-child(4) > button span:last-child {
-  color:#b6aec7 !important;font-size:10px !important
-}
+#screen-profile > div:nth-child(4) > button span:last-child {color:#b6aec7 !important;font-size:10px !important}
 #screen-profile > div:nth-child(5),
-#screen-profile > div:nth-child(6) {padding:0 15px 14px !important}
+#screen-profile > div:nth-child(6) {padding:0 16px 14px !important}
 #screen-profile .profile-stat-panel,
 #screen-profile .oa-profile-genre-card {
-  border:1px solid rgba(145,105,235,.42) !important;
+  border:1px solid rgba(145,105,235,.40) !important;
   border-radius:18px !important;
-  background:linear-gradient(145deg,rgba(27,20,43,.98),rgba(14,13,27,.99)) !important;
+  background:rgba(17,13,30,.88) !important;
   box-shadow:0 8px 22px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.04) !important;
 }
 #screen-profile .profile-stat-panel {padding:14px !important;margin-top:0 !important}
@@ -1818,21 +1831,13 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   border-bottom:1px solid rgba(161,132,232,.15);
 }
 #screen-profile .profile-stat-panel h3,
-#screen-profile .oa-profile-genre-card h3 {font-size:17px !important;letter-spacing:-.02em}
+#screen-profile .oa-profile-genre-card h3 {font-size:17px !important}
 #screen-profile .profile-stat-panel > div:first-child button {color:#b6a0ff !important;font-size:12px !important}
-#screen-profile .profile-stat-layout {
-  display:grid !important;
-  grid-template-columns:minmax(0,1fr) 100px;
-  gap:8px !important;
-}
+#screen-profile .profile-stat-layout {display:grid !important;grid-template-columns:minmax(0,1fr) 100px;gap:8px !important}
 #screen-profile .profile-stat-layout .stat-list {gap:9px !important;min-width:0}
 #screen-profile .profile-stat-layout .stat-row {gap:7px !important;font-size:12px !important;min-width:0}
-#screen-profile .profile-stat-layout .stat-row > div:first-child {
-  width:9px !important;height:9px !important;flex:0 0 9px;border-radius:3px !important
-}
-#screen-profile .profile-stat-layout .stat-row span:nth-child(2) {
-  color:#bdb5ce !important;overflow-wrap:anywhere
-}
+#screen-profile .profile-stat-layout .stat-row > div:first-child {width:9px !important;height:9px !important;flex:0 0 9px;border-radius:3px !important}
+#screen-profile .profile-stat-layout .stat-row span:nth-child(2) {color:#bdb5ce !important;overflow-wrap:anywhere}
 #screen-profile .profile-stat-layout .stat-row span:last-child {font-size:13px}
 #screen-profile .profile-stat-panel .donut {width:100px !important;height:100px !important}
 #screen-profile #donut-chart > div {background:#171326 !important}
@@ -1843,21 +1848,14 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #screen-profile .profile-stat-panel > div:last-child > div {font-size:12px !important}
 #screen-profile .profile-stat-panel > div:last-child span:first-child {color:#bdb5ce !important}
 #screen-profile .oa-profile-genre-card {padding:14px !important}
-#screen-profile .oa-profile-genre-card h3 {
-  margin:0 0 10px !important;padding-bottom:9px;
-  border-bottom:1px solid rgba(161,132,232,.15)
-}
+#screen-profile .oa-profile-genre-card h3 {margin:0 0 10px !important;padding-bottom:9px;border-bottom:1px solid rgba(161,132,232,.15)}
 #screen-profile #genre-chart-container {
-  min-height:105px !important;height:auto !important;
-  margin-bottom:10px !important;padding:9px !important;
-  border:1px dashed rgba(151,119,224,.24) !important;
-  border-radius:13px;background:rgba(8,7,18,.24);
+  min-height:90px !important;height:auto !important;margin-bottom:10px !important;padding:9px !important;
+  border:1px dashed rgba(151,119,224,.24) !important;border-radius:13px;background:rgba(8,7,18,.24);
 }
 #screen-profile #genre-chart-container.is-empty,
 #screen-profile #genre-chart-container.is-error,
-#screen-profile #genre-chart-container.is-loading {
-  min-height:72px !important;align-items:center !important;justify-content:center !important
-}
+#screen-profile #genre-chart-container.is-loading {min-height:68px !important;align-items:center !important;justify-content:center !important}
 #screen-profile .oa-genre-empty {color:#b5abc9 !important;font-size:12px !important;line-height:1.45 !important;text-align:center}
 #screen-profile .oa-profile-genre-card > div:last-child {font-size:11px !important;color:#9890aa !important}
 #screen-profile .oa-genre-bar {background:linear-gradient(180deg,#38d8f4,#8b5cf6) !important}
@@ -1866,17 +1864,12 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;
   left:12px !important;right:12px !important;width:auto !important;
   height:68px !important;padding:6px !important;
-  border:1px solid rgba(150,117,225,.32) !important;
-  border-radius:19px !important;
-  background:rgba(12,10,23,.96) !important;
-  box-shadow:0 10px 28px rgba(0,0,0,.48) !important;
+  border:1px solid rgba(150,117,225,.32) !important;border-radius:19px !important;
+  background:rgba(12,10,23,.96) !important;box-shadow:0 10px 28px rgba(0,0,0,.48) !important;
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
 }
 .bottom-nav .nav-item {flex:1;min-width:0;min-height:52px;padding:4px 2px !important}
-.bottom-nav .nav-item.active {
-  border-radius:14px !important;
-  background:linear-gradient(135deg,rgba(123,79,220,.30),rgba(51,92,172,.17)) !important
-}
+.bottom-nav .nav-item.active {border-radius:14px !important;background:linear-gradient(135deg,rgba(123,79,220,.30),rgba(51,92,172,.17)) !important}
 .bottom-nav .nav-item.active .nav-icon {color:#b69aff !important}
 @media(max-width:380px) {
   #screen-profile > div:nth-child(5),#screen-profile > div:nth-child(6) {padding-left:12px !important;padding-right:12px !important}
