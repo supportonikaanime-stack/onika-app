@@ -3916,7 +3916,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             const measuredPosition = position() || 0;
             const currentPosition = done && total > 0 ? total : Math.max(0, measuredPosition);
             oaProgressDebug('progress_write_stage', {stage: 'position_done', measuredPosition, currentPosition});
-            const nextRow = {position:currentPosition, duration:total, done, kind:xpMeta?.kind, status:xpMeta?.status, total:xpMeta?.episodes, updated, ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
+            const nextRow = {position:currentPosition, duration:total, done, updated, ordinal, title, animeId:anime?.id, shikimoriId:getAnimeShikimoriId(anime), poster:anime?.poster || anime?.image || anime?.cover || anime?.poster_url || '', episodeImage:video.poster || saved?.episodeImage || '', releaseKey:getAniLibertyReleaseKey(release) ?? saved?.releaseKey};
             oaProgressDebug('progress_write_stage', {stage: 'row_created', animeId: nextRow.animeId, releaseKey: nextRow.releaseKey, ordinal: nextRow.ordinal, position: nextRow.position, duration: nextRow.duration, updated});
             progress[key] = nextRow;
             oaProgressDebug('playback_progress_created', {animeTitle: title, animeId: progress[key].animeId, shikimoriId: progress[key].shikimoriId, releaseKey: progress[key].releaseKey, ordinal, position: currentPosition, duration: total, valid: oaProgressIsSyncable(progress[key]), errors: oaProgressValidationErrors(progress[key])});
