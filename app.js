@@ -1100,7 +1100,7 @@ function resetCatalogFilters() {
     loadCatalog(true);
 }
 
-function openUserFromTop(id) { if (!oaRequireAccount()) return; previousScreen = 'home'; openFriendProfile(id); }
+function openUserFromTop(id) { previousScreen = 'home'; openFriendProfile(id); }
 function openUserFromComments(id) { if (!oaRequireAccount()) return; previousScreen = 'detail'; openFriendProfile(id); }
 
 function applyTitleToElement(titleEl, titleData) {
@@ -1565,6 +1565,7 @@ function startPreview(type, item, isOwned = false) {
     savedStats._active_title_data = ACTIVE_TITLE_DATA;
     savedStats._active_effect_css = ACTIVE_EFFECT_CSS;
     savedStats._active_badge_url = ACTIVE_BADGE_URL;
+    savedStats._active_frame_url = ACTIVE_FRAME_URL;
 
     if (type === 'banner') ACTIVE_BANNER_URL = safeUrl(item.image_url);
     else if (type === 'title') ACTIVE_TITLE_DATA = item;
@@ -1654,6 +1655,8 @@ function renderPreviewCard() {
         if (ACTIVE_TITLE_DATA) { titleContainer.style.display = 'block'; applyTitleToElement(titleEl, ACTIVE_TITLE_DATA); }
         else titleContainer.style.display = 'none';
     }
+    const frameWrap = document.getElementById('preview-avatar-wrap');
+    if (frameWrap) { let frame = frameWrap.querySelector('.oa-preview-frame'); if (ACTIVE_FRAME_URL) { if (!frame) { frame = document.createElement('img'); frame.className = 'oa-preview-frame'; frame.alt = ''; frame.setAttribute('aria-hidden','true'); frameWrap.append(frame); } frame.src = ACTIVE_FRAME_URL; } else frame?.remove(); }
     renderEffectParticles(document.getElementById('preview-particle-container'), ACTIVE_EFFECT_CSS);
 }
 
@@ -1664,13 +1667,31 @@ function cancelPreview() {
         ACTIVE_TITLE_DATA = savedStats._active_title_data || null;
         ACTIVE_EFFECT_CSS = savedStats._active_effect_css || '';
         ACTIVE_BADGE_URL = savedStats._active_badge_url || '';
+        ACTIVE_FRAME_URL = savedStats._active_frame_url || '';
     }
     isPreviewMode = false;
     previewItem = null;
     savedStats = null;
     document.getElementById('previewBar')?.classList.remove('active');
-    switchTab('shop');
-    switchShopView('catalog');
+    const returnTab = window.oaPreviewReturnTab || 'shop';
+    window.oaPreviewReturnTab = 'shop';
+    switchTab(returnTab);
+    if (returnTab === 'shop') switchShopView('catalog');
+}
+
+function startProfileTryOn() {
+    if (!oaRequireAccount()) return;
+    window.oaPreviewReturnTab = 'profile';
+    isPreviewMode = true; previewItem = null;
+    savedStats = JSON.parse(JSON.stringify(getStats()));
+    savedStats._active_banner_url = ACTIVE_BANNER_URL; savedStats._active_title_data = ACTIVE_TITLE_DATA;
+    savedStats._active_effect_css = ACTIVE_EFFECT_CSS; savedStats._active_badge_url = ACTIVE_BADGE_URL;
+    savedStats._active_frame_url = ACTIVE_FRAME_URL;
+    renderPreviewCard(); document.getElementById('previewBar')?.classList.remove('active');
+    document.getElementById('preview-btn-buy')?.setAttribute('hidden','');
+    document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+    document.getElementById('screen-preview')?.classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
 }
 
 async function executePreview() {
@@ -2287,7 +2308,6 @@ async function removeFriend(friendId) {
 }
 
 async function openFriendProfile(id, name = '') {
-    if (!oaRequireAccount()) return;
     if (!supabaseClient) return;
     if (window._currentFriendLoadingId === id) return;
     window._currentFriendLoadingId = id;
