@@ -6227,13 +6227,15 @@ function renderSectionCards(container, items, fromScreen = 'home', { kind, offse
             </div>`;
         }
         if (isPopular) {
-            const statusText = statusLabels[String(anime.status || '').toLowerCase()] || '';
+            const statusKey = String(anime.status || '').toLowerCase();
+            const statusText = statusLabels[statusKey] || '';
+            const statusClass = statusKey === 'released' ? 'is-released' : statusKey === 'anons' ? 'is-announced' : statusKey === 'ongoing' ? 'is-ongoing' : '';
             const kindText = String(anime.kind || '').trim();
             const episodeCountPopular = Number(anime.episodes);
             const episodeText = Number.isFinite(episodeCountPopular) && episodeCountPopular > 0 ? `${episodeCountPopular} серий` : '';
-            const popularMeta = [statusText, kindText, episodeText].filter(Boolean).map(x => escapeHTML(x)).join(' · ');
+            const popularMeta = [kindText, episodeText].filter(Boolean).map(x => escapeHTML(x)).join(' · ');
             const popularGenres = (Array.isArray(anime.genres) ? anime.genres : []).slice(0, 2).map(g => escapeHTML(g)).filter(Boolean);
-            return `<div class="card popular-card"${cardAccess} onclick="openAnimeDetail('${escapeHTML(anime.id)}', '${fromScreen}')">${image}<div class="popular-rank">#${offset + i + 1}</div>${oaAgeBadge(anime, 'top-right')}<div class="popular-card-info">${popularGenres.length ? `<div class="popular-genres">${popularGenres.map(g => `<span>${g}</span>`).join('')}</div>` : ''}<div class="popular-title">${title}</div>${popularMeta ? `<div class="popular-meta">${popularMeta}</div>` : ''}</div></div>`;
+            return `<div class="card popular-card"${cardAccess} onclick="openAnimeDetail('${escapeHTML(anime.id)}', '${fromScreen}')">${image}<div class="popular-rank">#${offset + i + 1}</div>${oaAgeBadge(anime, 'top-right')}<div class="popular-card-info">${popularGenres.length ? `<div class="popular-genres">${popularGenres.map(g => `<span>${g}</span>`).join('')}</div>` : ''}<div class="popular-title">${title}</div>${statusText || popularMeta ? `<div class="popular-meta">${statusText ? `<span class="oa-card-status ${statusClass}">${escapeHTML(statusText)}</span>` : ''}${statusText && popularMeta ? ' · ' : ''}${popularMeta}</div>` : ''}</div></div>`;
         }
         return `<div class="card" onclick="openAnimeDetail('${escapeHTML(anime.id)}', '${fromScreen}')">${image}<div class="card-title">${title}</div></div>`;
     }).join('');
