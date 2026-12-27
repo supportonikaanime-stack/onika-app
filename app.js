@@ -931,6 +931,20 @@ const API = {
         const sid = String(id).replace(/^shikimori_/, '');
         return this._cached(`detail_${sid}`, async () => this._resolve(await API_Shikimori.get(sid, signal), signal));
     },
+    async getHome(signal) {
+        const response = await oaApiFetch(`${BACKEND_URL}/api/home`, {
+            signal,
+            headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error(`Home API HTTP ${response.status}`);
+        const payload = await response.json();
+        const toList = value => Array.isArray(value) ? this._list(value, signal) : Promise.resolve([]);
+        const [hero, seasonal, popular, upcoming] = await Promise.all([
+            toList(payload.hero), toList(payload.seasonal),
+            toList(payload.popular), toList(payload.upcoming)
+        ]);
+        return { hero, seasonal, popular, upcoming, errors: payload.errors || [] };
+    },
     async getRandom(limit = 5, signal) {
         const list = [...await this._cached('random_pool', () => this._list({ limit: 50, order: 'popularity' }, signal))];
         for (let i = list.length - 1; i > 0; i--) {
@@ -6171,20 +6185,36 @@ async function loadHomePage() {
     if (heroSlider) heroSlider.innerHTML = `<div class="hero-slide active"><div style="position:absolute;inset:0;background:linear-gradient(135deg,#1a1a24,#12121a);"></div></div>`;
     if (heroProgressBar) heroProgressBar.innerHTML = '';
 
-    const [heroItems, seasonalItems, popularItems, upcomingItems] = await Promise.allSettled([
-        API.getRandom(5),
-        API.getSeasonal(6),
-        API.getTopRated(6),
-        API.getUpcoming(6)
-    ]);
+    let home;
+    try {
+        home = await API.getHome();
+        if (home.errors?.length) console.warn('Часть блоков главной не загрузилась:', home.errors);
+    } catch (error) {
+        console.warn('Home API недоступен, использую прежние запросы:', error);
+        const fallback = await Promise.allSettled([
+            API.getRandom(5), API.getSeasonal(6), API.getTopRated(6), API.getUpcoming(6)
+        ]);
+        home = {
+            hero: fallback[0].status === 'fulfilled' ? fallback[0].value : [],
+            seasonal: fallback[1].status === 'fulfilled' ? fallback[1].value : [],
+            popular: fallback[2].status === 'fulfilled' ? fallback[2].value : [],
+            upcoming: fallback[3].status === 'fulfilled' ? fallback[3].value : []
+        };
+    }
 
-    await Promise.all([heroItems, seasonalItems, popularItems, upcomingItems].map(async result => { if (result.status === 'fulfilled' && Array.isArray(result.value)) await applyCustomAnimeImagesBatch(result.value); }));
+    const heroItems = { status: 'fulfilled', value: Array.isArray(home.hero) ? home.hero : [] };
+    const seasonalItems = { status: 'fulfilled', value: Array.isArray(home.seasonal) ? home.seasonal : [] };
+    const popularItems = { status: 'fulfilled', value: Array.isArray(home.popular) ? home.popular : [] };
+    const upcomingItems = { status: 'fulfilled', value: Array.isArray(home.upcoming) ? home.upcoming : [] };
 
-    if (heroItems.status === 'fulfilled' && heroItems.value?.length) {
+    await Promise.all([heroItems, seasonalItems, popularItems, upcomingItems].map(async result => {
+        if (Array.isArray(result.value)) await applyCustomAnimeImagesBatch(result.value);
+    }));
+
+    if (heroItems.value.length) {
         heroData = heroItems.value.map(a => ({
             id: a.id,
             title: a.title_ru || a.russian || a.name || 'Аниме',
-            // Keep the wide banner and portrait poster separate so the poster can back up a broken banner.
             banner: a.banner_url || a.banner || '',
             poster: a.images?.jpg?.image_url || a.poster || '',
             posterCandidates: a.posterCandidates || a.images?.jpg?.alternatives || [],
@@ -6200,11 +6230,8 @@ async function loadHomePage() {
 
     const fill = (list, settled, emptyMsg) => {
         if (!list) return;
-        if (settled.status === 'fulfilled' && settled.value?.length) {
-            renderSectionCards(list, settled.value, 'home');
-        } else {
-            list.innerHTML = `<div class="loading-text">${emptyMsg}</div>`;
-        }
+        if (settled.value.length) renderSectionCards(list, settled.value, 'home');
+        else list.innerHTML = `<div class="loading-text">${emptyMsg}</div>`;
     };
     fill(seasonalList, seasonalItems, 'Не удалось загрузить');
     fill(popularList, popularItems, 'Не удалось загрузить');
