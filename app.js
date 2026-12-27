@@ -6589,7 +6589,7 @@ function oaRenderReleaseCalendar() {
             info.append(name, episode, time);
             card.append(poster, info);
             card.setAttribute('aria-label', title + ', ' + episode.textContent + ', ' + time.textContent);
-            if (/^[1-9]\d{0,14}$/.test(id)) card.addEventListener('click', () => openAnimeDetail(id, 'calendar'));
+            if (/^[1-9]\d{0,14}$/.test(id)) card.addEventListener('click', () => openAnimeDetail(id, 'home'));
             else card.disabled = true;
             section.append(card);
         }
