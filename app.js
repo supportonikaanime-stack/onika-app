@@ -2381,104 +2381,86 @@ async function openFriendProfile(id, name = '') {
         // ✅ Аватарка теперь 110px, как и в основном профиле
         container.innerHTML = `
             <div class="oa-public-profile">
-                <div id="friend-profile-banner" class="oa-public-profile-banner" style="position: relative; width: 100%; height: 280px; background: ${friendBannerUrl ? `url('${friendBannerUrl}')` : 'linear-gradient(180deg, #2a2a3e 0%, #14141f 100%)'}; background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
-                    <div class="effect-container" id="friend-particle-container" style="border-radius: 0 0 24px 24px;"></div>
-                    <div style="position: absolute; bottom: -55px; left: 50%; transform: translateX(-50%); z-index: 10;">
-                        <div class="avatar-container" id="friend-avatar-wrap" style="position: relative; width: 110px; height: 110px; margin: 0;">
-                            <div class="avatar" style="width: 100%; height: 100%; border-radius: 50%; background: #222; border: 4px solid #14141f; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; overflow: hidden; position: relative; z-index: 2;">
-                                ${avatarHtml}
-                            </div>
+                <div id="friend-profile-banner" class="profile-banner" style="position:relative;width:100%;height:280px;background:${friendBannerUrl ? `url('${friendBannerUrl}')` : 'linear-gradient(180deg,#2a2a3e 0%,#14141f 100%)'};background-size:cover;background-position:center;border-radius:0 0 24px 24px;">
+                    <div class="effect-container" id="friend-particle-container" style="border-radius:0 0 24px 24px;"></div>
+                    <div style="position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);z-index:10;">
+                        <div class="avatar-container" id="friend-avatar-wrap" style="position:relative;width:110px;height:110px;margin:0;">
+                            <div class="avatar" style="width:100%;height:100%;border-radius:50%;background:#222;border:4px solid #14141f;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;overflow:hidden;position:relative;z-index:2;">${avatarHtml}</div>
                             ${friendFrameUrl ? `<img class="oa-public-profile-frame" src="${escapeHTML(friendFrameUrl)}" alt="" aria-hidden="true">` : ''}
                         </div>
                     </div>
                 </div>
 
-                <div class="oa-public-profile-intro" style="padding: 70px 20px 20px 20px; text-align: center; position: relative; z-index: 5;">
-                    <h1 style="font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 8px; line-height: 1.1; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        ${escapeHTML(friend.name)}
-                        ${friendBadgeHtml}
+                <div class="profile-identity" style="padding:55px 20px 20px;text-align:center;position:relative;z-index:5;">
+                    <h1 style="font-size:28px;font-weight:900;color:#fff;margin:0 0 8px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+                        ${escapeHTML(friend.name || 'Пользователь')}${friendBadgeHtml}
                     </h1>
-                    ${friendTitleHtml ? `<div style="margin-bottom: 15px;">${friendTitleHtml}</div>` : ''}
-                    <div class="id-container" style="background: transparent; border: 1px solid rgba(255,255,255,0.15); padding: 10px 20px; border-radius: 16px; display: inline-flex; align-items: center; gap: 10px; margin: 0 auto;">
-                        <span style="color: #888; font-size: 13px; font-weight: 500;">ID:</span>
-                        <span style="color: #fff; font-weight: 700; font-size: 16px; letter-spacing: 1px;">${escapeHTML(friend.public_id || '...')}</span>
+                    ${friendTitleHtml ? `<div style="margin-bottom:15px;">${friendTitleHtml}</div>` : ''}
+                    <div class="id-container" style="background:transparent;border:1px solid rgba(255,255,255,.15);padding:10px 20px;border-radius:16px;display:inline-flex;align-items:center;gap:10px;margin:0 auto;">
+                        <span style="color:#888;font-size:13px;font-weight:500;">ID:</span>
+                        <span style="color:#fff;font-weight:700;font-size:16px;letter-spacing:1px;">${escapeHTML(friend.public_id || '...')}</span>
                     </div>
                 </div>
 
-                <div class="oa-public-profile-level-wrap" style="padding: 0 20px;">
-                    <div class="xp-capsule">
-                        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${currentLevelXP}%; background: linear-gradient(90deg, rgba(123,104,238,0.85), rgba(100,149,237,0.85)); z-index: 1; border-radius: 12px;"></div>
-                        <div style="position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                            <div style="font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">LVL: ${lvl}${OA_XP_MILESTONES.some(([level]) => lvl >= level) ? ` · ${escapeHTML(oaRank(lvl, true))}` : ''}</div>
-                            <div style="font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">${lvl === 999 ? 'Макс. уровень' : `${currentLevelXP} / 100 XP`}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="padding: 15px 20px;">
-                    <div class="oa-public-profile-metrics" style="display: flex; gap: 10px; justify-content: space-between;">
-                        <div class="ripple-btn" style="flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0.5;">
-                            <svg style="width: 24px; height: 24px; fill: none; stroke: #5b5bff; stroke-width: 2; margin-bottom: 4px;"><use href="#oa-clock"></use></svg>
-                            <div style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600;">История</div>
-                        </div>
-                        <div style="flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 10px; text-align: center;">
-                            <div style="font-size: 20px; font-weight: 900; color: #ff4500; margin-bottom: 2px;">${friend.days_streak || 0}</div>
-                            <div style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600;">Дней</div>
-                        </div>
-                        <div class="ripple-btn" style="flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0.5;">
-                            <div style="font-size: 20px; font-weight: 900; color: #ffd700; margin-bottom: 2px;">${(friend.unlocked_achievements || []).length}</div>
-                            <div style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600;">Ачивок</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="padding: 15px 20px 0 20px;">
-                    <div class="oa-public-profile-panel" style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
-                        <div style="margin-bottom: 20px;">
-                            <h3 style="font-size: 18px; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">Статистика</h3>
-                        </div>
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px;">
-                            <div style="flex: 1; display: flex; flex-direction: column; gap: 12px;">
-                                <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #6b8e23; box-shadow: 0 0 8px rgba(107,142,35,0.6);"></div><span style="color: #aaa; flex: 1;">Смотрю</span><span style="color: #fff; font-weight: 700;" id="friend-stat-watching">0</span></div>
-                                <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #5959ff; box-shadow: 0 0 8px rgba(89, 89, 255,0.6);"></div><span style="color: #aaa; flex: 1;">В планах</span><span style="color: #fff; font-weight: 700;" id="friend-stat-planned">0</span></div>
-                                <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #5b5bff; box-shadow: 0 0 8px rgba(91,91,255,0.6);"></div><span style="color: #aaa; flex: 1;">Просмотрено</span><span style="color: #fff; font-weight: 700;" id="friend-stat-completed">0</span></div>
-                                <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #ff69b4; box-shadow: 0 0 8px rgba(255,105,180,0.6);"></div><span style="color: #aaa; flex: 1;">Любимое</span><span style="color: #fff; font-weight: 700;" id="friend-stat-favorite">0</span></div>
-                                <div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500;"><div style="width: 16px; height: 16px; border-radius: 4px; background: #e74c3c; box-shadow: 0 0 8px rgba(231,76,60,0.6);"></div><span style="color: #aaa; flex: 1;">Заброшено</span><span style="color: #fff; font-weight: 700;" id="friend-stat-dropped">0</span></div>
+                <div style="padding:0 20px;">
+                    <div class="xp-capsule profile-gamification" style="position:relative;overflow:hidden;">
+                        <div style="position:absolute;left:0;top:0;bottom:0;width:${currentLevelXP}%;background:linear-gradient(90deg,rgba(123,104,238,.85),rgba(100,149,237,.85));z-index:1;border-radius:12px;"></div>
+                        <div class="oa-xp-heading" style="position:relative;z-index:4;">
+                            <div class="oa-xp-level">
+                                <span class="oa-xp-badge" aria-hidden="true">✦</span>
+                                <span class="oa-xp-caption">УРОВЕНЬ</span>
+                                <strong>LVL ${lvl}</strong>
                             </div>
-                            <div style="position: relative; width: 120px; height: 120px; flex-shrink: 0; display: flex; justify-content: center; align-items: center;">
-                                <div id="friend-donut-chart" style="width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#2a2a3e 0% 100%); position: relative; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 10px rgba(255,255,255,0.1));">
-                                    <div style="width: 70%; height: 70%; background: #14141f; border-radius: 50%; position: absolute; box-shadow: inset 0 0 15px rgba(0,0,0,0.5);"></div>
-                                </div>
-                            </div>
+                            <strong class="oa-xp-value">${lvl === 999 ? 'Макс. уровень' : `${currentLevelXP} / 100 XP`}</strong>
                         </div>
-                        <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; display: flex; flex-direction: column; gap: 10px;">
-                            <div style="display: flex; justify-content: space-between; font-size: 15px; color: #ccc;">
-                                <span>Время просмотра:</span>
-                                <span style="font-weight: 700; color: #fff;" id="friend-stat-total-time">~ 0 дней 0 часов</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 15px; color: #ccc;">
-                                <span>Всего серий:</span>
-                                <span style="font-weight: 700; color: #fff;">${friend.episodes_watched || 0}</span>
-                            </div>
+                        <div class="oa-xp-track" aria-hidden="true"><div style="width:${currentLevelXP}%;"></div></div>
+                    </div>
+                </div>
+
+                <div style="padding:15px 20px;">
+                    <div class="oa-public-profile-metrics">
+                        <div class="profile-stat-tile">
+                            <svg style="width:24px;height:24px;fill:none;stroke:#5b5bff;stroke-width:2;margin-bottom:4px;"><use href="#oa-clock"></use></svg>
+                            <strong>—</strong><span>История</span>
+                        </div>
+                        <div class="profile-stat-tile">
+                            <strong style="color:#ff4500;">${Number(friend.days_streak) || 0}</strong><span>Дней подряд</span>
+                        </div>
+                        <div class="profile-stat-tile">
+                            <strong style="color:#ffd700;">${Array.isArray(friend.unlocked_achievements) ? friend.unlocked_achievements.length : 0}</strong><span>Ачивок</span>
                         </div>
                     </div>
                 </div>
 
-                <div style="padding: 20px;">
-                    <div class="oa-public-profile-panel" style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
-                        <h3 style="font-size: 18px; color: #fff; margin: 0 0 15px 0; display: flex; align-items: center; gap: 8px;">
-                            Любимые жанры
-                        </h3>
-                        <div id="friend-genre-chart-container" style="display: flex; align-items: flex-end; justify-content: space-between; height: 140px; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px;"></div>
-                        <div style="font-size: 12px; color: #888; line-height: 1.5;">
-                            На основе списка аниме этого пользователя.
+                <div style="padding:0 20px 20px;">
+                    <section class="profile-stat-panel oa-public-profile-panel">
+                        <div class="profile-panel-heading"><h3>Статистика</h3></div>
+                        <div class="profile-stat-layout">
+                            <div class="stat-list">
+                                <div class="stat-row"><span class="stat-dot" style="background:#6b8e23;"></span><span>Смотрю</span><strong id="friend-stat-watching">0</strong></div>
+                                <div class="stat-row"><span class="stat-dot" style="background:#5959ff;"></span><span>В планах</span><strong id="friend-stat-planned">0</strong></div>
+                                <div class="stat-row"><span class="stat-dot" style="background:#5b5bff;"></span><span>Просмотрено</span><strong id="friend-stat-completed">0</strong></div>
+                                <div class="stat-row"><span class="stat-dot" style="background:#ff69b4;"></span><span>Любимое</span><strong id="friend-stat-favorite">0</strong></div>
+                                <div class="stat-row"><span class="stat-dot" style="background:#e74c3c;"></span><span>Заброшено</span><strong id="friend-stat-dropped">0</strong></div>
+                            </div>
+                            <div class="profile-stat-chart"><div id="friend-donut-chart" class="donut"></div></div>
                         </div>
-                    </div>
+                        <div class="profile-stat-footer">
+                            <div><span>Время просмотра</span><strong id="friend-stat-total-time">~ 0 дн. 0 ч.</strong></div>
+                            <div><span>Всего серий</span><strong>${Number(friend.episodes_watched) || 0}</strong></div>
+                        </div>
+                    </section>
                 </div>
 
-                <div style="padding: 0 20px 20px 20px;">
-                    ${id !== MY_ID && friendshipStatus === 'accepted' ? `<button onclick="removeFriend('${escapeHTML(String(friend.id))}')" class="ripple-btn" style="width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,45,120,0.3); background: rgba(255,45,120,0.1); color: #ff2d78; font-weight: bold; font-size: 15px; cursor: pointer;">Удалить из друзей</button>` : ''}
+                <div style="padding:0 20px 20px;">
+                    <section class="oa-profile-genre-card oa-public-profile-panel">
+                        <h3>Любимые жанры</h3>
+                        <div id="friend-genre-chart-container" class="oa-profile-genre-chart"></div>
+                        <p>На основе списка аниме этого пользователя.</p>
+                    </section>
                 </div>
+
+                ${id !== MY_ID && friendshipStatus === 'accepted' ? `<div style="padding:0 20px 20px;"><button onclick="removeFriend('${escapeHTML(String(friend.id))}')" class="ripple-btn" style="width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,45,120,.3);background:rgba(255,45,120,.1);color:#ff2d78;font-weight:bold;font-size:15px;cursor:pointer;">Удалить из друзей</button></div>` : ''}
             </div>
         `;
 
