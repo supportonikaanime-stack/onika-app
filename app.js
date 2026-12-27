@@ -2346,6 +2346,12 @@ async function openFriendProfile(id, name = '') {
             if (b) friendBannerUrl = safeUrl(b.image_url);
         }
 
+        let friendFrameUrl = '';
+        if (friend.active_frame) {
+            const { data: frame } = await supabaseClient.from('frames').select('image_url').eq('id', friend.active_frame).single();
+            if (frame) friendFrameUrl = safeUrl(frame.image_url);
+        }
+
         let friendTitleHtml = '';
         if (friend.active_title) {
             const { data: t } = await supabaseClient.from('titles').select('*').eq('id', friend.active_title).single();
@@ -2382,6 +2388,7 @@ async function openFriendProfile(id, name = '') {
                             <div class="avatar" style="width: 100%; height: 100%; border-radius: 50%; background: #222; border: 4px solid #14141f; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; overflow: hidden; position: relative; z-index: 2;">
                                 ${avatarHtml}
                             </div>
+                            ${friendFrameUrl ? `<img class="oa-public-profile-frame" src="${escapeHTML(friendFrameUrl)}" alt="" aria-hidden="true">` : ''}
                         </div>
                     </div>
                 </div>
@@ -2415,7 +2422,7 @@ async function openFriendProfile(id, name = '') {
                             <div style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600;">История</div>
                         </div>
                         <div style="flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 10px; text-align: center;">
-                            <div style="font-size: 20px; font-weight: 900; color: #ff4500; margin-bottom: 2px;">${friend.days_streak || 1}</div>
+                            <div style="font-size: 20px; font-weight: 900; color: #ff4500; margin-bottom: 2px;">${friend.days_streak || 0}</div>
                             <div style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600;">Дней</div>
                         </div>
                         <div class="ripple-btn" style="flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0.5;">
