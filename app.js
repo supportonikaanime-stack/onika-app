@@ -1580,6 +1580,7 @@ function startPreview(type, item, isOwned = false) {
     savedStats._active_frame_url = ACTIVE_FRAME_URL;
 
     if (type === 'banner') ACTIVE_BANNER_URL = safeUrl(item.image_url);
+    else if (type === 'frame') ACTIVE_FRAME_URL = safeUrl(item.image_url);
     else if (type === 'title') ACTIVE_TITLE_DATA = item;
     else if (type === 'effect') ACTIVE_EFFECT_CSS = item.css_class;
     else if (type === 'badge') ACTIVE_BADGE_URL = safeUrl(item.image_url);
