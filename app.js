@@ -1,4 +1,44 @@
 let oaActivePlayer = null;
+
+const OA_DEBUG_ENABLED = new URLSearchParams(location.search).get('oa-debug') === '1';
+const oaDebugEvents = [];
+let oaDebugPanel = null;
+function oaDebug(event, details = {}) {
+    if (!OA_DEBUG_ENABLED) return;
+    const safe = {};
+    for (const [key,value] of Object.entries(details || {})) {
+        if (/token|authorization|password|email|user.?id/i.test(key)) continue;
+        if (typeof value === 'string') safe[key]=value.slice(0,240);
+        else if (typeof value === 'number' || typeof value === 'boolean' || value == null) safe[key]=value;
+        else if (Array.isArray(value)) safe[key]=value.slice(0,20);
+        else safe[key]='[object]';
+    }
+    oaDebugEvents.push({time:new Date().toLocaleTimeString(),event,details:safe});
+    if (oaDebugEvents.length>150) oaDebugEvents.shift();
+    if (!oaDebugPanel && document.body) {
+        const panel=document.createElement('section');
+        panel.id='oa-diagnostic-panel'; panel.setAttribute('role','dialog');
+        panel.style.cssText='position:fixed;inset:8px;z-index:2147483647;display:flex;flex-direction:column;gap:8px;background:#101018;color:#f7f7ff;border:1px solid #7777ff;border-radius:14px;padding:12px;box-shadow:0 12px 40px #000d;font:13px/1.45 ui-monospace,monospace';
+        const header=document.createElement('div'); header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
+        const title=document.createElement('strong'); title.textContent='Диагностика OnikaAnime';
+        const actions=document.createElement('div'); actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+        const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:7px 10px;border:1px solid #55557a;border-radius:8px;background:#292943;color:#fff';b.addEventListener('click',fn);return b;};
+        const output=document.createElement('pre'); output.style.cssText='flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:9px;background:#08080d;border-radius:8px';
+        const render=()=>{output.textContent=oaDebugEvents.map(x=>x.time+'  '+x.event+(Object.keys(x.details).length?'\n'+JSON.stringify(x.details):'')).join('\n\n')||'Ожидание событий…';output.scrollTop=output.scrollHeight;};
+        const copy=makeButton('Копировать отчёт',async()=>{const report=JSON.stringify({url:location.pathname,createdAt:new Date().toISOString(),events:oaDebugEvents},null,2);try{await navigator.clipboard.writeText(report);copy.textContent='Скопировано';}catch{output.textContent=report;output.focus();}});
+        actions.append(copy,makeButton('Очистить',()=>{oaDebugEvents.length=0;render();}),makeButton('Скрыть',()=>panel.remove()));
+        const hint=document.createElement('div');hint.textContent='Выполни вход, открой «Историю просмотров» и главную страницу. Затем нажми «Копировать отчёт».';hint.style.cssText='color:#c7c7df;font:12px/1.4 system-ui,sans-serif';
+        header.append(title,actions);panel.append(header,hint,output);document.body.append(panel);oaDebugPanel=panel;panel.oaRender=render;
+    }
+    oaDebugPanel?.oaRender?.();
+}
+if (OA_DEBUG_ENABLED) {
+    window.addEventListener('error',e=>oaDebug('window_error',{message:e.message,source:e.filename?.split('/').pop(),line:e.lineno,column:e.colno}));
+    window.addEventListener('unhandledrejection',e=>oaDebug('unhandled_rejection',{name:e.reason?.name,message:e.reason?.message||String(e.reason)}));
+    document.addEventListener('DOMContentLoaded',()=>oaDebug('diagnostics_ready',{online:navigator.onLine,hasSupabase:Boolean(window.supabase)}));
+    oaDebug('diagnostics_enabled',{online:navigator.onLine,hasSupabase:Boolean(window.supabase)});
+}
+
 // ==========================================
 // 1. НАСТРОЙКА SUPABASE
 // ==========================================
@@ -331,6 +371,7 @@ document.addEventListener('keydown', event => {
 
 function oaUseSession(session) {
     const account = session?.user?.id || null;
+    oaDebug('auth_session_applied',{signedIn:Boolean(account),hasAccessToken:typeof session?.access_token==='string'});
     if (account === MY_ID) return;
     oaResumeRequestController?.abort();
     oaResumeRequestController = null;
@@ -391,6 +432,7 @@ function initAuth() {
 
     // Subscribe before reading the session so sign-in events cannot be missed.
     oaAuthListener = supabaseClient.auth.onAuthStateChange((event, session) => {
+        oaDebug('auth_event',{event,signedIn:Boolean(session?.user?.id),hasAccessToken:typeof session?.access_token==='string'});
         if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) {
             oaUseSession(session);
         }
@@ -399,6 +441,7 @@ function initAuth() {
     oaAuthInitPromise = supabaseClient.auth.getSession()
         .then(({ data, error }) => {
             if (error) throw error;
+            oaDebug('auth_get_session_ok',{signedIn:Boolean(data?.session?.user?.id),hasAccessToken:typeof data?.session?.access_token==='string'});
             // The auth event normally restores this first. This is a safe fallback
             // for delayed INITIAL_SESSION delivery; oaUseSession ignores duplicates.
             oaUseSession(data?.session || null);
@@ -477,6 +520,7 @@ const OA_API_ORIGINS = [...new Set([OA_API_EDGE_URL, OA_API_LEGACY_URL].filter(B
 const BACKEND_URL = OA_API_ORIGINS[0];
 async function oaApiFetch(input, init = {}) {
     const source = new URL(input, BACKEND_URL);
+    const debugStarted=Date.now(); oaDebug('api_request_start',{path:source.pathname,method:init.method||'GET'});
     if (!OA_API_ORIGINS.includes(source.origin)) throw new TypeError('Unsupported Onika API origin');
     const path = source.pathname + source.search;
     let lastError = null;
@@ -484,12 +528,14 @@ async function oaApiFetch(input, init = {}) {
         const target = new URL(path, OA_API_ORIGINS[index]);
         try {
             const response = await fetch(target, init);
+            oaDebug('api_response',{path,status:response.status,origin:target.origin,attempt:index+1,durationMs:Date.now()-debugStarted});
             if (index < OA_API_ORIGINS.length - 1 && [502, 503, 504].includes(response.status)) {
                 await response.body?.cancel();
                 continue;
             }
             return response;
         } catch (error) {
+            oaDebug('api_fetch_failed',{path,origin:target.origin,name:error?.name,message:error?.message,attempt:index+1,durationMs:Date.now()-debugStarted});
             if (init.signal?.aborted) throw error;
             lastError = error;
         }
@@ -3065,6 +3111,7 @@ function renderOaPlayerHistory() {
     const seen = new Set();
     section.replaceChildren();
     section.hidden = !rows.length;
+    oaDebug('player_history_render',{rows:rows.length,signedIn:Boolean(MY_ID)});
     if (!rows.length) return;
     const heading = document.createElement('h2');
     heading.textContent = 'Просмотры в OnikaPlayer';
@@ -3132,6 +3179,7 @@ function oaRenderContinueHome() {
                 seen.add(key);
                 return true;
             }).slice(0, 8);
+        oaDebug('continue_render',{rows:rows.length,localProgressCount:Object.keys(oaProgress()).length,signedIn:Boolean(MY_ID)});
         list.hidden = !rows.length;
         list.replaceChildren(...rows.map(row => {
             const card = document.createElement('button');
@@ -3179,6 +3227,7 @@ function oaRenderContinueHome() {
             return card;
         }));
     } catch (error) {
+        oaDebug('continue_render_failed',{name:error?.name,message:error?.message});
         list.hidden = true;
         console.warn('Не удалось показать продолжение просмотра', error);
     }
@@ -3254,15 +3303,18 @@ function oaPendingPlayerProgress(account) {
 }
 
 async function oaPlayerProgressAccessToken(account) {
-    if (!supabaseClient || MY_ID !== account) return null;
+    if (!supabaseClient || MY_ID !== account) { oaDebug('progress_token_skipped',{hasSupabase:Boolean(supabaseClient),accountCurrent:MY_ID===account}); return null; }
     const { data, error } = await supabaseClient.auth.getSession();
-    if (error) throw error;
+    if (error) { oaDebug('progress_token_error',{name:error?.name,message:error?.message,code:error?.code}); throw error; }
     const session = data?.session;
-    if (MY_ID !== account || session?.user?.id !== account || typeof session.access_token !== 'string') return null;
+    const valid=MY_ID===account && session?.user?.id===account && typeof session.access_token==='string';
+    oaDebug('progress_token_result',{available:valid,sessionPresent:Boolean(session),accountMatches:session?.user?.id===account});
+    if (!valid) return null;
     return session.access_token;
 }
 
 async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
+    oaDebug('progress_request_start',{route:path,itemCount:Array.isArray(body?.items)?body.items.length:0});
     const response = await oaApiFetch(BACKEND_URL + '/api/personal/' + path, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
@@ -3272,6 +3324,7 @@ async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
         keepalive
     });
     const data = await response.json().catch(() => null);
+    oaDebug('progress_request_response',{route:path,status:response.status,itemCount:Array.isArray(data?.items)?data.items.length:null,error:data?.error});
     if (!response.ok) {
         const error = new Error('Player progress API HTTP ' + response.status);
         error.code = typeof data?.error === 'string' ? data.error : String(response.status);
@@ -3405,7 +3458,8 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
 }
 
 async function oaSyncPlayerProgress(account = MY_ID) {
-    if (!account || MY_ID !== account) return;
+    if (!account || MY_ID !== account) { oaDebug('progress_pull_skipped',{signedIn:Boolean(account),accountCurrent:MY_ID===account}); return; }
+    oaDebug('progress_pull_start',{online:navigator.onLine});
     if (oaProgressPullPromise) {
         if (oaProgressPullAccount === account) return oaProgressPullPromise;
         await oaProgressPullPromise.catch(() => {});
@@ -3416,8 +3470,9 @@ async function oaSyncPlayerProgress(account = MY_ID) {
 
     const operation = (async () => {
         const token = await oaPlayerProgressAccessToken(account);
-        if (!token || MY_ID !== account) return;
+        if (!token || MY_ID !== account) { oaDebug('progress_pull_aborted',{tokenAvailable:Boolean(token),accountCurrent:MY_ID===account}); return; }
         const remote = await oaPlayerProgressRequest('player-progress', token, {});
+        oaDebug('progress_pull_received',{remoteCount:Array.isArray(remote.items)?remote.items.length:null,localCount:Object.keys(oaProgress()).length,serverTimeValid:Number.isSafeInteger(Number(remote.serverTime))});
         if (MY_ID !== account) return;
 
         const serverTime = Number(remote.serverTime);
@@ -3431,6 +3486,7 @@ async function oaSyncPlayerProgress(account = MY_ID) {
         const merged = new Map();
         const remoteKeys = new Set();
         const remoteItems = Array.isArray(remote.items) ? remote.items.filter(oaProgressIsSyncable) : [];
+        oaDebug('progress_pull_validated',{validCount:remoteItems.length,rejectedCount:(Array.isArray(remote.items)?remote.items.length:0)-remoteItems.length});
         for (const serverRow of remoteItems) {
             const key = oaProgressSyncKey(serverRow);
             if (!key) continue;
@@ -3463,6 +3519,7 @@ async function oaSyncPlayerProgress(account = MY_ID) {
             .slice(0, 600);
         const selectedKeys = new Set(selected.map(([key]) => key));
         oaWritePersonal(OA_PLAYER_PROGRESS, Object.fromEntries(selected.map(([key, value]) => [key, value.row])));
+        oaDebug('progress_merge_saved',{mergedCount:selected.length,localRowsQueued:localRowsToUpload.length,remoteOnlyCount:remoteKeys.size});
         for (const row of localRowsToUpload) {
             if (selectedKeys.has(oaProgressSyncKey(row))) oaQueuePlayerProgressSync(account, row);
         }
@@ -3482,6 +3539,7 @@ async function oaSyncPlayerProgress(account = MY_ID) {
     try {
         await operation;
     } catch (error) {
+        oaDebug('progress_pull_failed',{name:error?.name,message:error?.message,status:error?.status,code:error?.code});
         if (MY_ID === account) {
             console.warn('Не удалось загрузить прогресс с сервера:', error);
         }
@@ -5550,6 +5608,7 @@ async function renderWatchHistory(fromRetry = false) {
             .select('anime_id').eq('user_id', MY_ID).eq('status', 'completed')
             .order('created_at', { ascending: false });
         if (grid.oaHistoryRequest !== request) return;
+        oaDebug('lists_history_query',{rows:Array.isArray(list)?list.length:null,error:error?.message,code:error?.code});
         if (error) throw error;
         if (!list?.length) {
             grid.replaceChildren();
@@ -5579,6 +5638,7 @@ async function renderWatchHistory(fromRetry = false) {
             renderHistoryMessage(grid, 'Загрузилась только часть списка', 'Повторите загрузку, чтобы попробовать получить остальные тайтлы.', true);
         }
     } catch (error) {
+        oaDebug('lists_history_failed',{name:error?.name,message:error?.message,code:error?.code,status:error?.status});
         if (grid.oaHistoryRequest !== request) return;
         console.error(error);
         grid.replaceChildren();
