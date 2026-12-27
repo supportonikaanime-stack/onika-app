@@ -1973,6 +1973,313 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     #screen-profile *, #screen-profile *::before, #screen-profile *::after { scroll-behavior: auto !important; }
   }
 </style>
+
+<style id="oa-profile-moonlight-cyber">
+  #screen-profile {
+    --oa-violet: #8b5cf6;
+    --oa-violet-soft: #b69cff;
+    --oa-cyan: #38d8f4;
+    --oa-panel: rgba(18, 15, 34, .94);
+    --oa-line: rgba(157, 111, 255, .34);
+    background:
+      radial-gradient(ellipse at 50% 18%, rgba(87, 42, 153, .24), transparent 42%),
+      radial-gradient(ellipse at 100% 58%, rgba(33, 115, 190, .10), transparent 36%),
+      linear-gradient(180deg, #090711 0%, #0c0918 46%, #080710 100%) !important;
+    padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow: hidden;
+  }
+  #screen-profile #profile-banner {
+    height: clamp(178px, 51vw, 224px) !important;
+    border-radius: 0 0 30px 30px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(146, 104, 255, .55) !important;
+    background-position: center 34% !important;
+    box-shadow: 0 16px 38px rgba(0,0,0,.42), 0 1px 18px rgba(119,74,255,.13);
+    isolation: isolate;
+  }
+  #screen-profile #profile-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      linear-gradient(180deg, rgba(7,5,14,.04) 24%, rgba(7,5,14,.10) 55%, rgba(9,7,18,.48) 100%),
+      linear-gradient(90deg, rgba(100,56,190,.12), transparent 60%);
+  }
+  #screen-profile #profile-banner > div:first-child {
+    top: max(14px, env(safe-area-inset-top, 0px)) !important;
+    right: 16px !important;
+    gap: 9px !important;
+    z-index: 5 !important;
+  }
+  #screen-profile #profile-banner > div:first-child button {
+    width: 43px !important;
+    height: 43px !important;
+    border-radius: 50% !important;
+    background: rgba(10,8,20,.70) !important;
+    border: 1px solid rgba(183,153,255,.28) !important;
+    color: #eee8ff !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.08);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  #screen-profile #particle-effect-container { opacity: .14 !important; }
+  #screen-profile .avatar-container {
+    width: 98px !important;
+    height: 98px !important;
+    filter: drop-shadow(0 7px 20px rgba(0,0,0,.5));
+  }
+  #screen-profile .avatar {
+    border: 3px solid #130e24 !important;
+    box-shadow: 0 0 0 2px rgba(153,111,255,.88), 0 0 20px rgba(125,84,255,.38) !important;
+  }
+  #screen-profile .avatar-container > div:last-child {
+    background: linear-gradient(135deg, #9b65ff, #5a55ff) !important;
+    border-color: #120e21 !important;
+    box-shadow: 0 0 14px rgba(132,91,255,.45);
+  }
+  #screen-profile > div:nth-child(2) {
+    padding: 62px 18px 17px !important;
+    background: transparent !important;
+    text-align: center;
+  }
+  #screen-profile #tg-name {
+    justify-content: center;
+    font-size: clamp(26px, 7vw, 32px) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.035em;
+    margin: 0 0 8px !important;
+    text-shadow: 0 2px 20px rgba(139,92,246,.16);
+  }
+  #screen-profile #user-title-container {
+    margin: 0 0 12px !important;
+  }
+  #screen-profile .user-title-display {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 31px;
+    padding: 5px 15px;
+    border: 1px solid rgba(56,216,244,.8);
+    border-radius: 999px;
+    color: #65dcff;
+    background: rgba(23,115,157,.10);
+    box-shadow: 0 0 18px rgba(56,216,244,.08), inset 0 0 12px rgba(56,216,244,.05);
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: .07em;
+  }
+  #screen-profile .id-container {
+    min-height: 42px;
+    padding: 8px 14px !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(160,125,255,.27) !important;
+    background: rgba(14,11,27,.76) !important;
+    box-shadow: inset 0 1px rgba(255,255,255,.035);
+  }
+  #screen-profile .id-container span:first-child { font-size: 12px !important; color: #aaa1c5 !important; }
+  #screen-profile .id-container span:nth-child(2) { font-size: 15px !important; letter-spacing: .04em; }
+  #screen-profile .id-container svg { color: #8e6cff !important; }
+  #screen-profile > div:nth-child(3) {
+    padding: 0 16px !important;
+  }
+  #screen-profile .profile-gamification {
+    min-height: 66px !important;
+    height: auto !important;
+    padding: 10px 14px !important;
+    border-radius: 19px !important;
+    border: 1px solid rgba(151,105,255,.78) !important;
+    background: linear-gradient(110deg, rgba(31,20,57,.98), rgba(17,17,43,.98)) !important;
+    box-shadow: 0 0 0 1px rgba(91,74,181,.14), 0 5px 24px rgba(109,67,255,.20), inset 0 1px rgba(255,255,255,.08) !important;
+    overflow: hidden;
+  }
+  #screen-profile .profile-gamification #user-xp-bar {
+    top: auto !important;
+    bottom: 10px !important;
+    left: 14px !important;
+    width: 0%;
+    height: 7px !important;
+    max-width: calc(100% - 28px);
+    border-radius: 99px !important;
+    background: linear-gradient(90deg, #7652ed, #38d8f4) !important;
+    box-shadow: 0 0 13px rgba(103,115,255,.55);
+    z-index: 2 !important;
+  }
+  #screen-profile .profile-gamification > div:last-child {
+    align-items: center !important;
+    padding: 0 0 12px !important;
+  }
+  #screen-profile .profile-gamification > div:last-child > div {
+    font-size: 12px !important;
+    text-shadow: none !important;
+  }
+  #screen-profile > div:nth-child(4) {
+    padding: 13px 16px 17px !important;
+  }
+  #screen-profile > div:nth-child(4) > div {
+    gap: 9px !important;
+  }
+  #screen-profile > div:nth-child(4) > div > * {
+    min-width: 0;
+    min-height: 82px;
+    padding: 11px 6px !important;
+    border-radius: 17px !important;
+    border: 1px solid rgba(151,119,224,.22) !important;
+    background: linear-gradient(145deg, rgba(32,23,55,.96), rgba(15,14,30,.98)) !important;
+    box-shadow: inset 0 1px rgba(255,255,255,.06), 0 7px 20px rgba(0,0,0,.18);
+  }
+  #screen-profile > div:nth-child(4) svg {
+    color: #a88aff !important;
+    stroke: currentColor !important;
+  }
+  #screen-profile > div:nth-child(4) > div > div,
+  #screen-profile > div:nth-child(4) > button span:first-child {
+    font-size: 20px !important;
+  }
+  #screen-profile > div:nth-child(4) > div > div:last-child,
+  #screen-profile > div:nth-child(4) > button span:last-child {
+    color: #b7aecb !important;
+    font-size: 10px !important;
+    letter-spacing: .025em;
+  }
+  #screen-profile .profile-stat-panel,
+  #screen-profile .oa-profile-genre-card {
+    border-radius: 21px !important;
+    border: 1px solid rgba(145,103,255,.48) !important;
+    background:
+      radial-gradient(ellipse at 100% 0%, rgba(100,59,173,.14), transparent 48%),
+      linear-gradient(145deg, rgba(25,19,43,.97), rgba(13,13,27,.98)) !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.24), 0 0 18px rgba(109,73,230,.08), inset 0 1px rgba(255,255,255,.055) !important;
+  }
+  #screen-profile > div:nth-child(5),
+  #screen-profile > div:nth-child(6) {
+    padding: 0 16px 16px !important;
+  }
+  #screen-profile .profile-stat-panel { padding: 16px !important; }
+  #screen-profile .profile-stat-panel h3,
+  #screen-profile .oa-profile-genre-card h3 {
+    font-size: 18px !important;
+    letter-spacing: -.025em;
+  }
+  #screen-profile .profile-stat-panel > div:first-child {
+    margin-bottom: 14px !important;
+    padding-bottom: 11px;
+    border-bottom: 1px solid rgba(167,137,255,.16);
+  }
+  #screen-profile .profile-stat-panel > div:first-child button {
+    color: #b7a0ff !important;
+    font-size: 12px !important;
+  }
+  #screen-profile .profile-stat-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) clamp(92px, 28vw, 116px);
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  #screen-profile .profile-stat-layout .stat-list { gap: 10px !important; min-width: 0; }
+  #screen-profile .profile-stat-layout .stat-row {
+    gap: 8px !important;
+    font-size: 12px !important;
+    min-width: 0;
+  }
+  #screen-profile .profile-stat-layout .stat-row > div:first-child {
+    width: 10px !important;
+    height: 10px !important;
+    flex: 0 0 10px;
+    border-radius: 3px !important;
+    box-shadow: 0 0 8px currentColor;
+  }
+  #screen-profile .profile-stat-layout .stat-row span:nth-child(2) {
+    color: #b8b0ca !important;
+    overflow-wrap: anywhere;
+  }
+  #screen-profile .profile-stat-layout .stat-row span:last-child {
+    font-size: 13px;
+  }
+  #screen-profile .profile-stat-panel .donut {
+    width: clamp(92px, 28vw, 116px) !important;
+    height: clamp(92px, 28vw, 116px) !important;
+  }
+  #screen-profile #donut-chart > div {
+    background: #171326 !important;
+  }
+  #screen-profile .profile-stat-panel > div:last-child {
+    margin-top: 15px !important;
+    padding-top: 13px !important;
+    border-top: 1px solid rgba(167,137,255,.18) !important;
+    gap: 9px !important;
+  }
+  #screen-profile .profile-stat-panel > div:last-child > div {
+    font-size: 12px !important;
+    gap: 8px;
+  }
+  #screen-profile .profile-stat-panel > div:last-child span:first-child { color: #b8b0ca !important; }
+  #screen-profile .profile-stat-panel > div:last-child span:last-child { color: #fff !important; }
+  #screen-profile .oa-profile-genre-card { padding: 16px !important; }
+  #screen-profile .oa-profile-genre-card h3 {
+    padding-bottom: 11px;
+    border-bottom: 1px solid rgba(167,137,255,.16);
+    margin-bottom: 12px !important;
+  }
+  #screen-profile #genre-chart-container {
+    min-height: 120px;
+    border-bottom-color: rgba(167,137,255,.16) !important;
+  }
+  #screen-profile #genre-chart-container.is-empty,
+  #screen-profile #genre-chart-container.is-error,
+  #screen-profile #genre-chart-container.is-loading {
+    min-height: 64px;
+    border: 1px dashed rgba(151,119,224,.26);
+    border-radius: 14px;
+    background: rgba(8,7,18,.30);
+  }
+  #screen-profile .oa-genre-empty {
+    color: #aaa1c5;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  #screen-profile .oa-profile-genre-card > div:last-child {
+    color: #aaa1c5 !important;
+    font-size: 11px !important;
+  }
+  #screen-profile .oa-genre-bar {
+    background: linear-gradient(180deg, #38d8f4, #8b5cf6) !important;
+    box-shadow: 0 0 14px rgba(139,92,246,.25) !important;
+  }
+  #screen-profile .oa-genre-bar b { background: #241a3e !important; border-color: rgba(56,216,244,.4) !important; }
+  .bottom-nav {
+    border: 1px solid rgba(151,119,224,.34) !important;
+    background: rgba(13,11,25,.94) !important;
+    box-shadow: 0 12px 35px rgba(0,0,0,.42), 0 0 22px rgba(109,73,230,.12) !important;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .bottom-nav .nav-item.active {
+    border-radius: 15px !important;
+    background: linear-gradient(145deg, rgba(113,76,220,.28), rgba(45,76,157,.18)) !important;
+    box-shadow: inset 0 0 18px rgba(143,102,255,.10);
+  }
+  .bottom-nav .nav-item.active .nav-icon { color: #b79aff !important; }
+  @media (max-width: 380px) {
+    #screen-profile > div:nth-child(5),
+    #screen-profile > div:nth-child(6) { padding-left: 12px !important; padding-right: 12px !important; }
+    #screen-profile .profile-stat-panel { padding: 13px !important; }
+    #screen-profile .profile-stat-layout { grid-template-columns: minmax(0, 1fr) 88px; gap: 7px !important; }
+    #screen-profile .profile-stat-panel .donut { width: 88px !important; height: 88px !important; }
+    #screen-profile .profile-stat-layout .stat-row { font-size: 11px !important; gap: 6px !important; }
+  }
+  @media (min-width: 760px) {
+    #screen-profile { max-width: 900px; margin-inline: auto; }
+    #screen-profile #profile-banner { height: 250px !important; border-radius: 0 0 30px 30px !important; }
+    #screen-profile > div:nth-child(5),
+    #screen-profile > div:nth-child(6) { padding-left: 22px !important; padding-right: 22px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #screen-profile *, #screen-profile *::before, #screen-profile *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
 </head>
 <body>
 
