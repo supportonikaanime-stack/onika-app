@@ -3006,25 +3006,67 @@ async function startWatching(anime) {
     }
 }
 
+function openAlternativeAnimeSearch(provider) {
+    const anime = currentAnimeForPlayer;
+    if (!anime) return;
+    const title = playerText(
+        anime.title_ru || anime.russian || anime.title || anime.title_english || anime.english_title || '',
+        ''
+    ).trim();
+    if (!title) {
+        showToast('Не удалось определить название аниме для поиска');
+        return;
+    }
+
+    const encodedTitle = encodeURIComponent(title);
+    let url = '';
+    if (provider === 'kinopoisk') {
+        url = 'https://www.kinopoisk.ru/index.php?kp_query=' + encodedTitle;
+    } else if (provider === 'deep') {
+        url = 'https://www.google.com/search?q=' + encodeURIComponent('site:deep-ott.com ' + title);
+    } else if (provider === 'amediateka') {
+        url = 'https://www.google.com/search?q=' + encodeURIComponent('site:amediateka.ru ' + title);
+    }
+    if (!url) return;
+    window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 function renderPlayerSelection() {
     const container = document.getElementById('player-list');
     if (!container) return;
     container.replaceChildren();
-    if (isAniLibertySearchLoading || !currentAnimeForPlayer) {
+    if (!currentAnimeForPlayer) return;
+
+    if (isAniLibertySearchLoading) {
         const loading = document.createElement('div');
         loading.className = 'oa-al-loading';
         loading.textContent = 'Ищем доступные релизы…';
         container.appendChild(loading);
-        return;
-    }
-    if (!currentAniLibertyReleases.length) {
+    } else if (currentAniLibertyReleases.length) {
+        container.append(oaFlowCard('▶', 'OnikaPlayer', 'Встроенный плеер', () => switchTab('voice')));
+    } else {
         const empty = document.createElement('div');
         empty.className = 'oa-al-empty';
         empty.textContent = 'Для этого аниме нет доступных релизов AniLiberty.';
         container.appendChild(empty);
-        return;
     }
-    container.append(oaFlowCard('▶', 'OnikaPlayer', 'Встроенный плеер', () => switchTab('voice')));
+
+    const alternative = document.createElement('section');
+    alternative.className = 'oa-al-alternative';
+    alternative.style.cssText = 'margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)';
+    const heading = document.createElement('h3');
+    heading.textContent = 'Альтернативный вариант';
+    heading.style.cssText = 'margin:0 0 7px;font-size:16px;font-weight:700';
+    const note = document.createElement('p');
+    note.textContent = 'Альтернативный просмотр не продвигает ваш прогресс на сайте.';
+    note.style.cssText = 'margin:0 0 12px;font-size:12px;line-height:1.45;opacity:.72';
+    alternative.append(heading, note);
+    alternative.append(
+        oaFlowCard('↗', 'Кинопоиск', 'Найти это аниме на Кинопоиске', () => openAlternativeAnimeSearch('kinopoisk')),
+        oaFlowCard('↗', 'DEEP', 'Найти это аниме в каталоге DEEP', () => openAlternativeAnimeSearch('deep')),
+        oaFlowCard('↗', 'Amediateka', 'Найти это аниме на Amediateka', () => openAlternativeAnimeSearch('amediateka'))
+    );
+    container.appendChild(alternative);
 }
 
 let oaEpisodeStatus = '';
