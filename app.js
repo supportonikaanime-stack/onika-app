@@ -5849,6 +5849,25 @@ async function renderWatchHistory(fromRetry = false) {
 // ==========================================
 async function loadUpcomingAnime(limit = 6) { void limit; return loadOaReleaseCalendar(); }
 
+function oaToggleCommunity() {
+    const card = document.querySelector('#section-socials .oa-community-extra');
+    const button = document.getElementById('oa-community-more');
+    if (!card || !button) return;
+    const expanded = card.hidden;
+    card.hidden = !expanded;
+    button.setAttribute('aria-expanded', String(expanded));
+    button.textContent = expanded ? 'Свернуть' : 'Ещё ›';
+}
+
+function oaToggleLeaderboard() {
+    const list = document.getElementById('top-users-list');
+    const button = document.getElementById('oa-leaderboard-more');
+    if (!list || !button) return;
+    const expanded = list.classList.toggle('is-expanded');
+    button.setAttribute('aria-expanded', String(expanded));
+    button.textContent = expanded ? 'Свернуть' : 'Ещё ›';
+}
+
 function oaScrollToLeaderboardMe() {
     const row = [...(document.getElementById('top-users-list')?.children || [])]
         .find(node => String(node.dataset.userId || '') === String(MY_ID || ''));
@@ -5883,7 +5902,7 @@ async function loadTopUsers() {
             + ((Array.isArray(user.unlocked_achievements) ? user.unlocked_achievements.length : 0) * 1000)
             + ((Number(user.minutes_watched) || 0) / 60);
         const rankedUsers = allUsers.sort((a, b) => scoreOf(b) - scoreOf(a));
-        const visibleUsers = rankedUsers.slice(0, 5);
+        const visibleUsers = rankedUsers.slice(0, 10);
         const meIndex = MY_ID ? rankedUsers.findIndex(user => String(user.id) === String(MY_ID)) : -1;
         const me = meIndex >= 0 ? rankedUsers[meIndex] : null;
         const displayUsers = [...visibleUsers];
@@ -5948,6 +5967,8 @@ async function loadTopUsers() {
             row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.click(); } });
         });
 
+        const leaderboardMore = document.getElementById('oa-leaderboard-more');
+        if (leaderboardMore) leaderboardMore.hidden = rankedUsers.length <= 5;
         if (selfContainer) {
             if (MY_ID && me) {
                 const place = meIndex + 1;
@@ -6495,15 +6516,22 @@ function oaCalendarDayKey(date) {
 }
 
 function oaCalendarEntryDate(row) {
-    const value = row?.next_episode_at;
+    const value = row?.next_episode_at || row?.nextEpisodeAt || row?.next_episode?.at || null;
     if (typeof value !== 'string' || !value) return null;
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date;
 }
 
+let oaCalendarRangeDays = 8;
+function oaShowMoreCalendar() {
+    if (oaCalendarRangeDays >= 30) return;
+    oaCalendarRangeDays = 30;
+    oaRenderReleaseCalendar();
+}
+
 function oaCalendarVisibleItems() {
     const now = Date.now();
-    const end = now + 8 * 86400000;
+    const end = now + oaCalendarRangeDays * 86400000;
     return oaCalendarItems.map(row => ({ row, date: oaCalendarEntryDate(row) }))
         .filter(item => item.date && item.date.getTime() >= now - 60 * 60 * 1000 && item.date.getTime() <= end)
         .sort((a, b) => a.date - b.date);
@@ -6538,6 +6566,14 @@ function oaRenderReleaseCalendar() {
     const status = document.getElementById('oa-home-calendar-status');
     if (!list) return;
     const items = oaCalendarVisibleItems();
+    const more = document.getElementById('oa-home-calendar-more');
+    if (more) {
+        const now = Date.now();
+        more.hidden = !(oaCalendarRangeDays < 30 && oaCalendarItems.some(row => {
+            const date = oaCalendarEntryDate(row);
+            return date && date.getTime() > now + oaCalendarRangeDays * 86400000 && date.getTime() <= now + 30 * 86400000;
+        }));
+    }
     oaRenderCalendarDayFilters(items);
     const visible = oaCalendarSelectedDay === 'all'
         ? items
@@ -6633,15 +6669,25 @@ async function loadOaReleaseCalendar() {
     if (retry) { retry.hidden = true; retry.disabled = false; }
     if (!oaCalendarItems.length) list.replaceChildren();
     try {
-        const rows = await API_Shikimori.getCalendar(controller.signal);
-        if (!Array.isArray(rows)) throw new Error('Calendar API вернул не список');
+        const payload = await API_Shikimori.getCalendar(controller.signal);
+        const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : null;
+        if (!rows) throw new Error('Shikimori calendar вернул неожиданный формат');
         if (request !== oaCalendarRequestVersion || !document.getElementById('screen-home')?.classList.contains('active')) return;
-        oaCalendarItems = rows.filter(row => row && row.anime && (row.anime.anilist_id || row.anime.tenrai_id ? !oaShikiHasHentai(row.anime) : oaShikiListed(row.anime)) && oaCalendarEntryDate(row));
+        // Calendar is a dedicated Shikimori feed. Do not apply catalog kind filters here.
+        oaCalendarItems = rows.map(row => ({
+            ...row,
+            next_episode_at: row?.next_episode_at || row?.nextEpisodeAt || null,
+            next_episode: row?.next_episode ?? row?.nextEpisode ?? null,
+            anime: row?.anime || null
+        })).filter(row => row.anime && !oaShikiHasHentai(row.anime) && oaCalendarEntryDate(row));
+        oaCalendarRangeDays = 8;
         oaCalendarSelectedDay = 'all';
         oaRenderReleaseCalendar();
     } catch (error) {
         if (request !== oaCalendarRequestVersion || error?.name === 'AbortError') return;
         list.replaceChildren();
+        const more = document.getElementById('oa-home-calendar-more');
+        if (more) more.hidden = true;
         status.textContent = error?.name === 'TimeoutError' ? 'Сервис расписания отвечает слишком долго. Попробуйте загрузить ещё раз.' : 'Не удалось получить расписание. Проверьте подключение и попробуйте ещё раз.';
         if (retry) retry.hidden = false;
         oaDebug('calendar_load_failed',{name:error?.name,message:error?.message,status:error?.status});
