@@ -3006,7 +3006,7 @@ async function startWatching(anime) {
     }
 }
 
-function openAlternativeAnimeSearch(provider) {
+async function openAlternativeAnimeSearch(provider) {
     const anime = currentAnimeForPlayer;
     if (!anime || provider !== 'kinopoisk') return;
     const title = playerText(
@@ -3017,8 +3017,47 @@ function openAlternativeAnimeSearch(provider) {
         showToast('Не удалось определить название аниме для поиска');
         return;
     }
-    const url = 'https://www.kinopoisk.ru/index.php?kp_query=' + encodeURIComponent(title);
-    window.open(url, '_blank', 'noopener,noreferrer');
+
+    // Open a tab synchronously so the browser does not block it during the API request.
+    const tab = window.open('about:blank', '_blank');
+    if (!tab) {
+        showToast('Разреши всплывающие окна для открытия Кинопоиска');
+        return;
+    }
+    try {
+        const query = new URLSearchParams({ title });
+        const year = getAnimeReleaseYear(anime);
+        if (year) query.set('year', String(year));
+        const response = await oaApiFetch(`${BACKEND_URL}/api/kinopoisk/search?${query.toString()}`, {
+            headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        const results = Array.isArray(payload?.results) ? payload.results : [];
+        const expected = [anime.title_ru, anime.russian, anime.title, anime.title_english, anime.english_title]
+            .map(normalizeAniTitle).filter(Boolean);
+        const ranked = results.map(item => {
+            const names = [item.name, item.alternativeName, item.enName].map(normalizeAniTitle).filter(Boolean);
+            const exact = names.some(name => expected.includes(name));
+            const sameYear = !year || Number(item.year) === Number(year);
+            return { item, score: (exact ? 100 : 0) + (sameYear ? 20 : 0) };
+        }).sort((a, b) => b.score - a.score);
+        const best = ranked[0];
+        if (!best || best.score < 100 || (ranked[1] && ranked[1].score === best.score)) {
+            tab.close();
+            showToast('Точная карточка на Кинопоиске не найдена. Открываю поиск.');
+            window.open('https://www.kinopoisk.ru/index.php?kp_query=' + encodeURIComponent(title), '_blank', 'noopener,noreferrer');
+            return;
+        }
+        const item = best.item;
+        const path = item.isSeries || ['tv-series', 'animated-series'].includes(item.type) ? 'series' : 'film';
+        tab.location.href = `https://www.kinopoisk.ru/${path}/${encodeURIComponent(item.id)}/`;
+    } catch (error) {
+        tab.close();
+        console.error('Kinopoisk API search failed:', error);
+        showToast('Не удалось получить ID Кинопоиска. Открываю обычный поиск.');
+        window.open('https://www.kinopoisk.ru/index.php?kp_query=' + encodeURIComponent(title), '_blank', 'noopener,noreferrer');
+    }
 }
 
 function renderPlayerSelection() {
