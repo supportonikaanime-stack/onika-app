@@ -17,11 +17,6 @@ let oaAuthReady = false;
 let oaAuthReadyResolve;
 let oaAuthReadyPromise = new Promise(resolve => { oaAuthReadyResolve = resolve; });
 let oaPlayerOpenRequest = 0;
-// Player startup waits until Supabase has restored the persisted session.
-let oaAuthReady = false;
-let oaAuthReadyResolve;
-let oaAuthReadyPromise = new Promise(resolve => { oaAuthReadyResolve = resolve; });
-let oaPlayerOpenRequest = 0;
 const OA_PUBLIC_USER_FIELDS = 'id,public_id,name,avatar_url,xp,coins,minutes_watched,episodes_watched,days_streak,unlocked_achievements,last_watched,active_banner,active_title,active_effect,active_badge,active_frame,created_at,updated_at';
 let ACTIVE_BANNER_URL = '', ACTIVE_TITLE_DATA = null, ACTIVE_EFFECT_CSS = '', ACTIVE_BADGE_URL = '', ACTIVE_FRAME_URL = '';
 let PENDING_VERIFY_EMAIL = '';
