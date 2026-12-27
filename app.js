@@ -321,7 +321,7 @@ async function handleVerifyCode() {
 }
 
 const OA_LOGIN_REQUIRED = 'Сначала войдите или зарегистрируйтесь на сайте';
-const OA_PRIVATE_TABS = new Set(['profile', 'my', 'friends', 'friend-profile', 'history', 'shop', 'settings', 'preview', 'achievements']);
+const OA_PRIVATE_TABS = new Set(['profile', 'my', 'friends', 'history', 'shop', 'settings', 'preview', 'achievements']);
 let oaAuthReturnFocus = null;
 
 function showAuthScreen(message = '') {
@@ -6360,6 +6360,7 @@ async function loadHomePage() {
     fill(seasonalList, seasonalItems, 'Не удалось загрузить');
     fill(popularList, popularItems, 'Не удалось загрузить');
     fill(upcomingList, upcomingItems, 'Пока нет анонсов');
+    void loadOaReleaseCalendar();
 
     loadTopUsers();
 
