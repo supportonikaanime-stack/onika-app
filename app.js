@@ -947,18 +947,31 @@ const API = {
         return { hero, seasonal, popular, upcoming, errors: payload.errors || [] };
     },
     async getCalendar(signal) {
-        // Shikimori calendar is the source of truth. Query it through the existing
-        // public API proxy first, then use the dedicated edge endpoint only on failure.
+        // The edge calendar aggregates current schedules and falls back between
+        // providers. Ask it first so an empty/legacy catalog response cannot mask it.
+        const timezone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
+        let edgeError = null;
+        try {
+            const url = new URL('/api/calendar', BACKEND_URL);
+            url.searchParams.set('timezone', timezone);
+            const payload = await this._fetchJson(url, signal);
+            const rows = Array.isArray(payload) ? payload
+                : Array.isArray(payload?.items) ? payload.items
+                : Array.isArray(payload?.data) ? payload.data : null;
+            if (!rows) throw new Error('Calendar API вернул неожиданный формат');
+            return rows;
+        } catch (error) {
+            edgeError = error;
+            if (signal?.aborted) throw error;
+        }
+        // Secondary fresh Shikimori request if the edge calendar is unavailable.
         try {
             const fresh = await this.request('calendar?censored=true', signal);
-            if (!Array.isArray(fresh)) throw new Error('Unexpected Shikimori calendar response');
-            return fresh;
+            if (Array.isArray(fresh)) return fresh;
+            throw new Error('Unexpected Shikimori calendar response');
         } catch (apiError) {
             if (signal?.aborted) throw apiError;
-            const timezone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
-            const fallback = await this._fetchJson(BACKEND_URL + '/api/calendar?timezone=' + encodeURIComponent(timezone), signal);
-            if (fallback && Array.isArray(fallback.items)) return fallback.items;
-            throw apiError;
+            throw edgeError || apiError;
         }
     },
     async getRandom(limit = 5, signal) {
@@ -2422,7 +2435,7 @@ async function openFriendProfile(id, name = '') {
                     <div class="xp-capsule profile-gamification" role="group" aria-label="Прогресс уровня">
                         <div class="oa-xp-heading">
                             <div class="oa-xp-level">
-                                <span class="oa-xp-badge" aria-hidden="true">✦</span>
+                                <span class="oa-xp-badge" data-tier="${Math.min(9,Math.floor((lvl-1)/10))}" role="img" aria-label="Значок уровня ${lvl}">${oaLevelBadgeSVG(lvl)}</span>
                                 <span class="oa-xp-caption">УРОВЕНЬ</span>
                                 <strong>LVL <span id="friend-level">${lvl}</span></strong>
                             </div>
