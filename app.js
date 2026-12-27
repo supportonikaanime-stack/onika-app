@@ -4807,6 +4807,40 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     } };
 }
 
+let oaDeferredInstallPrompt = null;
+async function oaInstallApp() {
+    const promptEvent = oaDeferredInstallPrompt;
+    if (!promptEvent) {
+        showToast('Установка пока недоступна в этом браузере');
+        return;
+    }
+    const button = document.getElementById('oa-install-app');
+    if (button) button.disabled = true;
+    try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice?.outcome === 'accepted') showToast('OnikaAnime добавлен на устройство');
+    } catch (error) {
+        console.warn('Не удалось открыть установку PWA:', error);
+        showToast('Не удалось начать установку');
+    } finally {
+        oaDeferredInstallPrompt = null;
+        if (button) { button.hidden = true; button.disabled = false; }
+    }
+}
+window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    oaDeferredInstallPrompt = event;
+    const button = document.getElementById('oa-install-app');
+    if (button) button.hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+    oaDeferredInstallPrompt = null;
+    const button = document.getElementById('oa-install-app');
+    if (button) button.hidden = true;
+    showToast('OnikaAnime установлен');
+});
+
 if ('serviceWorker' in navigator && isSecureContext) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register(new URL('player-sw.js',OA_SOURCE_BASE)).catch(error => console.warn('Кэш плеера недоступен',error));
