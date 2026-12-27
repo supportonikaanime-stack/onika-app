@@ -2372,8 +2372,8 @@ async function openFriendProfile(id, name = '') {
 
         // ✅ Аватарка теперь 110px, как и в основном профиле
         container.innerHTML = `
-            <div style="padding-bottom: 40px;">
-                <div id="friend-profile-banner" style="position: relative; width: 100%; height: 280px; background: ${friendBannerUrl ? `url('${friendBannerUrl}')` : 'linear-gradient(180deg, #2a2a3e 0%, #14141f 100%)'}; background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
+            <div class="oa-public-profile">
+                <div id="friend-profile-banner" class="oa-public-profile-banner" style="position: relative; width: 100%; height: 280px; background: ${friendBannerUrl ? `url('${friendBannerUrl}')` : 'linear-gradient(180deg, #2a2a3e 0%, #14141f 100%)'}; background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
                     <div class="effect-container" id="friend-particle-container" style="border-radius: 0 0 24px 24px;"></div>
                     <div style="position: absolute; bottom: -55px; left: 50%; transform: translateX(-50%); z-index: 10;">
                         <div class="avatar-container" id="friend-avatar-wrap" style="position: relative; width: 110px; height: 110px; margin: 0;">
@@ -2384,7 +2384,7 @@ async function openFriendProfile(id, name = '') {
                     </div>
                 </div>
 
-                <div style="padding: 70px 20px 20px 20px; text-align: center; position: relative; z-index: 5;">
+                <div class="oa-public-profile-intro" style="padding: 70px 20px 20px 20px; text-align: center; position: relative; z-index: 5;">
                     <h1 style="font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 8px; line-height: 1.1; display: flex; align-items: center; justify-content: center; gap: 8px;">
                         ${escapeHTML(friend.name)}
                         ${friendBadgeHtml}
@@ -2396,7 +2396,7 @@ async function openFriendProfile(id, name = '') {
                     </div>
                 </div>
 
-                <div style="padding: 0 20px;">
+                <div class="oa-public-profile-level-wrap" style="padding: 0 20px;">
                     <div class="xp-capsule">
                         <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${currentLevelXP}%; background: linear-gradient(90deg, rgba(123,104,238,0.85), rgba(100,149,237,0.85)); z-index: 1; border-radius: 12px;"></div>
                         <div style="position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -2407,7 +2407,7 @@ async function openFriendProfile(id, name = '') {
                 </div>
 
                 <div style="padding: 15px 20px;">
-                    <div style="display: flex; gap: 10px; justify-content: space-between;">
+                    <div class="oa-public-profile-metrics" style="display: flex; gap: 10px; justify-content: space-between;">
                         <div class="ripple-btn" style="flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0.5;">
                             <svg style="width: 24px; height: 24px; fill: none; stroke: #5b5bff; stroke-width: 2; margin-bottom: 4px;"><use href="#oa-clock"></use></svg>
                             <div style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600;">История</div>
@@ -2424,7 +2424,7 @@ async function openFriendProfile(id, name = '') {
                 </div>
 
                 <div style="padding: 15px 20px 0 20px;">
-                    <div style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
+                    <div class="oa-public-profile-panel" style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
                         <div style="margin-bottom: 20px;">
                             <h3 style="font-size: 18px; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">Статистика</h3>
                         </div>
@@ -2456,7 +2456,7 @@ async function openFriendProfile(id, name = '') {
                 </div>
 
                 <div style="padding: 20px;">
-                    <div style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
+                    <div class="oa-public-profile-panel" style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
                         <h3 style="font-size: 18px; color: #fff; margin: 0 0 15px 0; display: flex; align-items: center; gap: 8px;">
                             Любимые жанры
                         </h3>
