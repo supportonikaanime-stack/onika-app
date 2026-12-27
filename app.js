@@ -2483,7 +2483,7 @@ async function openFriendProfile(id, name = '') {
             </div>
         `;
 
-        container.insertAdjacentHTML('afterbegin', '<button type="button" class="oa-public-profile-back" onclick="switchTab(previousScreen || \'friends\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Назад</button>');
+        document.getElementById('friend-profile-banner')?.insertAdjacentHTML('afterbegin', '<button type="button" class="oa-public-profile-back" onclick="switchTab(previousScreen || \'friends\')" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
 
         if (id !== MY_ID) {
             const avatarWrap = document.getElementById('friend-avatar-wrap');
@@ -6410,7 +6410,9 @@ function initHeroSlider() {
         sliderHTML += `<div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}"><div class="hero-bg-poster" id="hero-bg-poster-${index}" style="background-image: ${heroBackground}; background-position: center top;"></div><div class="hero-gradient"></div><div class="hero-content"><span class="hero-kicker">В ФОКУСЕ</span><h1 class="hero-title">${escapeHTML(anime.title)}</h1><div class="hero-meta">${metaParts.map((item, metaIndex) => `<span class="hero-meta-item ${metaIndex === 0 && anime.score !== '?' ? 'hero-meta-rating' : ''}">${item}</span>`).join('<span class="hero-meta-separator">·</span>')}${oaAgeBadge(anime)}</div>${synopsisHTML}<div class="hero-actions"><button class="btn-primary" onclick="openAnimeDetail('${escapeHTML(anime.id)}', 'home')">▶ Смотреть</button><button class="btn-icon-heart" aria-label="Добавить в список" onclick="openStatusModal('${escapeHTML(anime.id)}', this)"><svg><use href="#oa-bookmark"></use></svg></button></div></div></div>`;
     });
     slider.innerHTML = sliderHTML;
-    if (progressBar) progressBar.innerHTML = `<button type="button" id="heroNotificationButton" class="hero-notification-button" aria-label="Уведомления" onclick="openHeroNotifications(event)"><svg aria-hidden="true"><use href="#oa-bell"></use></svg><span id="heroNotificationCount" class="hero-notification-count"></span></button>`;
+    if (progressBar) progressBar.replaceChildren();
+    const notificationSlot = document.getElementById('homeNotificationSlot');
+    if (notificationSlot) notificationSlot.innerHTML = `<button type="button" id="heroNotificationButton" class="hero-notification-button" aria-label="Уведомления" onclick="openHeroNotifications(event)"><svg aria-hidden="true"><use href="#oa-bell"></use></svg><span id="heroNotificationCount" class="hero-notification-count"></span></button>`;
     renderNotificationPanel(); updateHeroNotificationCount(); checkUpcomingReminderDates();
     startSlideShow();
     addSwipeSupport(slider);
