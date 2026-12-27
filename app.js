@@ -990,7 +990,7 @@ let catalogPage = 1, isCatalogLoading = false, hasMoreCatalog = true, catalogReq
 let currentFilters = { search: '', genre: '', year: '', status: '', sort: 'popularity' };
 let currentMyListFilter = 'all', previousScreen = 'catalog', searchDebounceTimer;
 let currentShopTab = 'banners';
-let isPreviewMode = false, previewItem = null, savedStats = null;
+let isPreviewMode = false, previewItem = null, savedStats = null, previewReturnShopView = 'catalog';
 let currentShopView = 'catalog';
 
 const GENRES = [
@@ -1569,6 +1569,7 @@ function renderEffectParticles(container, effectClass) {
 // ==========================================
 function startPreview(type, item, isOwned = false) {
     if (isPreviewMode || !item) return;
+    previewReturnShopView = currentShopView;
     isPreviewMode = true;
     previewItem = { type, item, isOwned: isOwned === true };
     savedStats = JSON.parse(JSON.stringify(getStats()));
@@ -1654,6 +1655,11 @@ function renderPreviewCard() {
         }
     }
     setElText('preview-name', MY_NAME || 'Гость');
+    const previewTypeNames = { banner: 'БАННЕР ПРОФИЛЯ', title: 'ТИТУЛ', frame: 'РАМКА АВАТАРА', effect: 'ЭФФЕКТ', badge: 'ЗНАЧОК' };
+    const selectedPreviewItem = previewItem?.item;
+    setElText('preview-item-type', previewTypeNames[previewItem?.type] || 'ПРЕДПРОСМОТР');
+    setElText('preview-item-name', selectedPreviewItem?.name || selectedPreviewItem?.title || 'Твой профиль');
+    setElText('preview-item-description', selectedPreviewItem?.description || 'Посмотри, как выбранное оформление будет смотреться в твоём профиле.');
 
     const badgeEl = document.getElementById('preview-badge-img');
     if (badgeEl) {
@@ -1685,25 +1691,8 @@ function cancelPreview() {
     previewItem = null;
     savedStats = null;
     document.getElementById('previewBar')?.classList.remove('active');
-    const returnTab = window.oaPreviewReturnTab || 'shop';
-    window.oaPreviewReturnTab = 'shop';
-    switchTab(returnTab);
-    if (returnTab === 'shop') switchShopView('catalog');
-}
-
-function startProfileTryOn() {
-    if (!oaRequireAccount()) return;
-    window.oaPreviewReturnTab = 'profile';
-    isPreviewMode = true; previewItem = null;
-    savedStats = JSON.parse(JSON.stringify(getStats()));
-    savedStats._active_banner_url = ACTIVE_BANNER_URL; savedStats._active_title_data = ACTIVE_TITLE_DATA;
-    savedStats._active_effect_css = ACTIVE_EFFECT_CSS; savedStats._active_badge_url = ACTIVE_BADGE_URL;
-    savedStats._active_frame_url = ACTIVE_FRAME_URL;
-    renderPreviewCard(); document.getElementById('previewBar')?.classList.remove('active');
-    document.getElementById('preview-btn-buy')?.setAttribute('hidden','');
-    document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
-    document.getElementById('screen-preview')?.classList.add('active');
-    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    switchTab('shop');
+    switchShopView(previewReturnShopView);
 }
 
 async function executePreview() {
@@ -2384,8 +2373,8 @@ async function openFriendProfile(id, name = '') {
 
         // ✅ Аватарка теперь 110px, как и в основном профиле
         container.innerHTML = `
-            <div style="padding-bottom: 40px;">
-                <div id="friend-profile-banner" style="position: relative; width: 100%; height: 280px; background: ${friendBannerUrl ? `url('${friendBannerUrl}')` : 'linear-gradient(180deg, #2a2a3e 0%, #14141f 100%)'}; background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
+            <div class="oa-public-profile">
+                <div id="friend-profile-banner" class="oa-public-profile-banner" style="position: relative; width: 100%; height: 280px; background: ${friendBannerUrl ? `url('${friendBannerUrl}')` : 'linear-gradient(180deg, #2a2a3e 0%, #14141f 100%)'}; background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
                     <div class="effect-container" id="friend-particle-container" style="border-radius: 0 0 24px 24px;"></div>
                     <div style="position: absolute; bottom: -55px; left: 50%; transform: translateX(-50%); z-index: 10;">
                         <div class="avatar-container" id="friend-avatar-wrap" style="position: relative; width: 110px; height: 110px; margin: 0;">
@@ -2396,7 +2385,7 @@ async function openFriendProfile(id, name = '') {
                     </div>
                 </div>
 
-                <div style="padding: 70px 20px 20px 20px; text-align: center; position: relative; z-index: 5;">
+                <div class="oa-public-profile-intro" style="padding: 70px 20px 20px 20px; text-align: center; position: relative; z-index: 5;">
                     <h1 style="font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 8px; line-height: 1.1; display: flex; align-items: center; justify-content: center; gap: 8px;">
                         ${escapeHTML(friend.name)}
                         ${friendBadgeHtml}
@@ -2408,7 +2397,7 @@ async function openFriendProfile(id, name = '') {
                     </div>
                 </div>
 
-                <div style="padding: 0 20px;">
+                <div class="oa-public-profile-level-wrap" style="padding: 0 20px;">
                     <div class="xp-capsule">
                         <div style="position: absolute; left: 0; top: 0; bottom: 0; width: ${currentLevelXP}%; background: linear-gradient(90deg, rgba(123,104,238,0.85), rgba(100,149,237,0.85)); z-index: 1; border-radius: 12px;"></div>
                         <div style="position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -2419,7 +2408,7 @@ async function openFriendProfile(id, name = '') {
                 </div>
 
                 <div style="padding: 15px 20px;">
-                    <div style="display: flex; gap: 10px; justify-content: space-between;">
+                    <div class="oa-public-profile-metrics" style="display: flex; gap: 10px; justify-content: space-between;">
                         <div class="ripple-btn" style="flex: 1; background: #14141f; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0.5;">
                             <svg style="width: 24px; height: 24px; fill: none; stroke: #5b5bff; stroke-width: 2; margin-bottom: 4px;"><use href="#oa-clock"></use></svg>
                             <div style="font-size: 10px; color: #888; text-transform: uppercase; font-weight: 600;">История</div>
@@ -2436,7 +2425,7 @@ async function openFriendProfile(id, name = '') {
                 </div>
 
                 <div style="padding: 15px 20px 0 20px;">
-                    <div style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
+                    <div class="oa-public-profile-panel" style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
                         <div style="margin-bottom: 20px;">
                             <h3 style="font-size: 18px; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">Статистика</h3>
                         </div>
@@ -2468,7 +2457,7 @@ async function openFriendProfile(id, name = '') {
                 </div>
 
                 <div style="padding: 20px;">
-                    <div style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
+                    <div class="oa-public-profile-panel" style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
                         <h3 style="font-size: 18px; color: #fff; margin: 0 0 15px 0; display: flex; align-items: center; gap: 8px;">
                             Любимые жанры
                         </h3>
@@ -3803,7 +3792,7 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
     button.setAttribute('aria-busy', 'true');
     const controller = new AbortController();
     oaResumeRequestController = controller;
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 25000);
     try {
         const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
         if (!stillHere() || oldPlayer !== oaActivePlayer) return;
@@ -5853,6 +5842,15 @@ async function renderWatchHistory(fromRetry = false) {
 // ==========================================
 async function loadUpcomingAnime(limit = 6) { void limit; return loadOaReleaseCalendar(); }
 
+function oaScrollToLeaderboardMe() {
+    const row = [...(document.getElementById('top-users-list')?.children || [])]
+        .find(node => String(node.dataset.userId || '') === String(MY_ID || ''));
+    if (!row) { showToast('Не удалось найти вашу строку в рейтинге'); return; }
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    row.classList.add('oa-rank-focus');
+    setTimeout(() => row.classList.remove('oa-rank-focus'), 2200);
+}
+
 async function loadTopUsers() {
     const container = document.getElementById('top-users-list');
     const section = document.getElementById('section-top-users');
@@ -5881,8 +5879,9 @@ async function loadTopUsers() {
         const visibleUsers = rankedUsers.slice(0, 5);
         const meIndex = MY_ID ? rankedUsers.findIndex(user => String(user.id) === String(MY_ID)) : -1;
         const me = meIndex >= 0 ? rankedUsers[meIndex] : null;
-        const detailUsers = [...visibleUsers];
-        if (me && !detailUsers.some(user => String(user.id) === String(me.id))) detailUsers.push(me);
+        const displayUsers = [...visibleUsers];
+        if (me && !displayUsers.some(user => String(user.id) === String(me.id))) displayUsers.push(me);
+        const detailUsers = [...displayUsers];
 
         const titleIds = [...new Set(detailUsers.map(user => user.active_title).filter(Boolean).map(String))];
         const badgeIds = [...new Set(detailUsers.map(user => user.active_badge).filter(Boolean).map(String))];
@@ -5924,33 +5923,28 @@ async function loadTopUsers() {
             </div>`;
         };
 
-        container.innerHTML = visibleUsers.map((user, index) => {
+        container.innerHTML = displayUsers.map(user => {
+            const rank = rankedUsers.findIndex(entry => String(entry.id) === String(user.id)) + 1;
+            const isSelf = String(user.id) === String(MY_ID);
             const avatarUrl = user.avatar_url ? safeUrl(user.avatar_url) : '';
             const nameChar = user.name && user.name[0] ? escapeHTML(user.name[0].toUpperCase()) : '?';
             const avatarHtml = avatarUrl ? `<img src="${escapeHTML(avatarUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;">` : nameChar;
-            const rankHtml = `<span aria-label="Место ${index + 1}" style="width:27px;text-align:center;flex-shrink:0;color:${index === 0 ? '#b5b5fd' : '#aaa'};font-size:12px;font-weight:800;">#${index + 1}</span>`;
-            return `<div onclick="openUserFromTop('${escapeHTML(String(user.id))}')" style="display:flex;align-items:center;gap:8px;background:#14141f;border-radius:11px;padding:8px 9px;border:1px solid rgba(255,255,255,.06);cursor:pointer;">
+            const rankHtml = `<span aria-label="Место ${rank}" style="width:34px;text-align:center;flex-shrink:0;color:${rank === 1 ? '#ffd778' : '#aaa'};font-size:12px;font-weight:800;">#${rank}</span>`;
+            return `<div data-user-id="${escapeHTML(String(user.id))}" data-rank="${rank}" class="oa-leaderboard-row${isSelf ? ' is-self' : ''}" onclick="openUserFromTop('${escapeHTML(String(user.id))}')" style="display:flex;align-items:center;gap:8px;background:#14141f;border-radius:11px;padding:8px 9px;border:1px solid rgba(255,255,255,.06);cursor:pointer;">
                 ${rankHtml}<div class="friend-avatar" style="width:36px;height:36px;font-size:14px;flex-shrink:0;">${avatarHtml}</div>
-                <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:5px;min-width:0;"><h3 style="color:${index === 0 ? '#b5b5fd' : 'var(--text)'};font-size:13px;margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(user.name || 'Игрок')}</h3>${user.active_badge && !user.active_title ? '' : ''}</div>${renderUserDetails(user)}</div>
+                <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:5px;min-width:0;"><h3 style="color:${rank === 1 ? '#ffd778' : (isSelf ? '#c7bcff' : 'var(--text)')};font-size:13px;margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(user.name || 'Игрок')}</h3></div>${renderUserDetails(user)}</div>
             </div>`;
         }).join('');
         [...container.children].forEach((row, index) => {
             row.setAttribute('role', 'link'); row.tabIndex = 0;
-            row.setAttribute('aria-label', 'Место ' + (index + 1) + '. Открыть профиль ' + (visibleUsers[index]?.name || 'Игрок'));
+            row.setAttribute('aria-label', 'Место ' + row.dataset.rank + '. Открыть профиль ' + (row.querySelector('h3')?.textContent || 'Игрок'));
             row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.click(); } });
         });
 
         if (selfContainer) {
             if (MY_ID && me) {
                 const place = meIndex + 1;
-                const nextUser = place > 1 ? rankedUsers[place - 2] : null;
-                const gap = nextUser ? Math.max(0, Math.ceil(scoreOf(nextUser) - scoreOf(me))) : 0;
-                selfContainer.innerHTML = `<div style="background:linear-gradient(135deg,rgba(92, 92, 246,.18),rgba(20,20,31,.95));border:1px solid rgba(92, 92, 246,.35);border-radius:11px;padding:9px 11px;margin:0 20px 8px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                        <div><div style="font-size:10px;color:#a3a3f8;text-transform:uppercase;letter-spacing:.08em;font-weight:700;">Ваше место</div><div style="font-size:18px;font-weight:900;color:#fff;margin-top:1px;">#${place}</div></div>
-                        <div style="text-align:right;font-size:11px;color:#d2d2e5;">${place === 1 ? 'Вы на первом месте!' : `До следующего места: <b style="color:#b5b5fd;">${gap} очк.</b>`}<br><span style="color:#9b96a8;">Ур. ${oaLevel(me.xp).level} · ${oaLevel(me.xp).level === 999 ? 'Макс.' : `${oaLevel(me.xp).progress}/100 XP`}</span></div>
-                    </div>${renderUserDetails(me)}
-                </div>`;
+                selfContainer.innerHTML = `<button type="button" class="oa-self-rank" onclick="oaScrollToLeaderboardMe()" aria-label="Найти своё место в рейтинге">#${place}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
                 selfContainer.style.display = 'block';
             } else {
                 selfContainer.innerHTML = MY_ID ? '<div style="padding:12px 14px;margin:0 20px 12px;border-radius:12px;background:#14141f;color:#aaa;font-size:12px;">Ваш профиль пока не отображается в рейтинге.</div>' : '<div style="padding:12px 14px;margin:0 20px 12px;border-radius:12px;background:#14141f;color:#aaa;font-size:12px;">Войдите, чтобы увидеть своё место в топе.</div>';
@@ -6614,6 +6608,7 @@ async function loadOaReleaseCalendar() {
     if (!oaCalendarItems.length) list.replaceChildren();
     try {
         const rows = await API_Shikimori.getCalendar(controller.signal);
+        if (!Array.isArray(rows)) throw new Error('Calendar API вернул не список');
         if (request !== oaCalendarRequestVersion || !document.getElementById('screen-home')?.classList.contains('active')) return;
         oaCalendarItems = rows.filter(row => row && row.anime && oaShikiListed(row.anime) && oaCalendarEntryDate(row));
         oaCalendarSelectedDay = 'all';
@@ -6623,6 +6618,7 @@ async function loadOaReleaseCalendar() {
         list.replaceChildren();
         status.textContent = 'Не удалось получить расписание. Проверьте подключение и попробуйте ещё раз.';
         if (retry) retry.hidden = false;
+        oaDebug('calendar_load_failed',{name:error?.name,message:error?.message,status:error?.status});
         console.warn('Календарь серий недоступен:', error);
     } finally {
         clearTimeout(timer);

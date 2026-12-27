@@ -1908,9 +1908,8 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-leaderboard-list>div:first-child{border-color:rgba(255,211,105,.35)!important;background:linear-gradient(110deg,rgba(103,78,32,.22),rgba(18,18,28,.98))!important}
 .oa-leaderboard-list .friend-avatar{width:44px!important;height:44px!important;border:2px solid rgba(170,155,255,.45);box-shadow:0 0 0 3px rgba(139,120,237,.08)}
 .oa-leaderboard-list h3{font-size:13px!important}
-.oa-profile-tryon{position:absolute;top:20px;right:122px;z-index:20;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(0,0,0,.6);color:#d8ceff;backdrop-filter:blur(10px);cursor:pointer}
-.oa-profile-tryon svg{width:21px;height:21px}#preview-avatar-wrap .oa-preview-frame{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);object-fit:contain;pointer-events:none;z-index:5}
-.oa-calendar-card:focus-visible,.oa-community-card:focus-visible,.oa-profile-tryon:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
+#preview-avatar-wrap .oa-preview-frame{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);object-fit:contain;pointer-events:none;z-index:5}
+.oa-calendar-card:focus-visible,.oa-community-card:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
 @media(min-width:560px){.oa-calendar-list{grid-template-columns:repeat(3,minmax(0,1fr))}.oa-calendar-poster{height:150px}.oa-community-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.oa-community-card{align-items:flex-start;flex-direction:column}.oa-community-arrow{align-self:flex-end}}
 @media(prefers-reduced-motion:reduce){.oa-community-card{transition:none}}
 </style>
@@ -1923,6 +1922,75 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #friend-profile-content .id-container{background:rgba(255,255,255,.035)!important}
 #friend-profile-content [id^="friend-stat-"]{font-variant-numeric:tabular-nums}
 .oa-public-profile-back:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
+</style>
+<style id="oa-home-profile-preview-fix">
+/* Home: keep the complete discovery flow. */
+#screen-home #section-seasonal,#screen-home #section-popular{display:block!important}
+#screen-home #section-seasonal .horizontal-scroll,#screen-home #section-popular .horizontal-scroll{min-height:180px}
+#screen-home #section-home-calendar{margin-top:22px}
+#screen-home .oa-calendar-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#screen-home .oa-calendar-card{min-height:190px}
+#screen-home .oa-calendar-poster{height:118px;flex:none}
+@media(min-width:560px){#screen-home .oa-calendar-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Compact personal rank shortcut and find-my-row interaction. */
+.oa-self-rank{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 40px);min-height:54px;margin:0 20px 10px;padding:0 16px;border:1px solid rgba(151,133,255,.32);border-radius:15px;background:linear-gradient(110deg,rgba(111,91,224,.18),rgba(22,21,35,.96));color:#fff;font-size:22px;font-weight:900;letter-spacing:.3px;text-align:left;cursor:pointer}
+.oa-self-rank svg{width:20px;height:20px;color:#b8aaff}
+.oa-self-rank:focus-visible{outline:2px solid #b8aaff;outline-offset:3px}
+.oa-leaderboard-list .oa-leaderboard-row.is-self{border-color:rgba(151,133,255,.65)!important;background:linear-gradient(100deg,rgba(105,83,220,.2),rgba(19,18,31,.98))!important}
+.oa-leaderboard-list .oa-leaderboard-row.oa-rank-focus{outline:2px solid #a99aff;outline-offset:3px;box-shadow:0 0 24px rgba(139,120,237,.32)}
+/* Public profile: structured hero, stats and panels. */
+#friend-profile-content{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#friend-profile-content .oa-public-profile{padding-bottom:28px}
+#friend-profile-content #friend-profile-banner{height:clamp(190px,52vw,280px)!important;border-radius:0 0 24px 24px;background-position:center 38%!important;overflow:visible}
+#friend-profile-content .oa-public-profile-intro{padding:76px 20px 24px!important;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(111,91,224,.12),transparent 65%)}
+#friend-profile-content .oa-public-profile-intro h1{font-size:clamp(24px,6vw,32px)!important;letter-spacing:-.7px;margin:0 0 12px!important;flex-wrap:wrap}
+#friend-profile-content .oa-public-profile-intro .id-container{background:rgba(22,21,34,.86)!important;border-color:rgba(165,148,255,.22)!important;border-radius:13px!important;padding:10px 15px!important}
+#friend-profile-content .oa-public-profile-level-wrap{margin:0 20px}
+#friend-profile-content .xp-capsule{min-height:52px;padding:13px 15px!important;border:1px solid rgba(151,133,255,.25)!important;border-radius:15px!important;background:#171625!important}
+#friend-profile-content .oa-public-profile-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important;padding:16px 20px!important}
+#friend-profile-content .oa-public-profile-metrics>div{min-width:0;min-height:92px;padding:13px 8px!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:15px!important;background:linear-gradient(155deg,#201e31,#14131e)!important;opacity:1!important}
+#friend-profile-content .oa-public-profile-metrics svg{width:22px!important;height:22px!important}
+#friend-profile-content .oa-public-profile-metrics div[style*="font-size: 20px"]{font-size:22px!important;font-weight:900}
+#friend-profile-content .oa-public-profile-panel{padding:17px!important;border:1px solid rgba(151,133,255,.16)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(31,29,48,.94),rgba(17,17,26,.96))!important;box-shadow:0 12px 30px rgba(0,0,0,.16)}
+#friend-profile-content .oa-public-profile-panel h3{font-size:16px!important;letter-spacing:-.2px}
+#friend-profile-content .oa-public-profile-panel [id^="friend-stat-"]{font-variant-numeric:tabular-nums}
+#friend-profile-content #friend-genre-chart-container{min-height:130px}
+#friend-profile-content .oa-public-profile-back{margin:14px 20px 0;background:rgba(28,26,43,.9);border-color:rgba(151,133,255,.2);font-size:13px}
+#friend-profile-content #friend-avatar-wrap{width:116px!important;height:116px!important}
+#friend-profile-content #friend-avatar-wrap>.avatar{border:4px solid #171522!important;box-shadow:0 0 0 2px rgba(151,133,255,.7),0 10px 28px rgba(0,0,0,.4)}
+/* Preview: full profile mockup and clear item information. */
+.oa-preview-screen{min-height:100%;padding-bottom:calc(100px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0,rgba(94,74,190,.18),transparent 42%),#090910!important}
+.oa-preview-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 20px 18px}
+.oa-preview-kicker{display:block;margin-bottom:7px;color:#a99aff;font-size:9px;font-weight:850;letter-spacing:1.6px}
+.oa-preview-header h1{margin:0;color:#fff;font-size:clamp(24px,6vw,31px);letter-spacing:-.7px}
+.oa-preview-header p{margin:7px 0 0;color:#9895a8;font-size:12px;line-height:1.5}
+.oa-preview-close{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.oa-preview-close svg{width:19px;height:19px}
+.oa-preview-content{max-width:760px;margin:0 auto;padding:0 16px 30px}
+.oa-preview-item-info{padding:14px 4px 16px}
+.oa-preview-item-type{color:#a99aff;font-size:9px;font-weight:850;letter-spacing:1.5px}
+.oa-preview-item-info h2{margin:5px 0 4px;color:#fff;font-size:19px;letter-spacing:-.3px}
+.oa-preview-item-info p{margin:0;color:#9390a1;font-size:12px;line-height:1.5}
+.oa-preview-profile-card{overflow:hidden;border:1px solid rgba(159,141,255,.23);border-radius:22px;background:linear-gradient(145deg,#1d1b2b,#101018);box-shadow:0 18px 48px rgba(0,0,0,.34)}
+.oa-preview-banner{position:relative;height:clamp(170px,48vw,260px);background:linear-gradient(135deg,#29263e,#12121c);background-size:cover;background-position:center;border-radius:22px 22px 0 0}
+.oa-preview-banner:after{position:absolute;inset:35% 0 0;content:"";background:linear-gradient(180deg,transparent,rgba(10,9,16,.52));pointer-events:none}
+.oa-preview-banner .effect-container{border-radius:22px 22px 0 0}
+.oa-preview-avatar-position{position:absolute;left:50%;bottom:-48px;z-index:5;transform:translateX(-50%)}
+.oa-preview-avatar-position .avatar-container{position:relative;width:104px;height:104px;border-radius:50%;padding:4px;background:#171522;box-shadow:0 0 0 2px #a18bff,0 12px 26px rgba(0,0,0,.45)}
+.oa-preview-avatar-position .avatar{position:relative;z-index:2;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border:0;border-radius:50%;background:#272536;color:#fff;font-size:36px;font-weight:900}
+.oa-preview-avatar-position .avatar img{width:100%;height:100%;object-fit:cover}
+.oa-preview-profile-body{padding:62px 18px 20px;text-align:center}
+.oa-preview-profile-body h3{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;color:#fff;font-size:24px;font-weight:900}
+.oa-preview-profile-body h3 img{width:24px;height:24px;object-fit:contain}
+.oa-preview-profile-body [hidden]{display:none!important}
+.oa-preview-profile-caption{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;color:#8f8b9f;font-size:10px}
+.oa-preview-profile-caption svg{width:16px;height:16px;color:#a99aff}
+.oa-preview-tip{display:flex;align-items:flex-start;gap:9px;margin:14px 2px 0;padding:12px 13px;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:rgba(255,255,255,.035);color:#aaa6b8;font-size:11px;line-height:1.5}
+.oa-preview-tip svg{width:17px;height:17px;flex:0 0 17px;color:#a99aff}
+.oa-preview-screen .preview-bar{z-index:10000}
+.oa-preview-screen .preview-btn-buy{min-height:50px;border-radius:14px}
+@media(max-width:380px){#friend-profile-content .oa-public-profile-metrics{gap:6px!important;padding-inline:14px!important}#friend-profile-content .oa-public-profile-metrics>div{padding-inline:5px!important}.oa-preview-content{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.oa-leaderboard-row,.oa-self-rank{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -2049,7 +2117,19 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
             </div>
             <div class="horizontal-scroll oa-continue-list" id="continue-list"></div>
         </section>
-        <section class="content-section oa-home-calendar" id="section-home-calendar">
+        <section class="content-section" id="section-seasonal">
+    <div class="section-header"><h2><svg class="icon-inline" style="color:#fff;"><use href="#oa-calendar"></use></svg> Новинки сезона</h2>
+        <button type="button" class="oa-home-all" onclick="openOaCollection('seasonal')" id="oa-open-seasonal" aria-label="Все: новинки сезона"><span>Все</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="horizontal-scroll" id="seasonal-list"></div>
+</section>
+<section class="content-section" id="section-popular">
+    <div class="section-header"><h2><svg class="icon-inline" style="color:#ff4500;"><use href="#oa-fire"></use></svg> Популярное сейчас</h2>
+        <button type="button" class="oa-home-all" onclick="openOaCollection('popular')" id="oa-open-popular" aria-label="Все: популярное сейчас"><span>Все</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="horizontal-scroll" id="popular-list"></div>
+</section>
+<section class="content-section oa-home-calendar" id="section-home-calendar">
             <div class="section-header"><div><span class="oa-section-kicker">ОНГОИНГИ · РАСПИСАНИЕ</span><h2><svg class="icon-inline"><use href="#oa-calendar"></use></svg> Выход серий</h2></div><span class="oa-live-pill"><i></i> Ближайшие</span></div>
             <p class="oa-home-calendar-note">Когда выйдет следующая серия. Время указано по часовому поясу устройства.</p>
             <div id="oa-home-calendar-days" class="oa-calendar-days" role="group" aria-label="Фильтр по дням"></div>
@@ -2327,7 +2407,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     <div id="screen-profile" class="screen" style="background: var(--bg);">
         <div id="profile-banner" style="position: relative; width: 100%; height: 280px; background: linear-gradient(180deg, #2a2a3e 0%, #14141f 100%); background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
             <div style="position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; z-index: 20;">
-                <button type="button" onclick="startProfileTryOn()" class="oa-profile-tryon" aria-label="Примерить оформление профиля"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.5 8.5 20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><button onclick="switchTab('shop')" class="ripple-btn" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                <button onclick="switchTab('shop')" class="ripple-btn" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                     <svg style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;"><use href="#oa-image"></use></svg>
                 </button>
                 <button onclick="switchTab('settings')" class="ripple-btn" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
@@ -2524,38 +2604,35 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         </div>
     </div>
 
-    <div id="screen-preview" class="screen" style="background: var(--bg);">
-        <header class="profile-header" style="padding-bottom: 10px;">
-            <h1>Примерка</h1>
-            <button onclick="cancelPreview()" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                <svg style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-close"></use></svg>
-            </button>
-        </header>
-        
-        <div style="padding: 0;">
-            <div id="preview-banner" style="position: relative; width: 100%; height: 280px; background: linear-gradient(180deg, #2a2a3e 0%, #14141f 100%); background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
-                <div class="effect-container" id="preview-particle-container" style="border-radius: 0 0 24px 24px;"></div>
-                <div style="position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); z-index: 10;">
-                    <div class="avatar-container" id="preview-avatar-wrap" style="position: relative; width: 110px; height: 110px; margin: 0;">
-                        <div class="avatar" id="preview-avatar" style="width: 100%; height: 100%; border-radius: 50%; background: #222; border: 4px solid #14141f; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; overflow: hidden; position: relative; z-index: 2;">
-                            <span>?</span>
-                        </div>
+    <div id="screen-preview" class="screen oa-preview-screen">
+    <header class="oa-preview-header">
+        <div><span class="oa-preview-kicker">ONIKAANIME · ПРИМЕРКА</span><h1>Предпросмотр образа</h1><p>Посмотри, как предмет будет выглядеть в твоём профиле.</p></div>
+        <button type="button" class="oa-preview-close" onclick="cancelPreview()" aria-label="Закрыть примерку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="oa-preview-content">
+        <div class="oa-preview-item-info">
+            <span class="oa-preview-item-type" id="preview-item-type">ПРЕДМЕТ</span>
+            <h2 id="preview-item-name">Твой профиль</h2>
+            <p id="preview-item-description">Так будет выглядеть выбранное оформление.</p>
+        </div>
+        <article class="oa-preview-profile-card" aria-label="Предпросмотр профиля">
+            <div id="preview-banner" class="oa-preview-banner">
+                <div class="effect-container" id="preview-particle-container"></div>
+                <div class="oa-preview-avatar-position">
+                    <div class="avatar-container" id="preview-avatar-wrap">
+                        <div class="avatar" id="preview-avatar"><span>?</span></div>
                     </div>
                 </div>
             </div>
-
-            <div style="padding: 55px 20px 20px 20px; text-align: center; position: relative; z-index: 5;">
-                <h1 id="preview-name" style="font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 8px; line-height: 1.1; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    Гость
-                    <img id="preview-badge-img" class="user-badge-icon" style="display: none; width: 24px; height: 24px; object-fit: contain;" alt="badge">
-                </h1>
-                
-                <div id="preview-title-container" style="display: none; margin-bottom: 15px;">
-                    <div class="user-title-display" id="preview-active-title"></div>
-                </div>
+            <div class="oa-preview-profile-body">
+                <h3 id="preview-name">Гость<img id="preview-badge-img" class="user-badge-icon" alt="Значок" hidden></h3>
+                <div id="preview-title-container" hidden><div class="user-title-display" id="preview-active-title"></div></div>
+                <div class="oa-preview-profile-caption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.5 8.5 20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg> Твой профиль после применения предмета</div>
             </div>
-        </div>
+        </article>
+        <div class="oa-preview-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Это только примерка. Изменения применятся после нажатия кнопки внизу.</span></div>
     </div>
+</div>
 
     <div class="modal-overlay" id="levelModal" onclick="closeModal('levelModal')">
         <div class="modal-content" onclick="event.stopPropagation()">
