@@ -2436,7 +2436,7 @@ async function openFriendProfile(id, name = '') {
                     <div class="oa-public-profile-metrics">
                         <div class="profile-stat-tile">
                             <svg style="width:24px;height:24px;fill:none;stroke:#5b5bff;stroke-width:2;margin-bottom:4px;"><use href="#oa-clock"></use></svg>
-                            <strong>—</strong><span>История</span>
+                            <strong>${Math.floor((Number(friend.minutes_watched) || 0) / 60)}</strong><span>Часов просмотра</span>
                         </div>
                         <div class="profile-stat-tile">
                             <strong style="color:#ff4500;">${Number(friend.days_streak) || 0}</strong><span>Дней подряд</span>
