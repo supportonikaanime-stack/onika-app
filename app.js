@@ -3377,6 +3377,10 @@ async function oaFlushPlayerProgressSync(account = MY_ID) {
         let firstBatch = true;
         while (MY_ID === account && pending.size) {
             const batch = [...pending.entries()].slice(0, OA_PROGRESS_SYNC_BATCH_SIZE);
+            oaProgressDebug('save_batch', {
+                count: batch.length,
+                rows: batch.map(([, row]) => `${row.animeId}/${row.releaseKey}/${row.ordinal}:pos=${row.position}:updated=${row.updated}`)
+            });
             const result = await oaPlayerProgressRequest(
                 'player-progress-save', token, {
                     items: batch.map(([, row]) => ({
@@ -3480,6 +3484,11 @@ async function oaSyncPlayerProgress(account = MY_ID) {
         oaProgressDebug('pull_token_result', {available: Boolean(token), accountStillCurrent: MY_ID === account});
         if (!token || MY_ID !== account) return;
         oaProgressDebug('pull_begin');
+        const localBeforePull = Object.values(oaProgress()).filter(oaProgressIsSyncable);
+        oaProgressDebug('local_progress_before_pull', {
+            count: localBeforePull.length,
+            rows: localBeforePull.slice(0, 20).map(row => `${row.animeId}/${row.releaseKey}/${row.ordinal}:pos=${row.position}:updated=${row.updated}`)
+        });
         const remote = await oaPlayerProgressRequest('player-progress', token, {});
         oaProgressDebug('pull_received', {count: Array.isArray(remote.items) ? remote.items.length : null, serverTime: remote.serverTime});
         if (MY_ID !== account) return;
@@ -3505,7 +3514,12 @@ async function oaSyncPlayerProgress(account = MY_ID) {
 
         const pending = oaPendingPlayerProgress(account);
         const localRowsToUpload = [];
-        for (const [storageKey, row] of Object.entries(oaProgress())) {
+        const localRowsAfterPull = Object.entries(oaProgress());
+        oaProgressDebug('local_progress_after_pull', {
+            count: localRowsAfterPull.filter(([, row]) => oaProgressIsSyncable(row)).length,
+            rows: localRowsAfterPull.filter(([, row]) => oaProgressIsSyncable(row)).slice(0, 20).map(([, row]) => `${row.animeId}/${row.releaseKey}/${row.ordinal}:pos=${row.position}:updated=${row.updated}`)
+        });
+        for (const [storageKey, row] of localRowsAfterPull) {
             const key = oaProgressSyncKey(row);
             if (!key) {
                 merged.set(storageKey, { row, stamp: Number(row?.updated) || 0 });
@@ -3513,6 +3527,18 @@ async function oaSyncPlayerProgress(account = MY_ID) {
             }
             const localStamp = Number(row.updated) || 0;
             const serverRow = merged.get(key);
+            if (serverRow) {
+                oaProgressDebug('sync_conflict', {
+                    animeId: row.animeId,
+                    releaseKey: row.releaseKey,
+                    ordinal: row.ordinal,
+                    localPosition: row.position,
+                    localUpdated: localStamp,
+                    serverPosition: serverRow.row.position,
+                    serverUpdated: Number(serverRow.row.updated) || 0,
+                    selected: !serverRow || localStamp > serverRow.stamp ? 'local' : 'server'
+                });
+            }
             if (!serverRow || localStamp > serverRow.stamp) {
                 merged.set(key, { row, stamp: localStamp });
                 remoteKeys.delete(key);
