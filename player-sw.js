@@ -3,9 +3,19 @@ const CACHE = PREFIX + 'pwa-shell-1';
 const SCOPE = self.registration.scope;
 const WORKER = new URL('player-preview-worker.js', SCOPE).href;
 const INDEX = new URL('index.html', SCOPE).href;
-const STATIC_FILE = /\.(?:html|js|css|svg|png|webp|ico|woff2?)$/i;
+const APP_SCRIPT = new URL('app.js', SCOPE).href;
+const STATIC_FILE = /\\.(?:html|js|css|svg|png|webp|ico|webmanifest|woff2?)$/i;
 
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('install', event => event.waitUntil((async () => {
+    await self.skipWaiting();
+    const cache = await caches.open(CACHE);
+    await Promise.all([INDEX, APP_SCRIPT].map(async url => {
+        try {
+            const response = await fetch(url, { cache: 'reload' });
+            if (response.ok && response.status === 200) await cache.put(url, response.clone());
+        } catch {}
+    }));
+})()));
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
     try {
