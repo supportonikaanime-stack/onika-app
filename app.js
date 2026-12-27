@@ -6506,9 +6506,6 @@ async function oaRefreshActiveAccountScreen() {
             await loadProfileData();
         } else {
             await renderMyList();
-            if (MY_ID === account && document.getElementById('screen-my')?.classList.contains('active')) {
-                await loadProfileStats(null, false);
-            }
         }
     })();
     oaAccountRefreshPromise = refresh;
