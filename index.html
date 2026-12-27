@@ -1679,6 +1679,153 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         body::before { background-image: linear-gradient(180deg, rgba(6, 6, 14, .56), rgba(6, 6, 14, .76)), url("https://raw.githubusercontent.com/supportonikaanime-stack/onika-app/main/backdrop.gif"); }
       }
     </style>
+
+<style id="oa-profile-refresh">
+  #screen-profile {
+    background: transparent !important;
+    padding-bottom: 18px;
+  }
+  #screen-profile #profile-banner {
+    height: clamp(218px, 38vw, 280px) !important;
+    border-radius: 0 0 26px 26px !important;
+    overflow: hidden;
+    box-shadow: 0 18px 42px rgba(0,0,0,.24);
+  }
+  #screen-profile .avatar-container {
+    width: 104px !important;
+    height: 104px !important;
+  }
+  #screen-profile .avatar {
+    border-color: #171722 !important;
+    box-shadow: 0 8px 28px rgba(0,0,0,.38), 0 0 0 1px rgba(255,255,255,.12);
+  }
+  #screen-profile .id-container {
+    min-height: 48px;
+    background: rgba(20,20,31,.68) !important;
+    border-color: rgba(255,255,255,.12) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  #screen-profile .profile-gamification {
+    min-height: 54px;
+    border-radius: 16px !important;
+  }
+  #screen-profile .profile-stat-panel {
+    background: linear-gradient(145deg, rgba(27,27,42,.94), rgba(17,17,27,.92)) !important;
+    border: 1px solid rgba(164,164,255,.16) !important;
+    border-radius: 22px !important;
+    padding: 18px !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.035);
+  }
+  #screen-profile .profile-stat-panel .donut {
+    width: clamp(104px, 29vw, 132px) !important;
+    height: clamp(104px, 29vw, 132px) !important;
+  }
+  #screen-profile .oa-profile-genre-card {
+    background: linear-gradient(145deg, rgba(27,27,42,.94), rgba(17,17,27,.92));
+    border: 1px solid rgba(164,164,255,.16);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.035);
+  }
+  #screen-profile .oa-profile-genre-card h3 {
+    font-size: 19px !important;
+    margin-bottom: 14px !important;
+  }
+  #screen-profile #genre-chart-container {
+    min-height: 140px;
+  }
+  #screen-profile #genre-chart-container.is-empty,
+  #screen-profile #genre-chart-container.is-error,
+  #screen-profile #genre-chart-container.is-loading {
+    height: auto !important;
+    min-height: 66px;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 14px;
+    border: 1px dashed rgba(164,164,255,.24);
+    border-radius: 14px;
+    background: rgba(8,8,16,.22);
+  }
+  #screen-profile #genre-chart-container.is-empty + div {
+    display: none;
+  }
+  #screen-profile .oa-genre-empty {
+    max-width: 34ch;
+    color: #aaaabd;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  #screen-profile .oa-genre-column {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  #screen-profile .oa-genre-bar {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: min(100%, 30px);
+    border-radius: 8px 8px 4px 4px;
+    background: linear-gradient(180deg, #8585ff 0%, #4c4ce8 100%);
+    box-shadow: 0 0 16px rgba(91,91,255,.24);
+    transition: height .35s ease;
+  }
+  #screen-profile .oa-genre-bar span {
+    padding-top: 4px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  #screen-profile .oa-genre-bar b {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 6px;
+    border: 1px solid rgba(145,145,255,.5);
+    border-radius: 8px;
+    background: #29294b;
+    color: #fff;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  #screen-profile .oa-genre-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    margin-top: 6px;
+    color: #b7b7cc;
+    font-size: 10px;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 760px) {
+    #screen-profile { max-width: 1040px; margin-inline: auto; }
+    #screen-profile #profile-banner { border-radius: 0 0 30px 30px !important; }
+    #screen-profile > div[style*="padding: 0 20px 20px 20px"] {
+      padding-inline: 24px !important;
+    }
+  }
+  @media (max-width: 380px) {
+    #screen-profile .profile-stat-panel { padding: 14px !important; }
+    #screen-profile .profile-stat-panel .donut {
+      width: 96px !important;
+      height: 96px !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #screen-profile .oa-genre-bar { transition: none; }
+  }
+</style>
 </head>
 <body>
 
@@ -2235,7 +2382,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         </div>
 
         <div style="padding: 0 20px 20px 20px;">
-            <div style="background: rgba(20, 20, 31, 0.6); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;">
+            <div class="oa-profile-genre-card">
                 <h3 style="font-size: 18px; color: #fff; margin: 0 0 15px 0; display: flex; align-items: center; gap: 8px;">
                     Любимые жанры
                 </h3>
@@ -2522,7 +2669,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
-    <script src="app.js?v=continue-empty-hide-20261227-1" defer></script>
+    <script src="app.js?v=profile-refresh-20261227-1" defer></script>
     <script>
     /* Image loading performance layer: lazy-load non-critical images and eagerly decode the visible hero.
        This safely enhances existing image elements and does not replace poster/banner selection logic. */
