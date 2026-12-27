@@ -6485,13 +6485,15 @@ async function oaLoadPersonalRecommendations(force = false) {
             list.replaceChildren();
             return;
         }
-        const results = await Promise.all(genres.slice(0, 2).map(genre =>
-            API.getCatalog(1, 18, { genre, sort: 'popularity' }).catch(() => [])
+        const settled = await Promise.allSettled(genres.slice(0, 2).map(genre =>
+            API.getCatalog(1, 18, { genre, sort: 'popularity' })
         ));
         if (!isCurrent()) return;
+        if (settled.every(result => result.status === 'rejected')) throw settled[0].reason || new Error('Recommendation API unavailable');
+        const results = settled.filter(result => result.status === 'fulfilled').flatMap(result => result.value || []);
         const savedIds = new Set(ids.map(String));
         const seen = new Set();
-        const recommendations = results.flat().filter(anime => {
+        const recommendations = results.filter(anime => {
             const id = String(getAnimeShikimoriId(anime) || '');
             if (!id || savedIds.has(id) || seen.has(id)) return false;
             seen.add(id);
