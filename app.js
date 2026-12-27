@@ -3791,7 +3791,7 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
     button.setAttribute('aria-busy', 'true');
     const controller = new AbortController();
     oaResumeRequestController = controller;
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 25000);
     try {
         const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
         if (!stillHere() || oldPlayer !== oaActivePlayer) return;
@@ -6607,6 +6607,7 @@ async function loadOaReleaseCalendar() {
     if (!oaCalendarItems.length) list.replaceChildren();
     try {
         const rows = await API_Shikimori.getCalendar(controller.signal);
+        if (!Array.isArray(rows)) throw new Error('Calendar API вернул не список');
         if (request !== oaCalendarRequestVersion || !document.getElementById('screen-home')?.classList.contains('active')) return;
         oaCalendarItems = rows.filter(row => row && row.anime && oaShikiListed(row.anime) && oaCalendarEntryDate(row));
         oaCalendarSelectedDay = 'all';
@@ -6616,6 +6617,7 @@ async function loadOaReleaseCalendar() {
         list.replaceChildren();
         status.textContent = 'Не удалось получить расписание. Проверьте подключение и попробуйте ещё раз.';
         if (retry) retry.hidden = false;
+        oaDebug('calendar_load_failed',{name:error?.name,message:error?.message,status:error?.status});
         console.warn('Календарь серий недоступен:', error);
     } finally {
         clearTimeout(timer);
