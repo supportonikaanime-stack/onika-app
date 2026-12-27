@@ -3666,7 +3666,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     const find = selector => stage.querySelector(selector);
     const control = name => find(`[data-control="${name}"]`);
     const video = find('video');
-        const seekBar = find('.oa-seek');
+    const seekBar = find('.oa-seek');
     const skip = find('.oa-skip');
     const menu = find('.oa-settings');
     const qualityPanel = find('.oa-quality-panel');
