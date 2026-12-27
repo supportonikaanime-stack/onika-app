@@ -945,6 +945,11 @@ const API = {
         ]);
         return { hero, seasonal, popular, upcoming, errors: payload.errors || [] };
     },
+    async getCalendar(signal) {
+        const payload = await this._fetchJson(BACKEND_URL + '/api/calendar', signal);
+        if (!payload || !Array.isArray(payload.items)) throw new Error('Unexpected Shikimori calendar response');
+        return payload.items;
+    },
     async getRandom(limit = 5, signal) {
         const list = [...await this._cached('random_pool', () => this._list({ limit: 50, order: 'popularity' }, signal))];
         for (let i = list.length - 1; i > 0; i--) {
@@ -1014,7 +1019,7 @@ function switchTab(tabName) {
     }
 
     if (['home', 'catalog', 'my', 'friends', 'profile'].includes(tabName)) activeBottomTab = tabName;
-    if (tabName === 'collection') activeBottomTab = 'home';
+    if (tabName === 'collection' || tabName === 'calendar') activeBottomTab = 'home';
     if (tabName === 'history') activeBottomTab = oaHistoryFromHome ? 'home' : 'profile';
     if (tabName === 'achievements' || tabName === 'settings') activeBottomTab = 'profile';
     nav?.querySelectorAll('[data-tab]').forEach(item => {
@@ -1026,6 +1031,8 @@ function switchTab(tabName) {
 
     if (tabName !== 'home') stopSlideShow();
     else { oaRenderContinueHome(); if (heroData.length) startSlideShow(); }
+    if (tabName === 'calendar') void loadOaReleaseCalendar();
+    else oaCalendarRequestController?.abort();
     if (tabName === 'profile') loadProfileData();
     if (tabName === 'catalog' && document.getElementById('catalog-grid').children.length === 0) {
         initCatalogFilters();
@@ -6387,6 +6394,173 @@ function addSwipeSupport(element) {
         }
         startSlideShow();
     }, { passive: true });
+}
+
+
+/* ==========================================
+   РАСПИСАНИЕ ВЫХОДА СЕРИЙ
+   Fresh data comes from the fixed Shikimori calendar endpoint via Onika API edge.
+   The edge cache is used only as a transient-failure fallback for this exact query.
+========================================== */
+let oaCalendarItems = [];
+let oaCalendarSelectedDay = 'all';
+let oaCalendarRequestController = null;
+let oaCalendarRequestVersion = 0;
+
+function oaCalendarDateLabel(date, compact = false) {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const delta = Math.round((day - start) / 86400000);
+    if (delta === 0) return compact ? 'Сегодня' : 'Сегодня, ' + date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+    if (delta === 1) return compact ? 'Завтра' : 'Завтра, ' + date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+    return date.toLocaleDateString('ru-RU', compact
+        ? { weekday: 'short', day: 'numeric' }
+        : { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function oaCalendarDayKey(date) {
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+}
+
+function oaCalendarEntryDate(row) {
+    const value = row?.next_episode_at;
+    if (typeof value !== 'string' || !value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function oaCalendarVisibleItems() {
+    const now = Date.now();
+    const end = now + 8 * 86400000;
+    return oaCalendarItems.map(row => ({ row, date: oaCalendarEntryDate(row) }))
+        .filter(item => item.date && item.date.getTime() >= now - 60 * 60 * 1000 && item.date.getTime() <= end)
+        .sort((a, b) => a.date - b.date);
+}
+
+function oaRenderCalendarDayFilters(items) {
+    const container = document.getElementById('oa-calendar-days');
+    if (!container) return;
+    const days = new Map();
+    items.forEach(item => {
+        const key = oaCalendarDayKey(item.date);
+        if (!days.has(key)) days.set(key, item.date);
+    });
+    const options = [{ key: 'all', label: 'Все дни' }, ...[...days.entries()].map(([key, date]) => ({ key, label: oaCalendarDateLabel(date, true) }))];
+    if (!options.some(option => option.key === oaCalendarSelectedDay)) oaCalendarSelectedDay = 'all';
+    container.replaceChildren(...options.map(option => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'oa-calendar-day' + (option.key === oaCalendarSelectedDay ? ' active' : '');
+        button.textContent = option.label;
+        button.setAttribute('aria-pressed', String(option.key === oaCalendarSelectedDay));
+        button.addEventListener('click', () => {
+            oaCalendarSelectedDay = option.key;
+            oaRenderReleaseCalendar();
+        });
+        return button;
+    }));
+}
+
+function oaRenderReleaseCalendar() {
+    const list = document.getElementById('oa-calendar-list');
+    const status = document.getElementById('oa-calendar-status');
+    if (!list) return;
+    const items = oaCalendarVisibleItems();
+    oaRenderCalendarDayFilters(items);
+    const visible = oaCalendarSelectedDay === 'all'
+        ? items
+        : items.filter(item => oaCalendarDayKey(item.date) === oaCalendarSelectedDay);
+    list.replaceChildren();
+    if (!visible.length) {
+        const empty = document.createElement('div');
+        empty.className = 'oa-calendar-empty';
+        empty.textContent = items.length ? 'На этот день серий не запланировано.' : 'В ближайшие дни расписание пока пустое.';
+        list.append(empty);
+        if (status) status.textContent = items.length ? 'Выберите другой день.' : 'Данные расписания получены от Shikimori.';
+        return;
+    }
+    const groups = new Map();
+    visible.forEach(item => {
+        const key = oaCalendarDayKey(item.date);
+        if (!groups.has(key)) groups.set(key, { date: item.date, rows: [] });
+        groups.get(key).rows.push(item.row);
+    });
+    for (const group of groups.values()) {
+        const section = document.createElement('section');
+        section.className = 'oa-calendar-group';
+        const heading = document.createElement('h2');
+        heading.textContent = oaCalendarDateLabel(group.date);
+        section.append(heading);
+        for (const row of group.rows) {
+            const anime = row?.anime || {};
+            const id = String(anime.id || '');
+            const title = anime.russian || anime.name || 'Без названия';
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'oa-calendar-card';
+            const poster = document.createElement('img');
+            poster.className = 'oa-calendar-poster';
+            poster.alt = '';
+            poster.loading = 'lazy';
+            poster.decoding = 'async';
+            const imageUrl = safeUrl(anime.image?.original || anime.image?.preview || anime.poster);
+            poster.src = imageUrl || PLACEHOLDER_POSTER;
+            poster.onerror = () => { poster.onerror = null; poster.src = PLACEHOLDER_POSTER; };
+            const info = document.createElement('span');
+            info.className = 'oa-calendar-info';
+            const name = document.createElement('strong');
+            name.textContent = title;
+            const episode = document.createElement('span');
+            episode.className = 'oa-calendar-episode';
+            episode.textContent = Number(row.next_episode) > 0 ? 'Следующая серия: ' + row.next_episode : 'Новая серия';
+            const time = document.createElement('span');
+            time.className = 'oa-calendar-time';
+            const date = oaCalendarEntryDate(row);
+            time.textContent = date ? date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '';
+            info.append(name, episode, time);
+            card.append(poster, info);
+            card.setAttribute('aria-label', title + ', ' + episode.textContent + ', ' + time.textContent);
+            if (/^[1-9]\d{0,14}$/.test(id)) card.addEventListener('click', () => openAnimeDetail(id, 'calendar'));
+            else card.disabled = true;
+            section.append(card);
+        }
+        list.append(section);
+    }
+    if (status) status.textContent = 'Показано ' + visible.length + ' запланированных эпизодов.';
+}
+
+async function loadOaReleaseCalendar() {
+    const list = document.getElementById('oa-calendar-list');
+    const status = document.getElementById('oa-calendar-status');
+    const retry = document.getElementById('oa-calendar-retry');
+    if (!list || !status) return;
+    oaCalendarRequestController?.abort();
+    const controller = new AbortController();
+    oaCalendarRequestController = controller;
+    const request = ++oaCalendarRequestVersion;
+    const timer = setTimeout(() => controller.abort(), 12000);
+    list.setAttribute('aria-busy', 'true');
+    status.textContent = 'Загружаем расписание…';
+    if (retry) { retry.hidden = true; retry.disabled = false; }
+    if (!oaCalendarItems.length) list.replaceChildren();
+    try {
+        const rows = await API_Shikimori.getCalendar(controller.signal);
+        if (request !== oaCalendarRequestVersion || !document.getElementById('screen-calendar')?.classList.contains('active')) return;
+        oaCalendarItems = rows.filter(row => row && row.anime && oaShikiListed(row.anime) && oaCalendarEntryDate(row));
+        oaCalendarSelectedDay = 'all';
+        oaRenderReleaseCalendar();
+    } catch (error) {
+        if (request !== oaCalendarRequestVersion || error?.name === 'AbortError') return;
+        list.replaceChildren();
+        status.textContent = 'Не удалось получить расписание. Проверьте подключение и попробуйте ещё раз.';
+        if (retry) retry.hidden = false;
+        console.warn('Календарь серий недоступен:', error);
+    } finally {
+        clearTimeout(timer);
+        if (oaCalendarRequestController === controller) oaCalendarRequestController = null;
+        if (request === oaCalendarRequestVersion) list.removeAttribute('aria-busy');
+    }
 }
 
 // ==========================================

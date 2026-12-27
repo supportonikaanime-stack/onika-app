@@ -1868,6 +1868,33 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   #screen-profile *,#screen-profile *::before,#screen-profile *::after {animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
 </style>
+<style id="oa-calendar-styles">
+.oa-calendar-shell{width:min(100%,920px);margin:0 auto;padding:20px 16px 110px}
+.oa-calendar-back{min-height:42px;padding:8px 13px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#171722;color:#ddd;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.oa-calendar-header{padding:24px 2px 18px}
+.oa-calendar-eyebrow{color:#a99aff;font-size:10px;font-weight:800;letter-spacing:1.8px}
+.oa-calendar-header h1{margin:8px 0;font-size:clamp(26px,6vw,36px);line-height:1.1}
+.oa-calendar-header p{max-width:560px;color:#999;font-size:13px;line-height:1.55}
+.oa-calendar-days{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 14px;scrollbar-width:thin}
+.oa-calendar-day{flex:0 0 auto;min-height:38px;padding:8px 13px;border:1px solid rgba(255,255,255,.1);border-radius:999px;background:#171722;color:#aaa;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.oa-calendar-day.active{border-color:#8b78ed;background:rgba(123,104,238,.2);color:#fff}
+.oa-calendar-status{min-height:22px;margin:4px 2px 12px;color:#999;font-size:12px}
+.oa-calendar-retry{margin:0 0 14px;padding:10px 14px;border:1px solid rgba(139,120,237,.45);border-radius:10px;background:#211b37;color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.oa-calendar-group{margin:16px 0 22px}
+.oa-calendar-group h2{margin:0 0 10px;padding:0 2px;color:#e8e4ff;font-size:17px}
+.oa-calendar-card{display:flex;align-items:center;gap:13px;width:100%;min-height:104px;margin:0 0 9px;padding:10px;border:1px solid rgba(255,255,255,.075);border-radius:15px;background:#15151f;color:#fff;text-align:left;cursor:pointer}
+.oa-calendar-card:focus-visible,.oa-calendar-day:focus-visible,.oa-calendar-back:focus-visible,.oa-calendar-retry:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
+.oa-calendar-card:disabled{opacity:.65;cursor:default}
+.oa-calendar-poster{width:58px;height:82px;flex:0 0 58px;object-fit:cover;border-radius:8px;background:#252532}
+.oa-calendar-info{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:6px}
+.oa-calendar-info strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.oa-calendar-episode{color:#c4b8ff;font-size:12px}
+.oa-calendar-time{color:#aaa;font-size:12px;font-variant-numeric:tabular-nums}
+.oa-calendar-empty{padding:28px 16px;border:1px dashed rgba(255,255,255,.12);border-radius:14px;color:#aaa;text-align:center;font-size:13px;line-height:1.5}
+@media(min-width:700px){.oa-calendar-card{max-width:760px}.oa-calendar-poster{width:64px;height:90px;flex-basis:64px}}
+@media(prefers-reduced-motion:reduce){.oa-calendar-shell *{scroll-behavior:auto!important;transition:none!important}}
+</style>
+
 </head>
 <body>
 
@@ -2035,6 +2062,13 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
                 <button type="button" class="oa-home-all" onclick="openOaCollection('upcoming')" id="oa-open-upcoming" aria-label="Все: скоро выйдет"><span>Все</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
             <div class="horizontal-scroll" id="upcoming-list"></div>
+        </section>
+        <section class="content-section" id="section-calendar-link">
+            <div class="section-header">
+                <h2><svg class="icon-inline" style="color:#b69aff;"><use href="#oa-calendar"></use></svg> Расписание серий</h2>
+                <button type="button" class="oa-home-all" onclick="switchTab('calendar')" aria-label="Открыть календарь серий"><span>Открыть</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            <p style="padding:0 20px;color:#999;font-size:13px;line-height:1.5;">Выход новых эпизодов по дням недели. Время показывается по часовому поясу устройства.</p>
         </section>
 
         <section class="content-section" id="section-top-users" style="display: none;">
@@ -2597,6 +2631,21 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         <button class="preview-btn-cancel" onclick="cancelPreview()"><svg><use href="#oa-close"></use></svg></button>
     </div>
     <div class="preview-hint" id="previewHint">Тапни вещь — примерь её вживую до покупки</div>
+
+    <div id="screen-calendar" class="screen" aria-labelledby="oa-calendar-title">
+        <div class="oa-calendar-shell">
+            <button type="button" class="oa-calendar-back" onclick="switchTab('home')">← На главную</button>
+            <header class="oa-calendar-header">
+                <span class="oa-calendar-eyebrow">ONIKAANIME · РАСПИСАНИЕ</span>
+                <h1 id="oa-calendar-title">Календарь серий</h1>
+                <p>Ближайшие выходы эпизодов. Даты и время указаны по часовому поясу устройства.</p>
+            </header>
+            <div id="oa-calendar-days" class="oa-calendar-days" role="group" aria-label="Фильтр по дням"></div>
+            <p id="oa-calendar-status" class="oa-calendar-status" role="status" aria-live="polite">Откройте календарь, чтобы загрузить расписание.</p>
+            <button type="button" id="oa-calendar-retry" class="oa-calendar-retry" onclick="loadOaReleaseCalendar()" hidden>Повторить загрузку</button>
+            <div id="oa-calendar-list" class="oa-calendar-list" aria-live="polite"></div>
+        </div>
+    </div>
 
     <nav class="bottom-nav" aria-label="Основная навигация">
         <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')" aria-current="true"><span class="nav-icon"><svg><use href="#oa-home"></use></svg></span><span class="nav-text">Главная</span></button>
