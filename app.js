@@ -990,7 +990,7 @@ let catalogPage = 1, isCatalogLoading = false, hasMoreCatalog = true, catalogReq
 let currentFilters = { search: '', genre: '', year: '', status: '', sort: 'popularity' };
 let currentMyListFilter = 'all', previousScreen = 'catalog', searchDebounceTimer;
 let currentShopTab = 'banners';
-let isPreviewMode = false, previewItem = null, savedStats = null;
+let isPreviewMode = false, previewItem = null, savedStats = null, previewReturnShopView = 'catalog';
 let currentShopView = 'catalog';
 
 const GENRES = [
@@ -1569,6 +1569,7 @@ function renderEffectParticles(container, effectClass) {
 // ==========================================
 function startPreview(type, item, isOwned = false) {
     if (isPreviewMode || !item) return;
+    previewReturnShopView = currentShopView;
     isPreviewMode = true;
     previewItem = { type, item, isOwned: isOwned === true };
     savedStats = JSON.parse(JSON.stringify(getStats()));
@@ -1691,7 +1692,7 @@ function cancelPreview() {
     savedStats = null;
     document.getElementById('previewBar')?.classList.remove('active');
     switchTab('shop');
-    switchShopView('catalog');
+    switchShopView(previewReturnShopView);
 }
 
 async function executePreview() {
