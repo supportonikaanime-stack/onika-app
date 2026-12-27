@@ -1895,6 +1895,10 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 @media(prefers-reduced-motion:reduce){.oa-calendar-shell *{scroll-behavior:auto!important;transition:none!important}}
 </style>
 
+<style id="oa-for-you-styles">
+.oa-for-you-status{padding:0 20px;color:#999;font-size:12px;line-height:1.5}
+.oa-for-you-retry{margin:0 20px 12px;padding:8px 12px;border:1px solid rgba(139,120,237,.4);border-radius:10px;background:#211b37;color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+</style>
 </head>
 <body>
 
@@ -2019,6 +2023,15 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
                 <button type="button" class="oa-continue-history" onclick="openOaHomeHistory()" aria-label="Все просмотры: открыть историю"><span>Все</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
             <div class="horizontal-scroll oa-continue-list" id="continue-list"></div>
+        </section>
+        <section class="content-section" id="section-for-you" aria-labelledby="oa-for-you-title" hidden>
+            <div class="section-header">
+                <h2 id="oa-for-you-title"><svg class="icon-inline" style="color:#b69aff;"><use href="#oa-sparkles"></use></svg> Для тебя</h2>
+                <button type="button" class="oa-home-all" onclick="oaLoadPersonalRecommendations(true)" aria-label="Обновить персональные рекомендации"><span>Обновить</span></button>
+            </div>
+            <p id="oa-for-you-status" class="oa-for-you-status" role="status" aria-live="polite">Подборка по жанрам из вашего списка.</p>
+            <button type="button" id="oa-for-you-retry" class="oa-for-you-retry" onclick="oaLoadPersonalRecommendations(true)" hidden>Повторить</button>
+            <div class="horizontal-scroll" id="oa-for-you-list"></div>
         </section>
         <section class="content-section" id="section-seasonal">
             <div class="section-header"><h2><svg class="icon-inline" style="color:#fff;"><use href="#oa-calendar"></use></svg> Новинки сезона</h2>
