@@ -399,6 +399,7 @@ function oaUseSession(session) {
         }
         oaRenderContinueHome();
         oaRefreshReminderUI();
+        void oaLoadPersonalRecommendations();
         const detail = document.querySelector('#screen-detail.active .oa-detail-save');
         if (detail?.dataset.animeId) void openAnimeDetail(detail.dataset.animeId, 'detail');
         if (account) {
@@ -1031,6 +1032,7 @@ function switchTab(tabName) {
 
     if (tabName !== 'home') stopSlideShow();
     else { oaRenderContinueHome(); if (heroData.length) startSlideShow(); }
+    if (tabName === 'home') void oaLoadPersonalRecommendations();
     if (tabName === 'calendar') void loadOaReleaseCalendar();
     else oaCalendarRequestController?.abort();
     if (tabName === 'profile') loadProfileData();
@@ -6396,6 +6398,129 @@ function addSwipeSupport(element) {
     }, { passive: true });
 }
 
+
+
+/* ==========================================
+   ПЕРСОНАЛЬНЫЕ РЕКОМЕНДАЦИИ
+   Read-only: uses the signed-in user's existing user_lists rows and cached
+   Shikimori metadata. No new database objects or writes.
+========================================== */
+let oaPersonalRecommendationsRequest = 0;
+let oaPersonalRecommendationsCache = { account: null, updatedAt: 0, items: [] };
+
+function oaPersonalRecommendationGenres(metadata) {
+    const counts = new Map();
+    for (const row of metadata.values()) {
+        const genres = Array.isArray(row?.genres) ? row.genres : [];
+        for (const value of genres) {
+            const label = typeof value === 'string' ? value : (value?.russian || value?.name || '');
+            const genre = GENRES.find(item => item.ru === label || item.name === label);
+            if (!genre) continue;
+            counts.set(genre.ru, (counts.get(genre.ru) || 0) + 1);
+        }
+    }
+    return [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'))
+        .slice(0, 3)
+        .map(([name]) => name);
+}
+
+async function oaLoadPersonalRecommendations(force = false) {
+    const section = document.getElementById('section-for-you');
+    const list = document.getElementById('oa-for-you-list');
+    const status = document.getElementById('oa-for-you-status');
+    const retry = document.getElementById('oa-for-you-retry');
+    if (!section || !list || !status) return;
+    const account = MY_ID;
+    if (!account || !supabaseClient) {
+        section.hidden = true;
+        list.replaceChildren();
+        return;
+    }
+    const cached = oaPersonalRecommendationsCache;
+    if (!force && cached.account === account && cached.items.length &&
+        Date.now() - cached.updatedAt < 15 * 60 * 1000) {
+        section.hidden = false;
+        status.textContent = 'Подборка по жанрам из вашего списка.';
+        renderSectionCards(list, cached.items, 'home');
+        return;
+    }
+    const request = ++oaPersonalRecommendationsRequest;
+    const isCurrent = () => MY_ID === account && request === oaPersonalRecommendationsRequest &&
+        document.getElementById('screen-home')?.classList.contains('active');
+    section.hidden = false;
+    list.innerHTML = Skeletons.cards(4);
+    status.textContent = 'Подбираем аниме по вашему списку…';
+    if (retry) retry.hidden = true;
+    try {
+        const { data: rows, error } = await supabaseClient.from('user_lists')
+            .select('anime_id')
+            .eq('user_id', account)
+            .limit(80);
+        if (!isCurrent()) return;
+        if (error) throw error;
+        const ids = [...new Set((rows || []).map(row => getAnimeShikimoriId({ id: row.anime_id }))
+            .filter(id => /^[1-9]\d{0,14}$/.test(String(id || ''))))];
+        if (!ids.length) {
+            section.hidden = true;
+            list.replaceChildren();
+            return;
+        }
+        const metadata = await getCachedAnimeBatch(ids);
+        if (!isCurrent()) return;
+        const missingMetadataIds = ids.filter(id => !metadata.has(String(id))).slice(0, 16);
+        if (missingMetadataIds.length) {
+            const fallbackRows = await processWithLimit(missingMetadataIds, 4, async id => {
+                try { return await API.getDetails(id); } catch { return null; }
+            });
+            fallbackRows.filter(Boolean).forEach(anime => {
+                const id = String(anime.rawId || anime.shikimoriId || '');
+                if (id) metadata.set(id, { genres: anime.genres || [] });
+            });
+        }
+        if (!isCurrent()) return;
+        const genres = oaPersonalRecommendationGenres(metadata);
+        if (!genres.length) {
+            section.hidden = true;
+            list.replaceChildren();
+            return;
+        }
+        const settled = await Promise.allSettled(genres.slice(0, 2).map(genre =>
+            API.getCatalog(1, 18, { genre, sort: 'popularity' })
+        ));
+        if (!isCurrent()) return;
+        if (settled.every(result => result.status === 'rejected')) throw settled[0].reason || new Error('Recommendation API unavailable');
+        const results = settled.filter(result => result.status === 'fulfilled').flatMap(result => result.value || []);
+        const savedIds = new Set(ids.map(String));
+        const seen = new Set();
+        const recommendations = results.filter(anime => {
+            const id = String(getAnimeShikimoriId(anime) || '');
+            if (!id || savedIds.has(id) || seen.has(id)) return false;
+            seen.add(id);
+            return true;
+        }).slice(0, 10);
+        if (!recommendations.length) {
+            list.replaceChildren();
+            status.textContent = 'Пока нет новых рекомендаций по жанрам из вашего списка.';
+            oaPersonalRecommendationsCache = { account, updatedAt: Date.now(), items: [] };
+            return;
+        }
+        await Promise.race([
+            applyCustomAnimeImagesBatch(recommendations).catch(() => {}),
+            new Promise(resolve => setTimeout(resolve, 1800))
+        ]);
+        if (!isCurrent()) return;
+        oaPersonalRecommendationsCache = { account, updatedAt: Date.now(), items: recommendations };
+        renderSectionCards(list, recommendations, 'home');
+        status.textContent = 'Подборка по жанрам из вашего списка.';
+    } catch (error) {
+        if (!isCurrent()) return;
+        list.replaceChildren();
+        status.textContent = 'Не удалось обновить рекомендации. Попробуйте ещё раз.';
+        if (retry) retry.hidden = false;
+        console.warn('Персональные рекомендации недоступны:', error);
+    }
+}
 
 /* ==========================================
    РАСПИСАНИЕ ВЫХОДА СЕРИЙ
