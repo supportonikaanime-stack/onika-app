@@ -6529,7 +6529,7 @@ function oaRenderReleaseCalendar() {
         empty.className = 'oa-calendar-empty';
         empty.textContent = items.length ? 'На этот день серий не запланировано.' : 'В ближайшие дни расписание пока пустое.';
         list.append(empty);
-        if (status) status.textContent = items.length ? 'Выберите другой день.' : 'Данные расписания получены от Shikimori.';
+        if (status) status.textContent = items.length ? 'Выберите другой день.' : 'Расписание обновлено. Ближайших серий пока нет.';
         return;
     }
     const groups = new Map();
