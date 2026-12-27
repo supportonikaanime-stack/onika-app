@@ -18,16 +18,16 @@ function oaDebug(event, details = {}) {
     if (!oaDebugPanel && document.body) {
         const panel=document.createElement('section');
         panel.id='oa-diagnostic-panel'; panel.setAttribute('role','dialog');
-        panel.style.cssText='position:fixed;inset:8px;z-index:2147483647;display:flex;flex-direction:column;gap:8px;background:#101018;color:#f7f7ff;border:1px solid #7777ff;border-radius:14px;padding:12px;box-shadow:0 12px 40px #000d;font:13px/1.45 ui-monospace,monospace';
+        panel.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;top:auto;height:min(42dvh,360px);max-height:calc(100dvh - 20px);z-index:2147483647;display:flex;flex-direction:column;gap:6px;background:#101018;color:#f7f7ff;border:1px solid #7777ff;border-radius:12px;padding:9px;box-shadow:0 12px 40px #000d;font:11px/1.35 ui-monospace,monospace';
         const header=document.createElement('div'); header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
         const title=document.createElement('strong'); title.textContent='Диагностика OnikaAnime';
         const actions=document.createElement('div'); actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
-        const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:7px 10px;border:1px solid #55557a;border-radius:8px;background:#292943;color:#fff';b.addEventListener('click',fn);return b;};
-        const output=document.createElement('pre'); output.style.cssText='flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:9px;background:#08080d;border-radius:8px';
+        const makeButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:5px 8px;border:1px solid #55557a;border-radius:8px;background:#292943;color:#fff;font:11px/1.2 system-ui,sans-serif';b.addEventListener('click',fn);return b;};
+        const output=document.createElement('pre'); output.style.cssText='flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:7px;background:#08080d;border-radius:8px;font:10px/1.35 ui-monospace,monospace';
         const render=()=>{output.textContent=oaDebugEvents.map(x=>x.time+'  '+x.event+(Object.keys(x.details).length?'\n'+JSON.stringify(x.details):'')).join('\n\n')||'Ожидание событий…';output.scrollTop=output.scrollHeight;};
         const copy=makeButton('Копировать отчёт',async()=>{const report=JSON.stringify({url:location.pathname,createdAt:new Date().toISOString(),events:oaDebugEvents},null,2);try{await navigator.clipboard.writeText(report);copy.textContent='Скопировано';}catch{output.textContent=report;output.focus();}});
         actions.append(copy,makeButton('Очистить',()=>{oaDebugEvents.length=0;render();}),makeButton('Скрыть',()=>panel.remove()));
-        const hint=document.createElement('div');hint.textContent='Выполни вход, открой «Историю просмотров» и главную страницу. Затем нажми «Копировать отчёт».';hint.style.cssText='color:#c7c7df;font:12px/1.4 system-ui,sans-serif';
+        const hint=document.createElement('div');hint.textContent='Выполни вход, открой «Историю просмотров» и главную страницу. Затем нажми «Копировать отчёт».';hint.style.cssText='color:#c7c7df;font:10px/1.3 system-ui,sans-serif';
         header.append(title,actions);panel.append(header,hint,output);document.body.append(panel);oaDebugPanel=panel;panel.oaRender=render;
     }
     oaDebugPanel?.oaRender?.();
