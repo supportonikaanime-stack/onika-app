@@ -1682,24 +1682,20 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 
 
 
+
 <style id="oa-profile-clean-rebuild">
-/* Profile layout v3: clear vertical rhythm, visible global backdrop */
+/* Profile layout v4 */
 #screen-profile {
-  background: transparent !important;
-  position: relative;
-  padding-bottom: calc(118px + env(safe-area-inset-bottom,0px)) !important;
-  overflow-x: clip !important;
+  background:transparent !important;position:relative;
+  padding-bottom:calc(118px + env(safe-area-inset-bottom,0px)) !important;
+  overflow-x:clip !important;
 }
 #screen-profile #profile-banner {
-  position: relative !important;
-  height: clamp(184px,48vw,210px) !important;
-  border-radius: 0 0 24px 24px !important;
-  border: 0 !important;
-  border-bottom: 1px solid rgba(151,111,255,.55) !important;
-  overflow: visible !important;
-  background-position: center 34% !important;
-  box-shadow: 0 12px 30px rgba(0,0,0,.32);
-  isolation: isolate;
+  position:relative !important;height:clamp(184px,48vw,210px) !important;
+  border-radius:0 0 24px 24px !important;border:0 !important;
+  border-bottom:1px solid rgba(151,111,255,.55) !important;
+  overflow:visible !important;background-position:center 34% !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.32);isolation:isolate;
 }
 #screen-profile #profile-banner::after {
   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
@@ -1707,25 +1703,20 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   background:linear-gradient(180deg,rgba(8,6,16,.02) 45%,rgba(8,6,16,.24) 100%);
 }
 #screen-profile #profile-banner > div:first-child {
-  z-index:20 !important;
-  top:max(13px,env(safe-area-inset-top,0px)) !important;
+  z-index:20 !important;top:max(13px,env(safe-area-inset-top,0px)) !important;
   right:15px !important;gap:8px !important;
 }
 #screen-profile #profile-banner > div:first-child button {
-  width:42px !important;height:42px !important;
-  background:rgba(9,7,18,.72) !important;
-  border:1px solid rgba(177,145,255,.28) !important;
-  border-radius:50% !important;
+  width:42px !important;height:42px !important;background:rgba(9,7,18,.72) !important;
+  border:1px solid rgba(177,145,255,.28) !important;border-radius:50% !important;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
 #screen-profile #particle-effect-container {opacity:.08 !important;pointer-events:none}
 #screen-profile #profile-banner > div[style*="bottom: -40px"] {
-  bottom:-37px !important;
-  z-index:25 !important;
+  bottom:-44px !important;z-index:25 !important;
 }
 #screen-profile .avatar-container {
-  width:92px !important;height:92px !important;
-  margin:0 !important;
+  width:96px !important;height:96px !important;margin:0 !important;
   filter:drop-shadow(0 7px 16px rgba(0,0,0,.48));
 }
 #screen-profile .avatar {
@@ -1733,81 +1724,73 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   box-shadow:0 0 0 2px #966cff,0 0 17px rgba(139,92,246,.35) !important;
 }
 #screen-profile .avatar-container > div:last-child {
-  background:linear-gradient(135deg,#9b65ff,#585cff) !important;
-  border-color:#100c1d !important;
+  background:linear-gradient(135deg,#9b65ff,#585cff) !important;border-color:#100c1d !important;
 }
-/* Name and title begin only after the avatar has fully cleared the banner. */
+/* The avatar overlaps the banner by design; the name starts immediately below it. */
 #screen-profile > div:nth-child(2) {
-  position:relative !important;
-  z-index:5 !important;
-  padding:82px 16px 13px !important;
-  background:transparent !important;
-  text-align:center;
+  position:relative !important;z-index:5 !important;
+  padding:60px 16px 13px !important;background:transparent !important;text-align:center;
 }
 #screen-profile #tg-name {
-  display:flex;justify-content:center;align-items:center;
-  margin:0 0 8px !important;
-  font-size:clamp(25px,6.5vw,30px) !important;
-  line-height:1.12 !important;letter-spacing:-.035em;
+  display:flex;justify-content:center;align-items:center;margin:0 0 7px !important;
+  font-size:clamp(25px,6.5vw,30px) !important;line-height:1.12 !important;letter-spacing:-.035em;
 }
 #screen-profile #user-title-container {margin:0 0 12px !important}
 #screen-profile .user-title-display {
-  display:inline-flex;align-items:center;justify-content:center;
-  min-height:29px;padding:4px 14px;
-  border:1px solid rgba(56,216,244,.8);border-radius:999px;
-  color:#58dafa;background:rgba(22,107,151,.10);
-  font-size:11px;font-weight:850;letter-spacing:.055em;
+  display:inline-flex;align-items:center;justify-content:center;min-height:29px;padding:4px 14px;
+  border:1px solid rgba(56,216,244,.8);border-radius:999px;color:#58dafa;
+  background:rgba(22,107,151,.10);font-size:11px;font-weight:850;letter-spacing:.055em;
 }
 #screen-profile .id-container {
-  min-height:40px;padding:7px 13px !important;
-  border:1px solid rgba(154,119,255,.30) !important;
-  border-radius:13px !important;
-  background:rgba(17,13,30,.78) !important;gap:9px !important;
+  min-height:40px;padding:7px 13px !important;border:1px solid rgba(154,119,255,.30) !important;
+  border-radius:13px !important;background:rgba(17,13,30,.78) !important;gap:9px !important;
 }
 #screen-profile .id-container span:first-child {font-size:12px !important;color:#aaa1c2 !important}
 #screen-profile .id-container span:nth-child(2) {font-size:15px !important}
 #screen-profile .id-container svg {color:#9a78ff !important}
-/* XP panel: label row + a real progress track, never a giant filled capsule. */
+/* Rebuilt XP card: compact hierarchy, dedicated progress track. */
 #screen-profile > div:nth-child(3) {padding:0 16px !important}
 #screen-profile .profile-gamification {
-  position:relative !important;
-  display:block !important;
-  box-sizing:border-box !important;
-  height:72px !important;min-height:72px !important;
-  padding:13px 14px 28px !important;
-  border:1px solid rgba(153,108,255,.62) !important;
-  border-radius:17px !important;
-  background:linear-gradient(110deg,rgba(31,21,51,.96),rgba(15,17,39,.96)) !important;
-  box-shadow:0 5px 18px rgba(112,72,255,.13),inset 0 1px rgba(255,255,255,.06) !important;
-  overflow:hidden;
+  position:relative !important;display:flex !important;flex-direction:column !important;
+  justify-content:center !important;gap:13px !important;box-sizing:border-box !important;
+  height:82px !important;min-height:82px !important;padding:13px 15px !important;
+  border:1px solid rgba(153,108,255,.48) !important;border-radius:17px !important;
+  background:linear-gradient(112deg,rgba(34,24,57,.97),rgba(17,20,43,.97)) !important;
+  box-shadow:0 7px 22px rgba(112,72,255,.13),inset 0 1px rgba(255,255,255,.07) !important;
+  overflow:hidden !important;text-align:left;
 }
-#screen-profile .profile-gamification::before {
-  content:"";position:absolute;left:14px;right:14px;bottom:12px;height:7px;
-  border-radius:99px;background:rgba(119,103,170,.24);
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.45);
+#screen-profile .profile-gamification::before,
+#screen-profile .profile-gamification::after {content:none !important;display:none !important}
+#screen-profile .oa-xp-heading {
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
 }
-#screen-profile .profile-gamification > div:last-child {
-  position:relative !important;z-index:4 !important;
-  display:flex !important;justify-content:space-between !important;
-  align-items:center !important;padding:0 !important;
+#screen-profile .oa-xp-level {display:flex;align-items:center;gap:7px;min-width:0}
+#screen-profile .oa-xp-glyph {
+  display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:9px;
+  color:#d5c3ff;font-size:17px;background:rgba(142,101,255,.17);
+  border:1px solid rgba(173,139,255,.24);
 }
-#screen-profile .profile-gamification > div:last-child > div {
-  font-size:13px !important;font-weight:800 !important;text-shadow:none !important;
+#screen-profile .oa-xp-caption {
+  color:#a99fbd;font-size:9px;font-weight:800;letter-spacing:.09em;white-space:nowrap;
 }
-#screen-profile .profile-gamification #user-xp-bar {
-  position:absolute !important;left:14px !important;bottom:12px !important;top:auto !important;
-  height:7px !important;max-width:calc(100% - 28px);
-  border-radius:99px !important;
-  background:linear-gradient(90deg,#8055f4,#35cfee) !important;
-  box-shadow:0 0 10px rgba(87,151,255,.42);
-  z-index:3 !important;
+#screen-profile .oa-xp-level strong {color:#fff;font-size:13px;white-space:nowrap}
+#screen-profile .oa-xp-value {color:#f4f0ff;font-size:12px;font-weight:800;white-space:nowrap}
+#screen-profile .oa-xp-track {
+  position:relative;z-index:1;width:100%;height:7px;border-radius:99px;
+  background:rgba(151,133,197,.20);overflow:hidden;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.4);
+}
+#screen-profile #user-xp-bar {
+  position:relative !important;left:auto !important;top:auto !important;bottom:auto !important;
+  display:block;height:100% !important;max-width:100%;min-width:0;
+  border-radius:99px !important;background:linear-gradient(90deg,#8b5cf6,#35cfee) !important;
+  box-shadow:0 0 12px rgba(102,132,255,.42);transition:width .5s ease !important;
 }
 #screen-profile > div:nth-child(4) {padding:12px 16px 15px !important}
 #screen-profile > div:nth-child(4) > div {gap:8px !important}
 #screen-profile > div:nth-child(4) > div > * {
   min-width:0;min-height:74px;padding:9px 5px !important;
-  border:1px solid rgba(151,119,224,.22) !important;
-  border-radius:15px !important;
+  border:1px solid rgba(151,119,224,.22) !important;border-radius:15px !important;
   background:linear-gradient(145deg,rgba(31,23,49,.92),rgba(16,14,29,.94)) !important;
   box-shadow:inset 0 1px rgba(255,255,255,.045);
 }
@@ -1816,22 +1799,17 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #screen-profile > div:nth-child(4) > button span:first-child {font-size:19px !important}
 #screen-profile > div:nth-child(4) > div > div:last-child,
 #screen-profile > div:nth-child(4) > button span:last-child {color:#b6aec7 !important;font-size:10px !important}
-#screen-profile > div:nth-child(5),
-#screen-profile > div:nth-child(6) {padding:0 16px 14px !important}
-#screen-profile .profile-stat-panel,
-#screen-profile .oa-profile-genre-card {
-  border:1px solid rgba(145,105,235,.40) !important;
-  border-radius:18px !important;
+#screen-profile > div:nth-child(5),#screen-profile > div:nth-child(6) {padding:0 16px 14px !important}
+#screen-profile .profile-stat-panel,#screen-profile .oa-profile-genre-card {
+  border:1px solid rgba(145,105,235,.40) !important;border-radius:18px !important;
   background:rgba(17,13,30,.88) !important;
   box-shadow:0 8px 22px rgba(0,0,0,.20),inset 0 1px rgba(255,255,255,.04) !important;
 }
 #screen-profile .profile-stat-panel {padding:14px !important;margin-top:0 !important}
 #screen-profile .profile-stat-panel > div:first-child {
-  margin-bottom:11px !important;padding-bottom:9px;
-  border-bottom:1px solid rgba(161,132,232,.15);
+  margin-bottom:11px !important;padding-bottom:9px;border-bottom:1px solid rgba(161,132,232,.15);
 }
-#screen-profile .profile-stat-panel h3,
-#screen-profile .oa-profile-genre-card h3 {font-size:17px !important}
+#screen-profile .profile-stat-panel h3,#screen-profile .oa-profile-genre-card h3 {font-size:17px !important}
 #screen-profile .profile-stat-panel > div:first-child button {color:#b6a0ff !important;font-size:12px !important}
 #screen-profile .profile-stat-layout {display:grid !important;grid-template-columns:minmax(0,1fr) 100px;gap:8px !important}
 #screen-profile .profile-stat-layout .stat-list {gap:9px !important;min-width:0}
@@ -1861,9 +1839,8 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #screen-profile .oa-genre-bar {background:linear-gradient(180deg,#38d8f4,#8b5cf6) !important}
 #screen-profile .oa-genre-bar b {background:#211832 !important}
 .bottom-nav {
-  bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;
-  left:12px !important;right:12px !important;width:auto !important;
-  height:68px !important;padding:6px !important;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;left:12px !important;right:12px !important;
+  width:auto !important;height:68px !important;padding:6px !important;
   border:1px solid rgba(150,117,225,.32) !important;border-radius:19px !important;
   background:rgba(12,10,23,.96) !important;box-shadow:0 10px 28px rgba(0,0,0,.48) !important;
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
@@ -2355,11 +2332,17 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         </div>
 
         <div style="padding: 0 20px;">
-            <div onclick="openLevelModal()" class="xp-capsule profile-gamification" style="cursor: pointer;">
-                <div id="user-xp-bar" style="position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, rgba(123,104,238,0.85), rgba(100,149,237,0.85)); z-index: 1; transition: width 0.5s ease; border-radius: 12px;"></div>
-                <div style="position: relative; z-index: 4; display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                    <div style="font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">LVL: <span id="user-level">1</span></div>
-                    <div style="font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);"><span id="user-xp-current">0 / 100 XP</span></div>
+            <div onclick="openLevelModal()" class="xp-capsule profile-gamification" style="cursor: pointer;" role="button" aria-label="Прогресс уровня">
+                <div class="oa-xp-heading">
+                    <div class="oa-xp-level">
+                        <span class="oa-xp-glyph" aria-hidden="true">✦</span>
+                        <span class="oa-xp-caption">МОЙ УРОВЕНЬ</span>
+                        <strong>LVL <span id="user-level">1</span></strong>
+                    </div>
+                    <strong class="oa-xp-value" id="user-xp-current">0 / 100 XP</strong>
+                </div>
+                <div class="oa-xp-track" aria-hidden="true">
+                    <div id="user-xp-bar" style="width:0%;"></div>
                 </div>
             </div>
         </div>
