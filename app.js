@@ -3180,6 +3180,7 @@ function oaRenderContinueHome() {
                 return true;
             }).slice(0, 8);
         oaDebug('continue_render',{rows:rows.length,localProgressCount:Object.keys(oaProgress()).length,signedIn:Boolean(MY_ID)});
+        section.hidden = rows.length === 0;
         list.hidden = !rows.length;
         list.replaceChildren(...rows.map(row => {
             const card = document.createElement('button');
@@ -3229,6 +3230,7 @@ function oaRenderContinueHome() {
     } catch (error) {
         oaDebug('continue_render_failed',{name:error?.name,message:error?.message});
         list.hidden = true;
+        section.hidden = true;
         console.warn('Не удалось показать продолжение просмотра', error);
     }
 }
