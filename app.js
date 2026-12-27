@@ -3300,15 +3300,27 @@ async function oaPlayerProgressAccessToken(account) {
 }
 
 async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
-    const response = await oaApiFetch(BACKEND_URL + '/api/personal/' + path, {
+    const startedAt = Date.now();
+    oaProgressDebug('api_request_begin', {path, origin: (() => { try { return new URL(BACKEND_URL).origin; } catch (_) { return 'invalid'; } })()});
+    let response;
+    try {
+        response = await oaApiFetch(BACKEND_URL + '/api/personal/' + path, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify(body),
         cache: 'no-store',
         credentials: 'omit',
         keepalive
+        });
+    } catch (error) {
+        oaProgressDebug('api_request_failed', {path, elapsedMs: Date.now() - startedAt, name: error?.name, message: error?.message});
+        throw error;
+    }
+    oaProgressDebug('api_headers_received', {path, elapsedMs: Date.now() - startedAt, status: response.status});
+    const data = await response.json().catch(error => {
+        oaProgressDebug('api_json_failed', {path, elapsedMs: Date.now() - startedAt, name: error?.name, message: error?.message});
+        return null;
     });
-    const data = await response.json().catch(() => null);
     oaProgressDebug('api_response', {path, status: response.status, ok: response.ok, error: data?.error, itemCount: Array.isArray(data?.items) ? data.items.length : null});
     if (!response.ok) {
         const error = new Error('Player progress API HTTP ' + response.status);
@@ -3463,7 +3475,9 @@ async function oaSyncPlayerProgress(account = MY_ID) {
     if (MY_ID !== account) return;
 
     const operation = (async () => {
+        oaProgressDebug('pull_token_begin');
         const token = await oaPlayerProgressAccessToken(account);
+        oaProgressDebug('pull_token_result', {available: Boolean(token), accountStillCurrent: MY_ID === account});
         if (!token || MY_ID !== account) return;
         oaProgressDebug('pull_begin');
         const remote = await oaPlayerProgressRequest('player-progress', token, {});
@@ -3532,7 +3546,10 @@ async function oaSyncPlayerProgress(account = MY_ID) {
     try {
         await operation;
     } catch (error) {
-        if (MY_ID === account) console.warn('Не удалось загрузить прогресс с сервера:', error);
+        if (MY_ID === account) {
+            oaProgressDebug('pull_failed', {name: error?.name, message: error?.message, status: error?.status, code: error?.code});
+            console.warn('Не удалось загрузить прогресс с сервера:', error);
+        }
     } finally {
         if (oaProgressPullPromise === operation) {
             oaProgressPullPromise = null;
@@ -3819,7 +3836,11 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     renderRate();
 
     function writeProgress() {
-        if (!sessionStarted || !playbackAccount || MY_ID !== playbackAccount) return;
+        if (!sessionStarted || !playbackAccount || MY_ID !== playbackAccount) {
+            oaProgressDebug('progress_write_skipped', {sessionStarted, hasPlaybackAccount: Boolean(playbackAccount), accountStillCurrent: MY_ID === playbackAccount});
+            return;
+        }
+        oaProgressDebug('progress_write_attempt', {currentTime: Number(video.currentTime) || 0, paused: video.paused});
         const progress = oaProgress();
         const updated = Date.now();
         const total = duration() || Number(saved?.duration) || 0;
