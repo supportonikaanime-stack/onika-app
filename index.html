@@ -1650,6 +1650,35 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 :is(#popular-list,#oa-collection-grid) .popular-card>.oa-age--top-right{padding:4px 7px;border-radius:8px;font-size:11px;line-height:1.1;font-weight:900;pointer-events:none}
 </style>
 
+
+    <style id="oa-backdrop-theme">
+      html { background: #080710; }
+      body {
+        position: relative;
+        isolation: isolate;
+        background: transparent !important;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+          linear-gradient(180deg, rgba(6, 6, 14, .56), rgba(6, 6, 14, .76)),
+          url("https://raw.githubusercontent.com/supportonikaanime-stack/onika-app/main/backdrop.gif");
+        background-position: center center;
+        background-size: cover;
+        background-repeat: no-repeat;
+      }
+      .screen { background: transparent !important; }
+      @media (max-width: 700px) {
+        body::before { background-position: center center; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body::before { background-image: linear-gradient(180deg, rgba(6, 6, 14, .56), rgba(6, 6, 14, .76)), url("https://raw.githubusercontent.com/supportonikaanime-stack/onika-app/main/backdrop.gif"); }
+      }
+    </style>
 </head>
 <body>
 
