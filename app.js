@@ -3006,9 +3006,9 @@ async function startWatching(anime) {
     }
 }
 
-function openAlternativeAnimeSearch(provider) {
+async function openAlternativeAnimeSearch(provider) {
     const anime = currentAnimeForPlayer;
-    if (!anime) return;
+    if (!anime || provider !== 'kinopoisk') return;
     const title = playerText(
         anime.title_ru || anime.russian || anime.title || anime.title_english || anime.english_title || '',
         ''
@@ -3018,17 +3018,47 @@ function openAlternativeAnimeSearch(provider) {
         return;
     }
 
-    const encodedTitle = encodeURIComponent(title);
-    let url = '';
-    if (provider === 'kinopoisk') {
-        url = 'https://www.kinopoisk.ru/index.php?kp_query=' + encodedTitle;
-    } else if (provider === 'deep') {
-        url = 'https://www.google.com/search?q=' + encodeURIComponent('site:deep-ott.com ' + title);
-    } else if (provider === 'amediateka') {
-        url = 'https://www.google.com/search?q=' + encodeURIComponent('site:amediateka.ru ' + title);
+    // Open synchronously to avoid popup blockers while the API request is running.
+    const tab = window.open('about:blank', '_blank');
+    if (!tab) {
+        showToast('Разреши всплывающие окна для открытия Кинопоиска');
+        return;
     }
-    if (!url) return;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    try {
+        const query = new URLSearchParams({ title });
+        const year = getAnimeReleaseYear(anime);
+        if (year) query.set('year', String(year));
+        const response = await oaApiFetch(`${BACKEND_URL}/api/kinopoisk/search?${query}`, {
+            headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        const results = Array.isArray(payload.results) ? payload.results : [];
+        const normalize = value => normalizeAniTitle(value || '');
+        const expected = [anime.title_ru, anime.russian, anime.title, anime.title_english, anime.english_title]
+            .map(normalize).filter(Boolean);
+        const yearValue = Number(year) || null;
+        const ranked = results.map(item => {
+            const names = [item.name, item.alternativeName, item.enName].map(normalize).filter(Boolean);
+            const exact = names.some(name => expected.includes(name));
+            const sameYear = !yearValue || Number(item.year) === yearValue;
+            return { item, score: (exact ? 100 : 0) + (sameYear ? 20 : 0) + (item.type === 'anime' ? 5 : 0) };
+        }).sort((a, b) => b.score - a.score);
+        const best = ranked[0];
+        if (!best || best.score < 100 || (ranked[1] && ranked[1].score === best.score)) {
+            tab.close();
+            showToast('Точное совпадение на Кинопоиске не найдено');
+            return;
+        }
+        const item = best.item;
+        const path = item.isSeries || ['tv-series', 'animated-series'].includes(item.type)
+            ? 'series' : 'film';
+        tab.location.href = `https://www.kinopoisk.ru/${path}/${encodeURIComponent(item.id)}/`;
+    } catch (error) {
+        tab.close();
+        showToast('Не удалось найти аниме на Кинопоиске');
+        console.error('Kinopoisk search failed:', error);
+    }
 }
 
 function renderPlayerSelection() {
