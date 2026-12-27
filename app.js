@@ -6388,9 +6388,56 @@ function oaRank(level, milestoneOnly = false) {
     const rank = OA_XP_MILESTONES.findLast(([n]) => n<=level)?.[2];
     return rank || (milestoneOnly ? '' : LEVEL_TITLES[level-1] || 'Зритель');
 }
+function oaLevelBadgeSVG(level) {
+    const palettes = [
+        ['#a78bfa','#6d28d9','#e9d5ff'],
+        ['#67e8f9','#2563eb','#dbeafe'],
+        ['#c084fc','#7c3aed','#f5d0fe'],
+        ['#fbbf24','#b45309','#fef3c7'],
+        ['#fb7185','#be123c','#ffe4e6'],
+        ['#7dd3fc','#4f46e5','#e0f2fe'],
+        ['#5eead4','#0f766e','#ccfbf1'],
+        ['#fcd34d','#c2410c','#fff7ed'],
+        ['#e879f9','#86198f','#fae8ff'],
+        ['#fff1a8','#a16207','#ffffff']
+    ];
+    const tier = Math.min(9,Math.floor((Math.max(1,Number(level)||1)-1)/10));
+    const [light,dark,shine] = palettes[tier];
+    const id = 'oa-level-gem-gradient';
+    const wings = tier >= 1 ? `
+      <path d="M22 28L8 17L13 31L5 38L22 42L27 35Z" fill="${dark}" stroke="${light}" stroke-width="1.5"/>
+      <path d="M42 28L56 17L51 31L59 38L42 42L37 35Z" fill="${dark}" stroke="${light}" stroke-width="1.5"/>
+      <path d="M20 31L12 25M21 36L12 36M44 31L52 25M43 36L52 36" stroke="${shine}" stroke-width="1.5" stroke-linecap="round"/>
+    ` : `
+      <path d="M23 30L13 23L17 35L23 40M41 30L51 23L47 35L41 40" fill="none" stroke="${light}" stroke-width="2" stroke-linecap="round"/>
+    `;
+    const crown = tier >= 3 ? `<path d="M23 19L19 9L28 15L32 5L36 15L45 9L41 20" fill="${light}" stroke="${shine}" stroke-width="1.5" stroke-linejoin="round"/>` : '';
+    const orbit = tier >= 5 ? `<ellipse cx="32" cy="32" rx="28" ry="12" transform="rotate(-32 32 32)" fill="none" stroke="${light}" stroke-width="1.3" opacity=".8" stroke-dasharray="3 3"/>` : '';
+    const rays = tier >= 7 ? `<g stroke="${shine}" stroke-width="1.7" stroke-linecap="round"><path d="M32 1V6M32 58V63M1 32H6M58 32H63M10 10L14 14M50 50L54 54M54 10L50 14M14 50L10 54"/></g>` : '';
+    return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${shine}"/><stop offset=".48" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
+      ${orbit}${rays}${wings}
+      <circle cx="32" cy="32" r="22" fill="${dark}" fill-opacity=".22" stroke="${light}" stroke-width="${tier>=2?2.4:1.5}"/>
+      ${crown}
+      <path d="M32 10L46 27L32 55L18 27Z" fill="url(#${id})" stroke="${shine}" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M32 10V55L18 27Z" fill="${shine}" fill-opacity=".32"/>
+      <path d="M32 10L46 27L32 31Z" fill="#fff" fill-opacity=".42"/>
+      <path d="M18 27L32 31L46 27M24 39L32 31L40 39" fill="none" stroke="${shine}" stroke-width="1.1" opacity=".85"/>
+      <path class="oa-badge-shine" d="M10 18L12 13L14 18L19 20L14 22L12 27L10 22L5 20Z" fill="${shine}"/>
+      <path d="M49 43L50.5 40L52 43L55 44.5L52 46L50.5 49L49 46L46 44.5Z" fill="${shine}" opacity=".9"/>
+      ${tier>=9?'<circle cx="32" cy="32" r="29" fill="none" stroke="#fff1a8" stroke-width="1.4" opacity=".9"/>':''}
+    </svg>`;
+}
 function oaRenderXP(stats) {
     const {level,progress} = oaLevel(stats.xp);
     setElText('user-level',level);
+    const badge = document.getElementById('user-level-badge');
+    if (badge) {
+        const tier = Math.min(9,Math.floor((level-1)/10));
+        badge.innerHTML = oaLevelBadgeSVG(level);
+        badge.dataset.tier = String(tier);
+        badge.setAttribute('aria-label',`Значок уровня ${level}, ранг ${tier+1} из 10`);
+    }
     setElText('user-xp-current',level===999 ? 'Макс. уровень' : `${progress} / 100 XP`);
     setElWidth('user-xp-bar',`${progress}%`);
     setElText('stat-episodes',stats.episodesWatched || 0);
