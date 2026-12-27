@@ -6195,7 +6195,9 @@ function renderSectionCards(container, items, fromScreen = 'home', { kind, offse
             </div>`;
         }
         if (isSeasonal) {
-            const status = statusLabels[String(anime.status || '').toLowerCase()] || '';
+            const statusKey = String(anime.status || '').toLowerCase();
+            const status = statusLabels[statusKey] || '';
+            const statusClass = statusKey === 'released' ? 'is-released' : statusKey === 'anons' ? 'is-announced' : statusKey === 'ongoing' ? 'is-ongoing' : '';
             const scoreValue = Number(anime.score);
             const rating = Number.isFinite(scoreValue) && scoreValue > 0 ? scoreValue.toFixed(1) : '';
             const voteCount = Number(anime.ratingVotes) || 0;
@@ -6222,7 +6224,7 @@ function renderSectionCards(container, items, fromScreen = 'home', { kind, offse
             }
             return `<div class="card seasonal-card"${cardAccess} onclick="openAnimeDetail('${escapeHTML(anime.id)}', '${fromScreen}')">
                 ${image}
-                <div class="seasonal-card-top">${status ? `<span class="seasonal-status">${escapeHTML(status)}</span>` : '<span></span>'}${ratingLabel ? `<span class="seasonal-rating" title="Оценка${voteCount ? ' · число оценок' : ''}">${ratingLabel}</span>` : ''}</div>
+                <div class="seasonal-card-top">${status ? `<span class="seasonal-status ${statusClass}">${escapeHTML(status)}</span>` : '<span></span>'}${ratingLabel ? `<span class="seasonal-rating" title="Оценка${voteCount ? ' · число оценок' : ''}">${ratingLabel}</span>` : ''}</div>
                 <div class="seasonal-card-info">${airingLabel ? `<div class="seasonal-airing">🕒 ${airingLabel}</div>` : ''}${genres.length ? `<div class="seasonal-genres">${genres.map(g => `<span>${g}</span>`).join('')}</div>` : ''}<div class="seasonal-title">${title}</div><div class="seasonal-meta">${meta} ${oaAgeBadge(anime)}</div></div>
             </div>`;
         }
