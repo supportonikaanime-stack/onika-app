@@ -1654,6 +1654,11 @@ function renderPreviewCard() {
         }
     }
     setElText('preview-name', MY_NAME || 'Гость');
+    const previewTypeNames = { banner: 'БАННЕР ПРОФИЛЯ', title: 'ТИТУЛ', frame: 'РАМКА АВАТАРА', effect: 'ЭФФЕКТ', badge: 'ЗНАЧОК' };
+    const selectedPreviewItem = previewItem?.item;
+    setElText('preview-item-type', previewTypeNames[previewItem?.type] || 'ПРЕДПРОСМОТР');
+    setElText('preview-item-name', selectedPreviewItem?.name || selectedPreviewItem?.title || 'Твой профиль');
+    setElText('preview-item-description', selectedPreviewItem?.description || 'Посмотри, как выбранное оформление будет смотреться в твоём профиле.');
 
     const badgeEl = document.getElementById('preview-badge-img');
     if (badgeEl) {
@@ -1685,25 +1690,8 @@ function cancelPreview() {
     previewItem = null;
     savedStats = null;
     document.getElementById('previewBar')?.classList.remove('active');
-    const returnTab = window.oaPreviewReturnTab || 'shop';
-    window.oaPreviewReturnTab = 'shop';
-    switchTab(returnTab);
-    if (returnTab === 'shop') switchShopView('catalog');
-}
-
-function startProfileTryOn() {
-    if (!oaRequireAccount()) return;
-    window.oaPreviewReturnTab = 'profile';
-    isPreviewMode = true; previewItem = null;
-    savedStats = JSON.parse(JSON.stringify(getStats()));
-    savedStats._active_banner_url = ACTIVE_BANNER_URL; savedStats._active_title_data = ACTIVE_TITLE_DATA;
-    savedStats._active_effect_css = ACTIVE_EFFECT_CSS; savedStats._active_badge_url = ACTIVE_BADGE_URL;
-    savedStats._active_frame_url = ACTIVE_FRAME_URL;
-    renderPreviewCard(); document.getElementById('previewBar')?.classList.remove('active');
-    document.getElementById('preview-btn-buy')?.setAttribute('hidden','');
-    document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
-    document.getElementById('screen-preview')?.classList.add('active');
-    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    switchTab('shop');
+    switchShopView('catalog');
 }
 
 async function executePreview() {
