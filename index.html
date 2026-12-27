@@ -1914,6 +1914,16 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 @media(min-width:560px){.oa-calendar-list{grid-template-columns:repeat(3,minmax(0,1fr))}.oa-calendar-poster{height:150px}.oa-community-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.oa-community-card{align-items:flex-start;flex-direction:column}.oa-community-arrow{align-self:flex-end}}
 @media(prefers-reduced-motion:reduce){.oa-community-card{transition:none}}
 </style>
+<style id="oa-public-profile-polish">
+.oa-public-profile-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:12px 20px 0;padding:8px 13px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.045);color:#d8d5ed;font:600 12px inherit;cursor:pointer}
+.oa-public-profile-back svg{width:17px;height:17px}
+#friend-profile-content h1{letter-spacing:-.4px}
+#friend-profile-content .xp-capsule{overflow:hidden;box-shadow:0 6px 20px rgba(90,80,200,.14)}
+#friend-profile-content .avatar-container .avatar{box-shadow:0 0 0 5px rgba(145,126,255,.1),0 8px 24px rgba(0,0,0,.35)}
+#friend-profile-content .id-container{background:rgba(255,255,255,.035)!important}
+#friend-profile-content [id^="friend-stat-"]{font-variant-numeric:tabular-nums}
+.oa-public-profile-back:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
+</style>
 </head>
 <body>
 
