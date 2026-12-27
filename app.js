@@ -948,7 +948,8 @@ const API = {
     },
     async getCalendar(signal) {
         try {
-            const payload = await this._fetchJson(BACKEND_URL + '/api/calendar', signal);
+            const timezone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
+            const payload = await this._fetchJson(BACKEND_URL + '/api/calendar?timezone=' + encodeURIComponent(timezone), signal);
             if (payload && Array.isArray(payload.items)) return payload.items;
             throw new Error('Unexpected Shikimori calendar response');
         } catch (edgeError) {
@@ -1469,7 +1470,10 @@ async function loadGenreChart(userId, isFriend) {
             const label = document.createElement('div');
             label.className = 'oa-genre-label';
             label.textContent = ruMap[genre] || genre;
-            column.append(bar, label);
+            const countLabel = document.createElement('span');
+            countLabel.className = 'oa-genre-count';
+            countLabel.textContent = String(count);
+            column.append(label, bar, countLabel);
             container.append(column);
         }
     } catch (error) {
@@ -6589,7 +6593,7 @@ function oaRenderReleaseCalendar() {
             card.append(poster, info);
             card.setAttribute('aria-label', title + ', ' + episode.textContent + ', ' + time.textContent);
             if (/^[1-9]\d{0,14}$/.test(id)) card.addEventListener('click', () => openAnimeDetail(id, 'home'));
-            else if (anime.anilist_id && title !== 'Без названия') card.addEventListener('click', () => {
+            else if ((anime.anilist_id || anime.tenrai_id) && title !== 'Без названия') card.addEventListener('click', () => {
                 switchTab('catalog');
                 const input = document.getElementById('search-input');
                 if (input) input.value = title;
@@ -6622,7 +6626,7 @@ async function loadOaReleaseCalendar() {
         const rows = await API_Shikimori.getCalendar(controller.signal);
         if (!Array.isArray(rows)) throw new Error('Calendar API вернул не список');
         if (request !== oaCalendarRequestVersion || !document.getElementById('screen-home')?.classList.contains('active')) return;
-        oaCalendarItems = rows.filter(row => row && row.anime && (row.anime.anilist_id ? !oaShikiHasHentai(row.anime) : oaShikiListed(row.anime)) && oaCalendarEntryDate(row));
+        oaCalendarItems = rows.filter(row => row && row.anime && (row.anime.anilist_id || row.anime.tenrai_id ? !oaShikiHasHentai(row.anime) : oaShikiListed(row.anime)) && oaCalendarEntryDate(row));
         oaCalendarSelectedDay = 'all';
         oaRenderReleaseCalendar();
     } catch (error) {
