@@ -1992,6 +1992,50 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #friend-profile-content .oa-profile-genre-chart{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-height:140px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:13px}
 #friend-profile-content .oa-profile-genre-card p{margin:0;color:#9290a3;font-size:11px;line-height:1.5}
 @media(max-width:380px){#friend-profile-content .profile-stat-layout{gap:8px}#friend-profile-content .profile-stat-chart{width:84px;height:84px;flex-basis:84px}#friend-profile-content .stat-row{font-size:11px}}
+
+/* Public profile: compact spacing and the same XP progress track as the owner profile. */
+#friend-profile-content .oa-public-profile{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#friend-profile-content #friend-profile-banner{height:220px!important;border-radius:0 0 20px 20px!important}
+#friend-profile-content .oa-public-profile .profile-identity{padding:48px 16px 12px!important}
+#friend-profile-content .oa-public-profile .profile-identity h1{font-size:25px!important;margin:0 0 7px!important;line-height:1.12!important}
+#friend-profile-content .oa-public-profile .profile-identity .user-title-display{margin:8px 0 10px!important}
+#friend-profile-content .oa-public-profile .profile-identity .id-container{padding:8px 14px!important}
+#friend-profile-content .oa-public-profile>div[style*="padding:0 20px"]{padding-left:16px!important;padding-right:16px!important}
+#friend-profile-content .oa-public-profile>div[style*="padding:15px 20px"]{padding:9px 16px 12px!important}
+#friend-profile-content .oa-public-profile .xp-capsule.profile-gamification{
+ display:block!important;position:relative!important;min-height:0!important;padding:13px 15px!important;
+ border:1px solid rgba(139,139,250,.32)!important;border-radius:16px!important;
+ background:radial-gradient(circle at 100% 0%,rgba(92,92,246,.22),transparent 42%),linear-gradient(135deg,#18183a,#171522)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.05)!important;overflow:hidden!important
+}
+#friend-profile-content .oa-public-profile .oa-xp-heading{position:relative!important;z-index:2;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 10px!important}
+#friend-profile-content .oa-public-profile .oa-xp-level{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
+#friend-profile-content .oa-public-profile .oa-xp-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:25px!important;height:25px!important;flex:0 0 25px!important;border-radius:8px!important;background:rgba(139,92,246,.17)!important;color:#b9a2ff!important;font-size:16px!important}
+#friend-profile-content .oa-public-profile .oa-xp-caption{color:#a99fbd!important;font-size:10px!important;font-weight:650!important;letter-spacing:.01em!important;white-space:nowrap!important}
+#friend-profile-content .oa-public-profile .oa-xp-level strong{color:#fff!important;font-size:13px!important;font-weight:800!important;white-space:nowrap!important}
+#friend-profile-content .oa-public-profile .oa-xp-value{color:#e8e2f5!important;font-size:12px!important;font-weight:700!important;white-space:nowrap!important}
+#friend-profile-content .oa-public-profile .oa-xp-track{position:relative!important;z-index:1;width:100%!important;height:7px!important;min-height:7px!important;margin:0!important;border-radius:99px!important;background:rgba(151,133,197,.20)!important;overflow:hidden!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.28)!important}
+#friend-profile-content .oa-public-profile #friend-xp-bar{display:block!important;height:100%!important;max-width:100%!important;min-width:0!important;border-radius:99px!important;background:linear-gradient(90deg,#8b5cf6,#35cfee)!important;box-shadow:0 0 7px rgba(102,132,255,.3)!important;transition:width .5s ease!important}
+#friend-profile-content .oa-public-profile-metrics{gap:8px!important}
+#friend-profile-content .profile-stat-tile{min-height:76px!important;padding:9px 5px!important;border-radius:15px!important}
+#friend-profile-content .profile-stat-panel{padding:14px!important}
+#friend-profile-content .profile-panel-heading{margin-bottom:11px!important}
+#friend-profile-content .profile-stat-layout{gap:8px!important}
+#friend-profile-content .stat-list{gap:9px!important}
+#friend-profile-content .profile-stat-footer{gap:8px!important;margin-top:12px!important;padding-top:11px!important}
+#friend-profile-content .oa-profile-genre-card{padding:14px!important}
+#friend-profile-content .oa-profile-genre-card h3{margin:0 0 10px!important;padding-bottom:9px!important;border-bottom:1px solid rgba(161,132,232,.15)}
+#friend-profile-content #friend-genre-chart-container{min-height:0!important;height:auto!important;min-height:0!important;padding:8px 4px 10px!important;margin:0 0 10px!important;align-items:flex-end!important}
+#friend-profile-content #friend-genre-chart-container.is-empty,
+#friend-profile-content #friend-genre-chart-container.is-error,
+#friend-profile-content #friend-genre-chart-container.is-loading{display:flex!important;min-height:44px!important;height:auto!important;align-items:center!important;justify-content:center!important}
+#friend-profile-content #friend-genre-chart-container .oa-genre-empty{max-width:100%;padding:8px 4px!important;color:#b5abc9!important;font-size:12px!important;line-height:1.4!important;text-align:center}
+@media(max-width:380px){
+ #friend-profile-content .oa-public-profile .oa-xp-caption{font-size:9px!important}
+ #friend-profile-content .oa-public-profile .oa-xp-value{font-size:11px!important}
+ #friend-profile-content .profile-stat-chart{width:86px!important;height:86px!important;flex-basis:86px!important}
+}
+
 /* Preview: full profile mockup and clear item information. */
 .oa-preview-screen{min-height:100%;padding-bottom:calc(100px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0,rgba(94,74,190,.18),transparent 42%),#090910!important}
 .oa-preview-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 20px 18px}
