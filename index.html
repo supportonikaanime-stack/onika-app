@@ -1961,7 +1961,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #friend-profile-content #friend-avatar-wrap .oa-public-profile-frame{position:absolute;inset:-10%;z-index:5;width:120%;height:120%;object-fit:contain;pointer-events:none}
 /* Public profiles use the same visual language as the signed-in profile. */
 #friend-profile-content .oa-public-profile{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-#friend-profile-content .oa-public-profile .xp-capsule{min-height:76px;padding:14px 16px;border:1px solid rgba(151,133,255,.38);border-radius:18px;background:linear-gradient(145deg,#211e35,#14131f);box-shadow:0 8px 26px rgba(90,80,200,.14)}
+#friend-profile-content .oa-public-profile .xp-capsule{min-height:53px;padding:9px 12px;border:1px solid rgba(151,133,255,.32);border-radius:14px;background:linear-gradient(145deg,#211e35,#14131f);box-shadow:0 5px 18px rgba(90,80,200,.12)}
 #friend-profile-content .oa-public-profile .oa-xp-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #friend-profile-content .oa-public-profile .oa-xp-level{display:flex;align-items:center;gap:8px;min-width:0}
 #friend-profile-content .oa-public-profile .oa-xp-badge{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(151,133,255,.15);color:#b8aaff;font-size:21px}
@@ -2198,9 +2198,10 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 </style>
 <style id="oa-home-more-and-public-xp-compact-20261227">
 /* Collection actions sit below the horizontal card rail, never on top of cards. */
-#screen-home .oa-home-carousel-wrap{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;min-width:0!important;position:static!important}
-#screen-home .oa-home-carousel-wrap>.horizontal-scroll{width:100%!important;min-width:0!important}
-#screen-home .oa-home-carousel-wrap>.oa-home-more{position:static!important;z-index:auto!important;align-self:flex-end!important;transform:none!important;margin:2px 8px 0 auto!important;min-height:32px!important;height:32px!important;padding:0 10px!important;border:1px solid rgba(151,133,255,.2)!important;border-radius:10px!important;background:rgba(13,12,23,.72)!important;color:#aaa2bd!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;opacity:.92!important}
+#screen-home .oa-home-carousel-wrap{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:12px!important;min-width:0!important;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;position:static!important}
+#screen-home .oa-home-carousel-wrap::-webkit-scrollbar{display:none!important}
+#screen-home .oa-home-carousel-wrap>.card{flex:0 0 auto!important}
+#screen-home .oa-home-carousel-wrap>.oa-home-more{position:relative!important;z-index:1!important;align-self:center!important;flex:0 0 84px!important;transform:none!important;margin:0 14px 0 0!important;min-height:48px!important;height:48px!important;padding:0 10px!important;border:1px solid rgba(151,133,255,.2)!important;border-radius:14px!important;background:rgba(13,12,23,.72)!important;color:#aaa2bd!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important;opacity:.92!important}
 #screen-home .oa-home-carousel-wrap>.oa-home-more:active{transform:scale(.97)!important}
 #screen-home .oa-community-extra[hidden]{display:none!important}
 /* Match the public-profile level emblem to the main profile's generated gem. */
@@ -2208,7 +2209,9 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #friend-profile-content .oa-public-profile .oa-xp-badge svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}
 /* Make both level cards about 30% more translucent without dimming their text. */
 #screen-profile .profile-gamification{background:linear-gradient(112deg,rgba(34,24,57,.68),rgba(17,20,43,.68))!important}
-#friend-profile-content .oa-public-profile .xp-capsule.profile-gamification{background:radial-gradient(circle at 100% 0%,rgba(92,92,246,.16),transparent 42%),linear-gradient(135deg,rgba(24,24,58,.68),rgba(23,21,34,.68))!important}
+#friend-profile-content .oa-public-profile .xp-capsule.profile-gamification{min-height:53px!important;padding:9px 12px!important;background:radial-gradient(circle at 100% 0%,rgba(92,92,246,.12),transparent 42%),linear-gradient(135deg,rgba(24,24,58,.68),rgba(23,21,34,.68))!important}
+#friend-profile-content .oa-public-profile .oa-xp-badge{width:22px!important;height:22px!important;flex:0 0 22px!important}
+#friend-profile-content .oa-public-profile .oa-xp-track{height:5px!important;margin-top:8px!important}
 </style>
 </head>
 <body>
@@ -2338,19 +2341,16 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         </section>
         <section class="content-section" id="section-seasonal">
     <div class="section-header"><div class="oa-home-section-copy"><h2><svg class="icon-inline" style="color:#fff;"><use href="#oa-calendar"></use></svg> Новинки сезона</h2><p>Свежие премьеры текущего аниме-сезона.</p></div><span class="oa-section-tag">СЕЗОННЫЕ ПРЕМЬЕРЫ</span></div>
-    <div class="oa-home-carousel-wrap"><div class="horizontal-scroll" id="seasonal-list"></div><button type="button" class="oa-home-more" onclick="openOaCollection('seasonal')" aria-label="Ещё новинки сезона">Ещё ›</button></div>
+    <div class="horizontal-scroll oa-home-carousel-wrap" id="seasonal-list"></div>
 </section>
 <section class="content-section" id="section-popular">
     <div class="section-header"><div class="oa-home-section-copy"><h2><svg class="icon-inline" style="color:#ff8a65;"><use href="#oa-fire"></use></svg> Популярное сейчас</h2><p>Аниме, которое чаще выбирают зрители.</p></div><span class="oa-section-tag">В ТРЕНДЕ</span></div>
-    <div class="oa-home-carousel-wrap"><div class="horizontal-scroll" id="popular-list"></div><button type="button" class="oa-home-more" onclick="openOaCollection('popular')" aria-label="Ещё популярное аниме">Ещё ›</button></div>
+    <div class="horizontal-scroll oa-home-carousel-wrap" id="popular-list"></div>
 </section>
-<section class="content-section oa-home-calendar" id="section-home-calendar">
-            <div class="section-header"><div class="oa-home-section-copy"><span class="oa-section-kicker">РАСПИСАНИЕ ПРЕМЬЕР</span><h2><svg class="icon-inline"><use href="#oa-calendar"></use></svg> Анонсы</h2><p class="oa-home-calendar-note">Расписание ближайших эпизодов с учётом времени твоего устройства.</p></div><span class="oa-live-pill"><i></i> Ближайшие</span></div>
-            <div id="oa-home-calendar-days" class="oa-calendar-days" role="group" aria-label="Фильтр по дням"></div>
-            <p id="oa-home-calendar-status" class="oa-calendar-status" role="status" aria-live="polite">Загружаем расписание…</p>
-            <button type="button" id="oa-home-calendar-retry" class="oa-calendar-retry" hidden>Повторить загрузку</button>
-            <div id="oa-home-calendar-list" class="oa-calendar-list" aria-live="polite"></div><button type="button" id="oa-home-calendar-more" class="oa-home-more" onclick="oaShowMoreCalendar()" hidden>Ещё ›</button>
-        </section>
+<section class="content-section" id="section-announced">
+    <div class="section-header"><div class="oa-home-section-copy"><h2><svg class="icon-inline"><use href="#oa-calendar"></use></svg> Анонсы</h2><p>Аниме, официально анонсированное к выходу.</p></div><span class="oa-section-tag">СКОРО ВЫЙДУТ</span></div>
+    <div class="horizontal-scroll oa-home-carousel-wrap" id="announced-list"></div>
+</section>
 
         <section class="content-section oa-community" id="section-socials">
             <div class="section-header"><div class="oa-home-section-copy"><span class="oa-section-kicker">ONIKAANIME · COMMUNITY</span><h2><svg class="icon-inline"><use href="#oa-planet"></use></svg> Наши сообщества</h2><p>Общайся, следи за новостями и участвуй в жизни проекта.</p></div><span class="oa-section-tag">МЫ НА СВЯЗИ</span></div>
