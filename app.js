@@ -13,6 +13,11 @@ try {
 }
 
 let MY_ID = null, MY_PUBLIC_ID = null, MY_NAME = 'Гость', MY_PHOTO_URL = '';
+// Player startup waits until Supabase has restored the persisted session.
+let oaAuthReady = false;
+let oaAuthReadyResolve;
+let oaAuthReadyPromise = new Promise(resolve => { oaAuthReadyResolve = resolve; });
+let oaPlayerOpenRequest = 0;
 const OA_PUBLIC_USER_FIELDS = 'id,public_id,name,avatar_url,xp,coins,minutes_watched,episodes_watched,days_streak,unlocked_achievements,last_watched,active_banner,active_title,active_effect,active_badge,active_frame,created_at,updated_at';
 let ACTIVE_BANNER_URL = '', ACTIVE_TITLE_DATA = null, ACTIVE_EFFECT_CSS = '', ACTIVE_BADGE_URL = '', ACTIVE_FRAME_URL = '';
 let PENDING_VERIFY_EMAIL = '';
@@ -375,11 +380,34 @@ async function oaLoadAccountProfile(account) {
     } catch (error) { console.error(error); }
     if (account === MY_ID) await loadProfileData().catch(error => console.error(error));
 }
-function initAuth() {
-    if (!supabaseClient) return;
+async function initAuth() {
+    if (!supabaseClient) {
+        oaAuthReady = true;
+        oaAuthReadyResolve();
+        return;
+    }
     supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) oaUseSession(session);
+        if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) {
+            oaUseSession(session);
+            if (event === 'INITIAL_SESSION' && !oaAuthReady) {
+                oaAuthReady = true;
+                oaAuthReadyResolve();
+            }
+        }
     });
+    // Explicitly await persisted-session restoration as a fallback for browsers
+    // where the first auth callback is delayed while the player UI is already usable.
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (!error && !oaAuthReady) oaUseSession(data?.session || null);
+    } catch (error) {
+        console.warn('Не удалось восстановить сессию перед запуском плеера:', error);
+    } finally {
+        if (!oaAuthReady) {
+            oaAuthReady = true;
+            oaAuthReadyResolve();
+        }
+    }
 }
 async function signOut() {
     if (!supabaseClient || !MY_ID) return;
@@ -3702,6 +3730,15 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
 }
 
 function openAniLibertyPlayer(streams, ordinal, episode, autoplay = false, options = {}) {
+    if (!oaAuthReady) {
+        const requestId = ++oaPlayerOpenRequest;
+        const queuedStreams = Array.isArray(streams) ? [...streams] : streams;
+        void oaAuthReadyPromise.then(() => {
+            if (requestId === oaPlayerOpenRequest) openAniLibertyPlayer(queuedStreams, ordinal, episode, autoplay, options);
+        });
+        return;
+    }
+    oaPlayerOpenRequest++;
     streams = (Array.isArray(streams) ? streams : [streams]).filter(stream => stream?.url);
     if (!streams.length) { showToast('Для серии не найдена ссылка на видео'); return; }
     const stage = document.getElementById('watch-player-container');
