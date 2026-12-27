@@ -947,20 +947,18 @@ const API = {
         return { hero, seasonal, popular, upcoming, errors: payload.errors || [] };
     },
     async getCalendar(signal) {
+        // Shikimori calendar is the source of truth. Query it through the existing
+        // public API proxy first, then use the dedicated edge endpoint only on failure.
         try {
+            const fresh = await this.request('calendar?censored=true', signal);
+            if (!Array.isArray(fresh)) throw new Error('Unexpected Shikimori calendar response');
+            return fresh;
+        } catch (apiError) {
+            if (signal?.aborted) throw apiError;
             const timezone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
-            const payload = await this._fetchJson(BACKEND_URL + '/api/calendar?timezone=' + encodeURIComponent(timezone), signal);
-            if (payload && Array.isArray(payload.items)) return payload.items;
-            throw new Error('Unexpected Shikimori calendar response');
-        } catch (edgeError) {
-            if (signal?.aborted) throw edgeError;
-            try {
-                const fallback = await this.request('calendar?censored=true', signal);
-                if (Array.isArray(fallback)) return fallback;
-            } catch (fallbackError) {
-                console.warn('Оба маршрута календаря недоступны:', edgeError, fallbackError);
-            }
-            throw edgeError;
+            const fallback = await this._fetchJson(BACKEND_URL + '/api/calendar?timezone=' + encodeURIComponent(timezone), signal);
+            if (fallback && Array.isArray(fallback.items)) return fallback.items;
+            throw apiError;
         }
     },
     async getRandom(limit = 5, signal) {
