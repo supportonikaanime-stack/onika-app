@@ -3206,18 +3206,6 @@ function oaSaved(key) { return oaProgress()[key]; }
 // remains responsible for row ownership.
 const OA_PROGRESS_SYNC_BATCH_SIZE = 12;
 
-function oaProgressValidationErrors(row) {
-    if (!row || typeof row !== 'object') return ['row_not_object'];
-    const errors = [];
-    if (!/^(?:shikimori_)?[1-9]\d{0,14}$/.test(String(row.animeId ?? ''))) errors.push('animeId_invalid');
-    if (!/^[a-zA-Z0-9_.-]{1,180}$/.test(String(row.releaseKey ?? ''))) errors.push('releaseKey_invalid');
-    if (!/^\d{1,6}(?:\.\d{1,6})?$/.test(String(row.ordinal ?? ''))) errors.push('ordinal_invalid');
-    if (!Number.isSafeInteger(row.updated) || row.updated <= 0) errors.push('updated_invalid');
-    if (!Number.isFinite(row.position) || row.position < 0 || row.position > 86400) errors.push('position_invalid');
-    if (!Number.isFinite(row.duration) || row.duration < 0 || row.duration > 86400) errors.push('duration_invalid');
-    if (typeof row.done !== 'boolean') errors.push('done_invalid');
-    return errors;
-}
 const OA_PROGRESS_SYNC_DEBOUNCE_MS = 900;
 const OA_PROGRESS_SYNC_POLL_MS = 5000;
 const OA_PROGRESS_SYNC_MAX_RETRY_MS = 30000;
@@ -3290,8 +3278,10 @@ async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
         error.status = response.status;
         throw error;
     }
-    return data || {};
+    if (!data || typeof data !== 'object') throw new Error('Invalid player progress response');
+    return data;
 }
+
 function oaSchedulePlayerProgressSync(account, delay = OA_PROGRESS_SYNC_DEBOUNCE_MS, keepalive = false) {
     if (!account || MY_ID !== account) return;
     oaProgressSyncKeepalive = oaProgressSyncKeepalive || keepalive;
@@ -3303,13 +3293,9 @@ function oaSchedulePlayerProgressSync(account, delay = OA_PROGRESS_SYNC_DEBOUNCE
 }
 
 function oaQueuePlayerProgressSync(account, row) {
-    if (MY_ID !== account) { return; }
-    const validationErrors = oaProgressValidationErrors(row);
-    if (validationErrors.length) {
-        return;
-    }
+    if (MY_ID !== account || !oaProgressIsSyncable(row)) return;
     const key = oaProgressSyncKey(row);
-    if (!key) { return; }
+    if (!key) return;
     oaPendingPlayerProgress(account).set(key, { ...row });
     oaSchedulePlayerProgressSync(account);
 }
@@ -3455,8 +3441,7 @@ async function oaSyncPlayerProgress(account = MY_ID) {
 
         const pending = oaPendingPlayerProgress(account);
         const localRowsToUpload = [];
-        const localRowsAfterPull = Object.entries(oaProgress());
-        for (const [storageKey, row] of localRowsAfterPull) {
+        for (const [storageKey, row] of Object.entries(oaProgress())) {
             const key = oaProgressSyncKey(row);
             if (!key) {
                 merged.set(storageKey, { row, stamp: Number(row?.updated) || 0 });
