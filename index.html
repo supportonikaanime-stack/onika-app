@@ -2264,7 +2264,11 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #friend-profile-content .oa-public-profile .oa-xp-badge{width:26px!important;height:26px!important;flex:0 0 26px!important}
 #friend-profile-content .oa-public-profile .oa-xp-track{height:5px!important;margin-top:8px!important}
  /* Lift the XP progress track within the own-profile level capsule without changing capsule dimensions. */
-#screen-profile .oa-xp-track{transform:translateY(-8px)!important}
+/* Removed the visual-only XP track offset; use a balanced two-row layout below. */
+/* Final balanced layout for the signed-in profile XP capsule. Keep the existing capsule and emblem sizes; reserve exact space for both rows. */
+#screen-profile .profile-gamification{height:54px!important;min-height:54px!important;box-sizing:border-box!important;padding:5px 12px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important}
+#screen-profile .oa-xp-heading{height:30px!important;min-height:30px!important;flex:0 0 30px!important;margin:0!important;line-height:30px!important;align-items:center!important}
+#screen-profile .oa-xp-track{height:7px!important;min-height:7px!important;flex:0 0 7px!important;width:100%!important;margin:0!important;transform:none!important;align-self:stretch!important}
 </style>
 </head>
 <body>
