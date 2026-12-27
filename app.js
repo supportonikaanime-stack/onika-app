@@ -5934,6 +5934,11 @@ async function loadTopUsers() {
                 <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:5px;min-width:0;"><h3 style="color:${index === 0 ? '#b5b5fd' : 'var(--text)'};font-size:13px;margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(user.name || 'Игрок')}</h3>${user.active_badge && !user.active_title ? '' : ''}</div>${renderUserDetails(user)}</div>
             </div>`;
         }).join('');
+        [...container.children].forEach((row, index) => {
+            row.setAttribute('role', 'link'); row.tabIndex = 0;
+            row.setAttribute('aria-label', 'Место ' + (index + 1) + '. Открыть профиль ' + (visibleUsers[index]?.name || 'Игрок'));
+            row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); row.click(); } });
+        });
 
         if (selfContainer) {
             if (MY_ID && me) {
