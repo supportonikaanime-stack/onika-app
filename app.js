@@ -375,11 +375,36 @@ async function oaLoadAccountProfile(account) {
     } catch (error) { console.error(error); }
     if (account === MY_ID) await loadProfileData().catch(error => console.error(error));
 }
+let oaAuthListener = null;
+let oaAuthInitPromise = null;
 function initAuth() {
-    if (!supabaseClient) return;
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-        if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) oaUseSession(session);
+    if (!supabaseClient) {
+        showAuthError('Не удалось подключиться к сервису авторизации. Обновите страницу и попробуйте снова.');
+        return Promise.resolve(null);
+    }
+    if (oaAuthInitPromise) return oaAuthInitPromise;
+
+    // Subscribe before reading the session so sign-in events cannot be missed.
+    oaAuthListener = supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) {
+            oaUseSession(session);
+        }
     });
+
+    oaAuthInitPromise = supabaseClient.auth.getSession()
+        .then(({ data, error }) => {
+            if (error) throw error;
+            // The auth event normally restores this first. This is a safe fallback
+            // for delayed INITIAL_SESSION delivery; oaUseSession ignores duplicates.
+            oaUseSession(data?.session || null);
+            return data?.session || null;
+        })
+        .catch(error => {
+            console.error('Не удалось восстановить сессию Supabase:', error);
+            showAuthError('Не удалось восстановить сессию. Проверьте подключение и обновите страницу.');
+            return null;
+        });
+    return oaAuthInitPromise;
 }
 async function signOut() {
     if (!supabaseClient || !MY_ID) return;
