@@ -2604,38 +2604,35 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         </div>
     </div>
 
-    <div id="screen-preview" class="screen" style="background: var(--bg);">
-        <header class="profile-header" style="padding-bottom: 10px;">
-            <h1>Примерка</h1>
-            <button onclick="cancelPreview()" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                <svg style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-close"></use></svg>
-            </button>
-        </header>
-        
-        <div style="padding: 0;">
-            <div id="preview-banner" style="position: relative; width: 100%; height: 280px; background: linear-gradient(180deg, #2a2a3e 0%, #14141f 100%); background-size: cover; background-position: center; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;">
-                <div class="effect-container" id="preview-particle-container" style="border-radius: 0 0 24px 24px;"></div>
-                <div style="position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%); z-index: 10;">
-                    <div class="avatar-container" id="preview-avatar-wrap" style="position: relative; width: 110px; height: 110px; margin: 0;">
-                        <div class="avatar" id="preview-avatar" style="width: 100%; height: 100%; border-radius: 50%; background: #222; border: 4px solid #14141f; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: bold; overflow: hidden; position: relative; z-index: 2;">
-                            <span>?</span>
-                        </div>
+    <div id="screen-preview" class="screen oa-preview-screen">
+    <header class="oa-preview-header">
+        <div><span class="oa-preview-kicker">ONIKAANIME · ПРИМЕРКА</span><h1>Предпросмотр образа</h1><p>Посмотри, как предмет будет выглядеть в твоём профиле.</p></div>
+        <button type="button" class="oa-preview-close" onclick="cancelPreview()" aria-label="Закрыть примерку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="oa-preview-content">
+        <div class="oa-preview-item-info">
+            <span class="oa-preview-item-type" id="preview-item-type">ПРЕДМЕТ</span>
+            <h2 id="preview-item-name">Твой профиль</h2>
+            <p id="preview-item-description">Так будет выглядеть выбранное оформление.</p>
+        </div>
+        <article class="oa-preview-profile-card" aria-label="Предпросмотр профиля">
+            <div id="preview-banner" class="oa-preview-banner">
+                <div class="effect-container" id="preview-particle-container"></div>
+                <div class="oa-preview-avatar-position">
+                    <div class="avatar-container" id="preview-avatar-wrap">
+                        <div class="avatar" id="preview-avatar"><span>?</span></div>
                     </div>
                 </div>
             </div>
-
-            <div style="padding: 55px 20px 20px 20px; text-align: center; position: relative; z-index: 5;">
-                <h1 id="preview-name" style="font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 8px; line-height: 1.1; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    Гость
-                    <img id="preview-badge-img" class="user-badge-icon" style="display: none; width: 24px; height: 24px; object-fit: contain;" alt="badge">
-                </h1>
-                
-                <div id="preview-title-container" style="display: none; margin-bottom: 15px;">
-                    <div class="user-title-display" id="preview-active-title"></div>
-                </div>
+            <div class="oa-preview-profile-body">
+                <h3 id="preview-name">Гость<img id="preview-badge-img" class="user-badge-icon" alt="Значок" hidden></h3>
+                <div id="preview-title-container" hidden><div class="user-title-display" id="preview-active-title"></div></div>
+                <div class="oa-preview-profile-caption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.5 8.5 20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg> Твой профиль после применения предмета</div>
             </div>
-        </div>
+        </article>
+        <div class="oa-preview-tip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Это только примерка. Изменения применятся после нажатия кнопки внизу.</span></div>
     </div>
+</div>
 
     <div class="modal-overlay" id="levelModal" onclick="closeModal('levelModal')">
         <div class="modal-content" onclick="event.stopPropagation()">
