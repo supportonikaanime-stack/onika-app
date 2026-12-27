@@ -47,6 +47,34 @@
         #app-preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
         @keyframes preloaderSpin { to { transform: rotate(360deg); } }
         @keyframes preloaderShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        @keyframes oaLoaderFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+        @keyframes oaLoaderGlow { 0%,100% { opacity:.62; filter:drop-shadow(0 0 10px rgba(169,115,255,.35)); } 50% { opacity:1; filter:drop-shadow(0 0 24px rgba(169,115,255,.8)); } }
+        @keyframes oaLoaderProgress { 0% { width:8%; transform:translateX(0); } 55% { width:68%; transform:translateX(0); } 100% { width:38%; transform:translateX(165%); } }
+        @keyframes oaLoaderDots { 0%,20% { content:""; } 45% { content:"."; } 70% { content:".."; } 100% { content:"..."; } }
+        @keyframes oaPetalFall { 0% { transform:translate3d(0,-12vh,0) rotate(0); opacity:0; } 12% { opacity:.85; } 85% { opacity:.65; } 100% { transform:translate3d(70px,112vh,0) rotate(440deg); opacity:0; } }
+        #app-preloader { isolation:isolate; overflow:hidden; background:radial-gradient(ellipse at 50% 42%,rgba(75,42,128,.34),transparent 52%),radial-gradient(ellipse at 15% 90%,rgba(86,45,145,.18),transparent 38%),linear-gradient(180deg,#100b20 0%,#080711 58%,#05050b 100%)!important; }
+        .oa-loader-stars{position:absolute;inset:0;z-index:-1;opacity:.5;background-image:radial-gradient(2px 2px at 12% 18%,#d9b8ff 50%,transparent 100%),radial-gradient(1px 1px at 78% 24%,#fff 50%,transparent 100%),radial-gradient(2px 2px at 88% 72%,#b58aff 50%,transparent 100%),radial-gradient(1px 1px at 28% 80%,#fff 50%,transparent 100%);background-size:190px 190px,230px 230px,270px 270px,160px 160px;animation:oaStarDrift 24s linear infinite}
+        @keyframes oaStarDrift{to{background-position:190px 190px,-230px 230px,270px -270px,-160px 160px}}
+        .oa-loader-brand{display:flex;flex-direction:column;align-items:center;padding:24px 20px 30px;animation:oaLoaderFloat 4.2s ease-in-out infinite}
+        .oa-loader-mark{width:116px;height:116px;display:grid;place-items:center;margin-bottom:16px;animation:oaLoaderGlow 3s ease-in-out infinite}
+        .oa-loader-mark img{width:100%;height:100%;object-fit:contain}
+        .oa-loader-wordmark{font-size:clamp(30px,8vw,40px);font-weight:900;letter-spacing:-1.6px;color:#f7f1ff;text-shadow:0 0 22px rgba(171,116,255,.3)}
+        .oa-loader-wordmark span{background:linear-gradient(100deg,#c7a2ff,#8e67ed 55%,#e0b5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .oa-loader-caption{margin-top:7px;color:#a89bbd;font-size:9px;font-weight:700;letter-spacing:3px}
+        .oa-loader-progress{width:min(76vw,310px);margin-top:16px;text-align:center}
+        .oa-loader-message{margin-bottom:13px;color:#c4b8d5;font-size:13px;letter-spacing:.3px}
+        .oa-loader-dots{display:inline-block;width:16px;text-align:left}
+        .oa-loader-track{height:6px;border-radius:99px;background:rgba(186,157,231,.15);border:1px solid rgba(190,151,255,.28);overflow:hidden;box-shadow:0 0 18px rgba(140,90,230,.12)}
+        .oa-loader-track span{display:block;width:45%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7851d8,#c18bff,#65c9e8);box-shadow:0 0 14px rgba(179,122,255,.8);animation:oaLoaderProgress 2.1s cubic-bezier(.45,.05,.55,.95) infinite}
+        .oa-loader-petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+        .oa-loader-petals i{position:absolute;top:-18px;left:var(--x);width:8px;height:12px;border-radius:80% 10% 80% 10%;background:linear-gradient(135deg,#f3c5ff,#9d6ce8);opacity:0;animation:oaPetalFall var(--duration) linear infinite;animation-delay:var(--delay)}
+        .oa-loader-petals i:nth-child(1){--x:12%;--duration:8s;--delay:-2s}
+        .oa-loader-petals i:nth-child(2){--x:29%;--duration:10s;--delay:-7s}
+        .oa-loader-petals i:nth-child(3){--x:48%;--duration:9s;--delay:-4s}
+        .oa-loader-petals i:nth-child(4){--x:68%;--duration:11s;--delay:-8s}
+        .oa-loader-petals i:nth-child(5){--x:83%;--duration:8.5s;--delay:-5s}
+        .oa-loader-petals i:nth-child(6){--x:94%;--duration:10.5s;--delay:-1s}
+        @media(prefers-reduced-motion:reduce){.oa-loader-brand,.oa-loader-mark,.oa-loader-stars,.oa-loader-track span,.oa-loader-petals i{animation:none!important}.oa-loader-track span{width:58%!important}}
 
         .xp-capsule {
             position: relative;
@@ -2232,22 +2260,25 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-card-status.is-released{color:#57966d!important}
 .oa-card-status.is-announced{color:#b85b65!important}
 .oa-card-status.is-ongoing{color:#c39a43!important}
-#friend-profile-content .oa-public-profile .oa-xp-badge{width:22px!important;height:22px!important;flex:0 0 22px!important}
+#friend-profile-content .oa-public-profile .oa-xp-badge{width:26px!important;height:26px!important;flex:0 0 26px!important}
 #friend-profile-content .oa-public-profile .oa-xp-track{height:5px!important;margin-top:8px!important}
 </style>
 </head>
 <body>
 
-    <!-- PRELOADER -->
-    <div id="app-preloader">
-        <div style="position: relative; width: 90px; height: 90px; margin-bottom: 24px;">
-            <div style="position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(91,91,255,0.15);"></div>
-            <div style="position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; border-top-color: #5b5bff; border-right-color: #4a4aff; animation: preloaderSpin 1s linear infinite;"></div>
-            <div style="position: absolute; inset: 18px; border-radius: 50%; border: 2px solid transparent; border-bottom-color: #6495ED; animation: preloaderSpin 1.4s linear infinite reverse;"></div>
-            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; background: linear-gradient(90deg, #5b5bff, #4a4aff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">OA</div>
+    <!-- ONIKAANIME BRAND LOADER -->
+    <div id="app-preloader" role="status" aria-label="Загрузка OnikaAnime">
+        <div class="oa-loader-stars" aria-hidden="true"></div>
+        <div class="oa-loader-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="oa-loader-brand">
+            <div class="oa-loader-mark"><img src="./onika-icon.svg" alt="" width="112" height="112"></div>
+            <div class="oa-loader-wordmark">Onika<span>Anime</span></div>
+            <div class="oa-loader-caption">АНИМЕ · КАТАЛОГ · ОНЛАЙН</div>
         </div>
-        <div style="font-size: 22px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(90deg, #5b5bff, #4a4aff, #5b5bff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: preloaderShimmer 2s linear infinite; margin-bottom: 10px;">OnikaAnime</div>
-        <div style="font-size: 12px; color: #888; letter-spacing: 2px; text-transform: uppercase;">Загрузка...</div>
+        <div class="oa-loader-progress">
+            <div class="oa-loader-message">Загружаем твою коллекцию<span class="oa-loader-dots">...</span></div>
+            <div class="oa-loader-track"><span></span></div>
+        </div>
     </div>
 
     <canvas id="bg-canvas"></canvas>
