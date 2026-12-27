@@ -1,0 +1,24 @@
+{
+  "name": "OnikaAnime",
+  "short_name": "Onika",
+  "description": "Аниме, серии и история просмотра",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#0a0a0f",
+  "theme_color": "#5b5bff",
+  "icons": [
+    {
+      "src": "./onika-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
