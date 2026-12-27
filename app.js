@@ -3275,33 +3275,23 @@ async function oaPlayerProgressAccessToken(account) {
 }
 
 async function oaPlayerProgressRequest(path, token, body, keepalive = false) {
-    const startedAt = Date.now();
-    let response;
-    try {
-        response = await oaApiFetch(BACKEND_URL + '/api/personal/' + path, {
+    const response = await oaApiFetch(BACKEND_URL + '/api/personal/' + path, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify(body),
         cache: 'no-store',
         credentials: 'omit',
         keepalive
-        });
-    } catch (error) {
-        throw error;
-    }
-    const data = await response.json().catch(error => {
-        return null;
     });
+    const data = await response.json().catch(() => null);
     if (!response.ok) {
         const error = new Error('Player progress API HTTP ' + response.status);
         error.code = typeof data?.error === 'string' ? data.error : String(response.status);
         error.status = response.status;
         throw error;
     }
-    if (!data || typeof data !== 'object') throw new Error('Invalid player progress response');
-    return data;
+    return data || {};
 }
-
 function oaSchedulePlayerProgressSync(account, delay = OA_PROGRESS_SYNC_DEBOUNCE_MS, keepalive = false) {
     if (!account || MY_ID !== account) return;
     oaProgressSyncKeepalive = oaProgressSyncKeepalive || keepalive;
@@ -3441,7 +3431,6 @@ async function oaSyncPlayerProgress(account = MY_ID) {
     const operation = (async () => {
         const token = await oaPlayerProgressAccessToken(account);
         if (!token || MY_ID !== account) return;
-        const localBeforePull = Object.values(oaProgress()).filter(oaProgressIsSyncable);
         const remote = await oaPlayerProgressRequest('player-progress', token, {});
         if (MY_ID !== account) return;
 
@@ -3475,8 +3464,6 @@ async function oaSyncPlayerProgress(account = MY_ID) {
             }
             const localStamp = Number(row.updated) || 0;
             const serverRow = merged.get(key);
-            if (serverRow) {
-            }
             if (!serverRow || localStamp > serverRow.stamp) {
                 merged.set(key, { row, stamp: localStamp });
                 remoteKeys.delete(key);
@@ -3788,7 +3775,6 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             latestProgressStamp = updated;
             const rows = Object.entries(progress).sort((x,y) => y[1].updated - x[1].updated);
             oaWritePersonal(OA_PLAYER_PROGRESS,Object.fromEntries(rows.slice(0,600)));
-            const persisted = oaProgress()[key];
             oaQueuePlayerProgressSync(playbackAccount, progress[key]);
             lastSaved = Date.now();
             flushPlaybackXP(false);
