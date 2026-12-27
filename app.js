@@ -1579,6 +1579,7 @@ function startPreview(type, item, isOwned = false) {
 
     const bar = document.getElementById('previewBar');
     const btn = document.getElementById('preview-btn-buy');
+    btn?.removeAttribute('hidden');
     if (!bar || !btn) return;
     const stats = getStats();
     const activeFieldByType = {
@@ -1715,6 +1716,7 @@ async function executePreview() {
     }
 
     document.getElementById('previewBar')?.classList.remove('active');
+    document.getElementById('preview-btn-buy')?.removeAttribute('hidden');
     isPreviewMode = false;
     previewItem = null;
 
