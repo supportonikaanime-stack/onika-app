@@ -1377,93 +1377,107 @@ async function loadGenreChart(userId, isFriend) {
             container.append(note);
         }
     };
-    setState('is-loading', 'Анализирую ваш список…');
+    const normalizeGenre = value => {
+        if (typeof value === 'string') return value.trim();
+        if (!value || typeof value !== 'object') return '';
+        return String(value.russian || value.name || value.title || value.name_ru || value.name_en || '').trim();
+    };
+    const normalizeGenres = values => [...new Set((Array.isArray(values) ? values : [])
+        .map(normalizeGenre).filter(Boolean))];
 
+    setState('is-loading', 'Анализирую список аниме…');
     try {
         const { data: lists, error: listsError } = await supabaseClient
             .from('user_lists')
             .select('anime_id')
             .eq('user_id', userId);
         if (listsError) throw listsError;
-        if (!lists || lists.length === 0) {
-            setState('is-empty', 'Добавьте аниме в список, и здесь появятся ваши любимые жанры.');
+        if (!lists?.length) {
+            setState('is-empty', 'В списке пока нет аниме для анализа жанров.');
             return;
         }
 
-        const animeIds = [...new Set(lists.map(l => String(l.anime_id)))];
-        const cacheMap = await getCachedAnimeBatch(animeIds);
-        const missingIds = animeIds.filter(id => {
-            const cached = cacheMap.get(id);
-            return !cached || !cached.genres || cached.genres.length === 0;
-        });
-
-        if (missingIds.length > 0) {
-            const toFetch = missingIds.slice(0, 50);
-            const fetchedGenres = await Promise.all(toFetch.map(async id => {
-                try {
-                    const anime = await API.getDetails('shikimori_' + id);
-                    return { id, genres: anime?.genres || [] };
-                } catch {
-                    return { id, genres: [] };
-                }
-            }));
-
-            fetchedGenres.forEach(item => {
-                if (item.genres.length > 0) {
-                    const existing = cacheMap.get(String(item.id)) || {};
-                    existing.genres = item.genres;
-                    cacheMap.set(String(item.id), existing);
-                }
-            });
+        const ids = [...new Set(lists.map(row => String(row.anime_id ?? '').trim()).filter(Boolean))];
+        const normalizedIds = ids.map(id => id.replace(/^shikimori_/, '')).filter(id => /^[1-9]\d*$/.test(id));
+        if (!normalizedIds.length) {
+            setState('is-empty', 'Для этих записей пока нет данных о жанрах.');
+            return;
         }
 
-        const genreCounts = {};
-        cacheMap.forEach(anime => {
-            if (Array.isArray(anime.genres)) {
-                anime.genres.forEach(genre => {
-                    genreCounts[genre] = (genreCounts[genre] || 0) + 1;
-                });
+        const cacheMap = await getCachedAnimeBatch(normalizedIds);
+        const genreByAnime = new Map();
+        for (const id of normalizedIds) {
+            const cached = cacheMap.get(id);
+            const genres = normalizeGenres(cached?.genres);
+            if (genres.length) genreByAnime.set(id, genres);
+        }
+
+        const missingIds = normalizedIds.filter(id => !genreByAnime.has(id)).slice(0, 50);
+        const fetched = await Promise.all(missingIds.map(async id => {
+            try {
+                let anime = await API.getDetails('shikimori_' + id);
+                let genres = normalizeGenres(anime?.genres);
+                if (!genres.length) {
+                    const detail = await API_Shikimori.request('/animes/' + encodeURIComponent(id));
+                    genres = normalizeGenres(detail?.genres);
+                }
+                return { id, genres };
+            } catch (error) {
+                if (error?.name === 'AbortError') throw error;
+                console.warn('Не удалось получить жанры аниме', id, error);
+                return { id, genres: [] };
             }
+        }));
+        fetched.forEach(item => {
+            if (item.genres.length) genreByAnime.set(item.id, item.genres);
         });
 
-        const sortedGenres = Object.entries(genreCounts)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 6);
-
-        if (sortedGenres.length === 0) {
-            setState('is-empty', 'Жанры появятся здесь, когда удастся получить данные об аниме из вашего списка.');
+        const counts = new Map();
+        genreByAnime.forEach(genres => {
+            // Один и тот же жанр от одного тайтла учитываем только один раз.
+            genres.forEach(genre => counts.set(genre, (counts.get(genre) || 0) + 1));
+        });
+        const sortedGenres = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+        if (!sortedGenres.length) {
+            setState('is-empty', 'Не удалось получить жанры из каталога. Попробуйте обновить профиль позже.');
             return;
         }
 
         container.classList.remove('is-loading', 'is-empty', 'is-error');
-        const maxCount = sortedGenres[0][1];
-        const maxBarHeight = 90;
+        container.replaceChildren();
         const ruMap = {
             'Slice of Life': 'Повседневность', 'Sci-Fi': 'Фантастика', 'Action': 'Экшен',
             'Romance': 'Романтика', 'Comedy': 'Комедия', 'Fantasy': 'Фэнтези',
             'Drama': 'Драма', 'Adventure': 'Приключения', 'Mystery': 'Детектив',
             'Thriller': 'Триллер', 'Horror': 'Ужасы'
         };
-
-        container.innerHTML = sortedGenres.map(([genre, count], index) => {
-            const heightPx = Math.max(28, (count / maxCount) * maxBarHeight);
-            const displayGenre = ruMap[genre] || genre;
-            const isTop = index === 0;
-            return `
-                <div class="oa-genre-column">
-                    <div class="oa-genre-bar" style="height:${heightPx}px">
-                        <span>${count}</span>
-                        ${isTop ? '<b>#1</b>' : ''}
-                    </div>
-                    <div class="oa-genre-label">${escapeHTML(displayGenre)}</div>
-                </div>
-            `;
-        }).join('');
-    } catch (e) {
-        console.error('Ошибка графика жанров:', e);
+        const maxCount = sortedGenres[0][1];
+        for (const [genre, count] of sortedGenres) {
+            const column = document.createElement('div');
+            column.className = 'oa-genre-column';
+            const bar = document.createElement('div');
+            bar.className = 'oa-genre-bar';
+            bar.style.height = Math.max(28, (count / maxCount) * 90) + 'px';
+            const number = document.createElement('span');
+            number.textContent = String(count);
+            bar.append(number);
+            if (count === maxCount) {
+                const top = document.createElement('b');
+                top.textContent = '#1';
+                bar.append(top);
+            }
+            const label = document.createElement('div');
+            label.className = 'oa-genre-label';
+            label.textContent = ruMap[genre] || genre;
+            column.append(bar, label);
+            container.append(column);
+        }
+    } catch (error) {
+        console.error('Ошибка графика жанров:', error);
         setState('is-error', 'Не удалось загрузить жанры. Попробуйте позже.');
     }
 }
+
 async function uploadAvatar(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -2403,17 +2417,18 @@ async function openFriendProfile(id, name = '') {
                 </div>
 
                 <div style="padding:0 20px;">
-                    <div class="xp-capsule profile-gamification" style="position:relative;overflow:hidden;">
-                        <div style="position:absolute;left:0;top:0;bottom:0;width:${currentLevelXP}%;background:linear-gradient(90deg,rgba(123,104,238,.85),rgba(100,149,237,.85));z-index:1;border-radius:12px;"></div>
-                        <div class="oa-xp-heading" style="position:relative;z-index:4;">
+                    <div class="xp-capsule profile-gamification" role="group" aria-label="Прогресс уровня">
+                        <div class="oa-xp-heading">
                             <div class="oa-xp-level">
                                 <span class="oa-xp-badge" aria-hidden="true">✦</span>
                                 <span class="oa-xp-caption">УРОВЕНЬ</span>
-                                <strong>LVL ${lvl}</strong>
+                                <strong>LVL <span id="friend-level">${lvl}</span></strong>
                             </div>
-                            <strong class="oa-xp-value">${lvl === 999 ? 'Макс. уровень' : `${currentLevelXP} / 100 XP`}</strong>
+                            <strong class="oa-xp-value" id="friend-xp-current">${lvl === 999 ? 'Макс. уровень' : `${currentLevelXP} / 100 XP`}</strong>
                         </div>
-                        <div class="oa-xp-track" aria-hidden="true"><div style="width:${currentLevelXP}%;"></div></div>
+                        <div class="oa-xp-track" aria-hidden="true">
+                            <div id="friend-xp-bar" style="width:${currentLevelXP}%;"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -2421,7 +2436,7 @@ async function openFriendProfile(id, name = '') {
                     <div class="oa-public-profile-metrics">
                         <div class="profile-stat-tile">
                             <svg style="width:24px;height:24px;fill:none;stroke:#5b5bff;stroke-width:2;margin-bottom:4px;"><use href="#oa-clock"></use></svg>
-                            <strong>—</strong><span>История</span>
+                            <strong>${Math.floor((Number(friend.minutes_watched) || 0) / 60)}</strong><span>Часов просмотра</span>
                         </div>
                         <div class="profile-stat-tile">
                             <strong style="color:#ff4500;">${Number(friend.days_streak) || 0}</strong><span>Дней подряд</span>
@@ -6607,7 +6622,7 @@ async function loadOaReleaseCalendar() {
         const rows = await API_Shikimori.getCalendar(controller.signal);
         if (!Array.isArray(rows)) throw new Error('Calendar API вернул не список');
         if (request !== oaCalendarRequestVersion || !document.getElementById('screen-home')?.classList.contains('active')) return;
-        oaCalendarItems = rows.filter(row => row && row.anime && oaShikiListed(row.anime) && oaCalendarEntryDate(row));
+        oaCalendarItems = rows.filter(row => row && row.anime && (row.anime.anilist_id ? !oaShikiHasHentai(row.anime) : oaShikiListed(row.anime)) && oaCalendarEntryDate(row));
         oaCalendarSelectedDay = 'all';
         oaRenderReleaseCalendar();
     } catch (error) {
