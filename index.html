@@ -3599,5 +3599,69 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   display:none!important;
 }
 </style>
+<style id="oa-catalog-spacing-pagination-v3">
+/* Collapsed filters must collapse their padding, border and flex gap too. */
+#screen-catalog #filters-wrapper.filters-collapsed{
+  display:block!important;
+  height:0!important;min-height:0!important;max-height:0!important;
+  padding:0!important;margin:0!important;border:0!important;gap:0!important;
+  overflow:hidden!important;visibility:hidden!important;
+}
+#screen-catalog #filters-wrapper:not(.filters-collapsed){
+  height:auto!important;max-height:600px!important;visibility:visible!important;
+}
+/* Remove the empty legacy load-more wrapper and keep the first cards close to filters. */
+#screen-catalog>#catalog-grid+div{display:none!important}
+#screen-catalog .oa-catalog-toolbar{padding-bottom:2px!important}
+#screen-catalog .oa-catalog-filter-toggle{margin-bottom:8px!important}
+#screen-catalog #catalog-grid{margin-top:0!important}
+#screen-catalog #catalog-pagination{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:10px!important;margin:14px 0 8px!important;padding:0 12px!important;
+}
+/* Glass pagination buttons, matching the search and filter controls. */
+#screen-catalog #catalog-pagination button{
+  display:inline-grid!important;place-items:center!important;
+  min-width:46px!important;width:46px!important;height:46px!important;
+  padding:0!important;border:1px solid rgba(181,163,235,.25)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(36,31,57,.66),rgba(18,19,34,.58))!important;
+  color:#e4def3!important;font:700 15px/1 inherit!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.13),inset 0 1px rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(135%)!important;
+  backdrop-filter:blur(14px) saturate(135%)!important;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease!important;
+}
+#screen-catalog #catalog-pagination button:not([aria-current="page"]):active{
+  transform:scale(.94)!important;background:rgba(110,83,190,.34)!important;
+}
+#screen-catalog #catalog-pagination button[aria-current="page"]{
+  border-color:rgba(190,166,255,.72)!important;
+  background:linear-gradient(135deg,rgba(132,96,226,.88),rgba(79,91,201,.84))!important;
+  color:#fff!important;
+  box-shadow:0 6px 18px rgba(91,75,201,.25),inset 0 1px rgba(255,255,255,.2)!important;
+}
+#screen-catalog #catalog-pagination button:focus-visible{
+  outline:2px solid #c5b2ff!important;outline-offset:3px!important;
+}
+/* Slightly more transparency on the random-anime card. */
+#screen-catalog .oa-catalog-random{
+  background:
+    radial-gradient(circle at 0% 50%,rgba(126,91,231,.18),transparent 52%),
+    linear-gradient(115deg,rgba(35,29,59,.72),rgba(19,20,36,.68))!important;
+  border-color:rgba(169,145,255,.23)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(135%)!important;
+  backdrop-filter:blur(16px) saturate(135%)!important;
+}
+/* Cancel the site's global bottom reserve on this screen only. */
+#screen-catalog{
+  padding-bottom:8px!important;
+  margin-bottom:calc(-1 * (max(var(--nav-h),68px) + 26px + env(safe-area-inset-bottom,0px)))!important;
+  min-height:0!important;height:auto!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-catalog #catalog-pagination button{transition:none!important}
+}
+</style>
 </body>
 </html>
