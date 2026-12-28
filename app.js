@@ -5690,11 +5690,64 @@ async function openRandomAnime() {
 // ==========================================
 // 11. МОЁ
 // ==========================================
+let oaMyListRows = [];
+let oaMyListAnime = [];
+let oaMyListSortMode = 'recent';
+let oaMyListSearchText = '';
+
+document.getElementById('oa-my-search')?.addEventListener('input', event => { oaMyListSearchText = event.target.value || ''; renderMyListView(); });
+document.getElementById('oa-my-sort')?.addEventListener('change', event => { oaMyListSortMode = event.target.value || 'recent'; renderMyListView(); });
+
 function filterMyList(type, btn) {
     currentMyListFilter = type;
-    document.querySelectorAll('.my-list-tab').forEach(el => el.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    renderMyList();
+    document.querySelectorAll('#my-list-tabs .my-list-tab').forEach(el => {
+        const active = el === btn;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-selected', String(active));
+    });
+    renderMyListView();
+}
+
+function updateMyListStats(rows) {
+    const counts = { all: rows.length, watching: 0, planned: 0, completed: 0 };
+    rows.forEach(row => { if (Object.hasOwn(counts, row.status)) counts[row.status]++; });
+    [['oa-my-total','all'],['oa-my-watching','watching'],['oa-my-planned','planned'],['oa-my-completed','completed']].forEach(([id,key]) => {
+        const el = document.getElementById(id); if (el) el.textContent = String(counts[key]);
+    });
+}
+
+function getMyAnimeProgress(anime) {
+    const id = String(anime.id ?? '');
+    const shikiId = String(anime.rawId ?? getAnimeShikimoriId(anime) ?? '');
+    return Object.values(oaProgress()).filter(row => row && !row.done &&
+        (String(row.animeId ?? '') === id || (shikiId && String(row.shikimoriId ?? '') === shikiId)))
+        .sort((a,b) => Number(b.updated || 0) - Number(a.updated || 0))[0] || null;
+}
+
+function renderMyListView() {
+    const grid = document.getElementById('my-grid');
+    if (!grid) return;
+    const rows = oaMyListAnime.filter(anime => {
+        const statusRow = oaMyListRows.find(row => String(row.anime_id) === String(anime.id));
+        const statusMatch = currentMyListFilter === 'all' || statusRow?.status === currentMyListFilter;
+        const query = oaMyListSearchText.trim().toLocaleLowerCase('ru');
+        const titleMatch = !query || String(anime.title_ru || anime.title || '').toLocaleLowerCase('ru').includes(query);
+        return statusMatch && titleMatch;
+    });
+    rows.sort((a,b) => {
+        if (oaMyListSortMode === 'rating') return Number(b.score || 0) - Number(a.score || 0);
+        if (oaMyListSortMode === 'title') return String(a.title_ru || '').localeCompare(String(b.title_ru || ''),'ru');
+        const aRow = oaMyListRows.find(row => String(row.anime_id) === String(a.id));
+        const bRow = oaMyListRows.find(row => String(row.anime_id) === String(b.id));
+        return Number(bRow?.created_at ? Date.parse(bRow.created_at) : bRow?.id || 0) -
+            Number(aRow?.created_at ? Date.parse(aRow.created_at) : aRow?.id || 0);
+    });
+    grid.replaceChildren();
+    const empty = document.getElementById('oa-my-empty');
+    if (empty) empty.style.display = rows.length ? 'none' : 'block';
+    if (!rows.length) {
+        grid.innerHTML = '<div class="oa-my-empty-filter">Ничего не найдено. Попробуй изменить поиск или вкладку.</div>';
+    } else rows.forEach(anime => renderMyListCard(anime, grid));
 }
 
 async function renderMyList() {
@@ -5703,88 +5756,84 @@ async function renderMyList() {
     const renderVersion = (grid.oaRenderVersion || 0) + 1;
     grid.oaRenderVersion = renderVersion;
     const account = MY_ID;
-    const filter = currentMyListFilter;
-    grid.innerHTML = Skeletons.cards(4);
+    grid.innerHTML = Skeletons.cards(6);
     if (!supabaseClient || !account) {
         grid.innerHTML = '<div class="loading-text">Войдите, чтобы увидеть список</div>';
         return;
     }
-    const isCurrent = () => grid.oaRenderVersion === renderVersion && MY_ID === account && currentMyListFilter === filter;
+    const isCurrent = () => grid.oaRenderVersion === renderVersion && MY_ID === account;
     try {
-        let q = supabaseClient.from('user_lists').select('*').eq('user_id', account);
-        if (filter !== 'all') q = q.eq('status', filter);
-        const { data: list, error } = await q;
+        const { data: list, error } = await supabaseClient.from('user_lists').select('*').eq('user_id', account);
         if (!isCurrent()) return;
         if (error) throw error;
-        if (!list || list.length === 0) { grid.innerHTML = '<div class="loading-text">Тут пусто</div>'; return; }
-
-        const animeIds = list.map(l => getAnimeShikimoriId({ id: l.anime_id }));
+        oaMyListRows = Array.isArray(list) ? list : [];
+        updateMyListStats(oaMyListRows);
+        const animeIds = oaMyListRows.map(row => getAnimeShikimoriId({ id: row.anime_id }));
         const cacheMap = await getCachedAnimeBatch(animeIds, true);
         if (!isCurrent()) return;
-
-        const ordered = [];
-        const stillMissing = [];
-
-        list.forEach(f => {
-            const rawId = getAnimeShikimoriId({ id: f.anime_id });
-            const c = cacheMap.get(rawId);
-            if (c && (oaShikiHasHentai(c) || (c.kind && !oaShikiListed(c)))) return;
-            if (c?.title_ru && c.image_url && c.kind && c.contentRating) {
+        const ordered = [], stillMissing = [];
+        oaMyListRows.forEach(row => {
+            const rawId = getAnimeShikimoriId({ id: row.anime_id });
+            const cached = cacheMap.get(rawId);
+            if (cached && (oaShikiHasHentai(cached) || (cached.kind && !oaShikiListed(cached)))) return;
+            if (cached?.title_ru && cached.image_url && cached.kind && cached.contentRating) {
                 ordered.push({
-                    id: f.anime_id, rawId: Number(rawId),
-                    title_ru: c.title_ru, title_raw: c.title_raw, title: c.title_ru,
-                    year: c.year, episodes: c.episodes,
-                    images: { jpg: { image_url: c.image_url } }, posterCandidates: c.posterCandidates,
-                    description: c.description, genres: c.genres || [],
-                    score: c.score, status: c.status, kind: c.kind, contentRating: c.contentRating
+                    id: row.anime_id, rawId: Number(rawId), title_ru: cached.title_ru, title_raw: cached.title_raw, title: cached.title_ru,
+                    year: cached.year, episodes: cached.episodes, images: { jpg: { image_url: cached.image_url } },
+                    posterCandidates: cached.posterCandidates, description: cached.description, genres: cached.genres || [],
+                    score: cached.score, status: cached.status, kind: cached.kind, contentRating: cached.contentRating
                 });
-            } else {
-                stillMissing.push(f.anime_id);
-            }
+            } else stillMissing.push(row.anime_id);
         });
-
         if (stillMissing.length) {
-            const fetched = await processWithLimit(stillMissing, 4, async (id) => {
-                try { return await API.getDetails(id); } catch { return null; }
-            });
+            const fetched = await processWithLimit(stillMissing, 4, async id => { try { return await API.getDetails(id); } catch { return null; } });
             if (!isCurrent()) return;
-            fetched.filter(Boolean).forEach(d => ordered.push(d));
+            fetched.filter(Boolean).forEach(anime => ordered.push(anime));
         }
-
         if (!isCurrent()) return;
-        grid.innerHTML = '';
-        if (ordered.length === 0) {
-            grid.innerHTML = '<div class="loading-text">Не удалось загрузить</div>';
-            return;
-        }
-        ordered.forEach(anime => renderMyListCard(anime, grid));
-    } catch (e) {
+        oaMyListAnime = ordered;
+        renderMyContinue();
+        renderMyListView();
+    } catch (error) {
         if (!isCurrent()) return;
-        console.error(e);
-        grid.innerHTML = '<div class="loading-text" style="color:#ff4444;">Ошибка</div>';
+        console.error(error);
+        grid.innerHTML = '<div class="loading-text" style="color:#ff8888;">Не удалось загрузить коллекцию</div>';
     }
 }
 
+function renderMyContinue() {
+    const section = document.getElementById('oa-my-continue-section');
+    const grid = document.getElementById('oa-my-continue-grid');
+    if (!section || !grid) return;
+    const active = oaMyListAnime.map(anime => ({ anime, progress: getMyAnimeProgress(anime) }))
+        .filter(item => item.progress && Number(item.progress.duration) > 0)
+        .sort((a,b) => Number(b.progress.updated || 0) - Number(a.progress.updated || 0)).slice(0,8);
+    grid.replaceChildren();
+    section.hidden = active.length === 0;
+    active.forEach(item => renderMyListCard(item.anime, grid));
+}
+
 function renderMyListCard(anime, grid, fromScreen = 'my') {
-    const title = escapeHTML(anime.title_ru);
+    const title = escapeHTML(anime.title_ru || anime.title || 'Без названия');
     let img = safeUrl(anime.images?.jpg?.image_url);
     if (!img) img = PLACEHOLDER_POSTER;
-
     const score = anime.score && Number(anime.score) > 0 ? Number(anime.score).toFixed(1) : '?';
-
+    const progress = getMyAnimeProgress(anime);
+    const percent = progress && Number(progress.duration) > 0 ? Math.max(0,Math.min(100,Number(progress.position)/Number(progress.duration)*100)) : 0;
+    const status = oaMyListRows.find(row => String(row.anime_id) === String(anime.id))?.status || '';
+    const statusNames = {watching:'Смотрю',planned:'В планах',completed:'Просмотрено',favorite:'Любимое',dropped:'Заброшено'};
+    const progressHtml = progress ? '<span class="oa-my-episode">Серия '+escapeHTML(progress.ordinal || '?')+'</span><span class="oa-my-progress"><i style="width:'+percent+'%"></i></span>' : '';
+    const statusHtml = status && statusNames[status] ? '<span class="oa-my-status">'+statusNames[status]+'</span>' : '';
     let nextEpHtml = '';
-    if (anime.nextAiringEpisode && anime.nextAiringEpisode.airingAt) {
-        const airingAt = anime.nextAiringEpisode.airingAt * 1000;
-        const diffMs = airingAt - Date.now();
+    if (anime.nextAiringEpisode?.airingAt) {
+        const diffMs = anime.nextAiringEpisode.airingAt * 1000 - Date.now();
         if (diffMs > 0) {
-            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-            const diffHours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-            const timeText = diffDays > 0 ? `через ${diffDays} д.` : `через ${diffHours} ч.`;
-            nextEpHtml = `<div style="position:absolute; top: 8px; left: 8px; background: rgba(91,91,255,0.9); padding: 3px 6px; border-radius: 6px; font-size: 9px; color: #fff; font-weight: bold;">${timeText}</div>`;
+            const days = Math.floor(diffMs / 86400000), hours = Math.floor((diffMs / 3600000) % 24);
+            const timeText = days > 0 ? 'через '+days+' д.' : 'через '+hours+' ч.';
+            nextEpHtml = '<div style="position:absolute;top:8px;left:8px;background:rgba(91,91,255,.9);padding:3px 6px;border-radius:6px;font-size:9px;color:#fff;font-weight:bold;">'+timeText+'</div>';
         }
     }
-
-    grid.insertAdjacentHTML('beforeend', `<div class="catalog-card fade-in" onclick="openAnimeDetail('${escapeHTML(anime.id)}', '${fromScreen}')" oncontextmenu="event.preventDefault(); openStatusModal('${escapeHTML(anime.id)}', this); return false;"><img class="catalog-card-img" src="${escapeHTML(img)}" ${oaPosterFallbackAttr(anime, img)} loading="lazy" decoding="async" onerror="oaUseNextPoster(this)">${nextEpHtml}<div style="position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.7); padding: 2px 6px; border-radius: 6px; font-size: 10px; color: #ffd700; font-weight: bold; display:flex; align-items:center; gap:2px;"><svg class="icon-star" style="width:10px;height:10px;"><use href="#oa-star"></use></svg> ${score}</div>${nextEpHtml ? oaAgeBadge(anime, 'under-score') : oaAgeBadge(anime, 'top-left')}<div class="catalog-card-title">${title}</div></div>`);
+    grid.insertAdjacentHTML('beforeend','<div class="catalog-card fade-in" onclick="openAnimeDetail(\''+escapeHTML(anime.id)+'\', \''+fromScreen+'\')" oncontextmenu="event.preventDefault();openStatusModal(\''+escapeHTML(anime.id)+'\',this);return false;"><img class="catalog-card-img" src="'+escapeHTML(img)+'" '+oaPosterFallbackAttr(anime,img)+' loading="lazy" decoding="async" onerror="oaUseNextPoster(this)">'+nextEpHtml+'<div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);padding:2px 6px;border-radius:6px;font-size:10px;color:#ffd700;font-weight:bold;display:flex;align-items:center;gap:2px;"><svg class="icon-star" style="width:10px;height:10px;"><use href="#oa-star"></use></svg> '+score+'</div>'+oaAgeBadge(anime,nextEpHtml?'under-score':'top-left')+statusHtml+progressHtml+'<div class="catalog-card-title">'+title+'</div></div>');
 }
 
 function renderHistoryMessage(grid, title, description = '', retry = false) {

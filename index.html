@@ -2488,17 +2488,36 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     </div>
 
     <div id="screen-my" class="screen">
-        <header class="profile-header" style="padding-bottom: 10px;"><h1>Моё</h1></header>
-        <div class="my-list-tabs" id="my-list-tabs">
-            <div class="my-list-tab ripple-btn active" onclick="filterMyList('all', this)">Все</div>
-            <div class="my-list-tab ripple-btn" onclick="filterMyList('watching', this)">Смотрю</div>
-            <div class="my-list-tab ripple-btn" onclick="filterMyList('planned', this)">В планах</div>
-            <div class="my-list-tab ripple-btn" onclick="filterMyList('completed', this)">Просмотрено</div>
-            <div class="my-list-tab ripple-btn" onclick="filterMyList('favorite', this)">Любимое</div>
-            <div class="my-list-tab ripple-btn" onclick="filterMyList('dropped', this)">Заброшено</div>
+        <section class="oa-my-head">
+            <div class="oa-my-heading">
+                <div><h1>Моя коллекция</h1><p>Твоя личная библиотека аниме</p></div>
+                <span class="oa-my-mark" aria-hidden="true">✦</span>
+            </div>
+            <div class="oa-my-stats" id="oa-my-stats" aria-label="Статистика коллекции">
+                <div class="oa-my-stat"><strong id="oa-my-total">0</strong><span>Всего</span></div>
+                <div class="oa-my-stat"><strong id="oa-my-watching">0</strong><span>Смотрю</span></div>
+                <div class="oa-my-stat"><strong id="oa-my-planned">0</strong><span>В планах</span></div>
+                <div class="oa-my-stat"><strong id="oa-my-completed">0</strong><span>Просмотрено</span></div>
+            </div>
+        </section>
+        <section class="oa-my-continue" id="oa-my-continue-section" hidden>
+            <div class="oa-my-section-heading"><h2>Продолжить просмотр</h2><span>Недавно смотрел</span></div>
+            <div class="oa-my-continue-grid" id="oa-my-continue-grid"></div>
+        </section>
+        <div class="my-list-tabs oa-my-tabs" id="my-list-tabs" role="tablist" aria-label="Статусы аниме">
+            <button type="button" role="tab" aria-selected="true" class="my-list-tab ripple-btn active" onclick="filterMyList('all', this)">Все</button>
+            <button type="button" role="tab" aria-selected="false" class="my-list-tab ripple-btn" onclick="filterMyList('watching', this)">Смотрю</button>
+            <button type="button" role="tab" aria-selected="false" class="my-list-tab ripple-btn" onclick="filterMyList('planned', this)">В планах</button>
+            <button type="button" role="tab" aria-selected="false" class="my-list-tab ripple-btn" onclick="filterMyList('completed', this)">Просмотрено</button>
+            <button type="button" role="tab" aria-selected="false" class="my-list-tab ripple-btn" onclick="filterMyList('favorite', this)">Любимое</button>
+            <button type="button" role="tab" aria-selected="false" class="my-list-tab ripple-btn" onclick="filterMyList('dropped', this)">Заброшено</button>
         </div>
-        <div class="grid-catalog" id="my-grid" style="margin-top: 10px;"></div>
-        <div class="empty-state" aria-live="polite">
+        <div class="oa-my-tools">
+            <label class="oa-my-search"><svg aria-hidden="true"><use href="#oa-search"></use></svg><input id="oa-my-search" type="search" placeholder="Найти в коллекции..." autocomplete="off"></label>
+            <label class="oa-my-sort"><span>Сортировка</span><select id="oa-my-sort"><option value="recent">Недавно добавленные</option><option value="rating">По рейтингу</option><option value="title">По названию</option></select></label>
+        </div>
+        <div class="grid-catalog oa-my-grid" id="my-grid" style="margin-top: 10px;"></div>
+        <div class="empty-state" id="oa-my-empty" aria-live="polite">
             <div class="empty-state__icon"><svg><use href="#oa-bookmark"></use></svg></div>
             <h2>Твоя коллекция пуста</h2>
             <p>Добавляй аниме в список, чтобы быстро возвращаться к просмотру.</p>
@@ -3678,6 +3697,51 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   margin:14px 0 18px!important;
   padding:0 12px!important;
 }
+</style>
+<style id="oa-my-library-redesign">
+#screen-my{padding:18px 0 18px!important;min-height:0!important;background:transparent!important}
+#screen-my .oa-my-head{padding:4px 16px 0}
+#screen-my .oa-my-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 18px}
+#screen-my .oa-my-heading h1{margin:0;color:#fff;font-size:clamp(27px,7vw,36px);line-height:1.08;font-weight:850;letter-spacing:-.04em}
+#screen-my .oa-my-heading p{margin:7px 0 0;color:rgba(220,215,239,.62);font-size:13px}
+#screen-my .oa-my-mark{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(177,151,255,.25);border-radius:14px;background:linear-gradient(145deg,rgba(117,83,205,.25),rgba(40,54,112,.18));color:#c6b0ff;font-size:22px}
+#screen-my .oa-my-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
+#screen-my .oa-my-stat{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:11px 4px 10px;border:1px solid rgba(178,157,229,.16);border-radius:14px;background:linear-gradient(145deg,rgba(35,31,55,.62),rgba(17,18,31,.54));box-shadow:inset 0 1px rgba(255,255,255,.045);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#screen-my .oa-my-stat strong{font-size:19px;line-height:1;color:#eee8ff;font-weight:850}
+#screen-my .oa-my-stat span{font-size:10px;color:rgba(218,211,237,.68);white-space:nowrap}
+#screen-my .oa-my-continue{margin:0 0 15px}
+#screen-my .oa-my-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 17px 9px}
+#screen-my .oa-my-section-heading h2{margin:0;font-size:16px;color:#f5f1ff}
+#screen-my .oa-my-section-heading span{font-size:10px;color:#aaa2bd}
+#screen-my .oa-my-continue-grid{display:flex;gap:10px;overflow-x:auto;padding:0 16px 5px;scrollbar-width:none}
+#screen-my .oa-my-continue-grid::-webkit-scrollbar{display:none}
+#screen-my .oa-my-continue-grid .catalog-card{flex:0 0 116px;width:116px;height:auto;aspect-ratio:2/3}
+#screen-my .oa-my-continue-grid .catalog-card-title{font-size:11px;line-height:1.2}
+#screen-my .oa-my-tabs{display:flex;gap:8px;padding:0 16px 12px;margin:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#screen-my .oa-my-tabs::-webkit-scrollbar{display:none}
+#screen-my .oa-my-tabs .my-list-tab{min-height:39px!important;padding:0 14px!important;border:1px solid rgba(177,157,224,.18)!important;border-radius:12px!important;background:rgba(27,25,43,.56)!important;color:#b8b2c7!important;font-size:12px!important;font-weight:750!important}
+#screen-my .oa-my-tabs .my-list-tab.active{border-color:rgba(173,145,255,.58)!important;background:linear-gradient(125deg,rgba(119,82,211,.36),rgba(66,78,157,.25))!important;color:#eee8ff!important;box-shadow:inset 0 0 0 1px rgba(197,175,255,.07)!important}
+#screen-my .oa-my-tools{display:flex;align-items:center;gap:8px;padding:0 16px 8px}
+#screen-my .oa-my-search{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:43px;padding:0 12px;border:1px solid rgba(177,157,224,.2);border-radius:13px;background:rgba(24,22,39,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#screen-my .oa-my-search svg{width:17px;height:17px;flex:0 0 17px;color:#bba7f6}
+#screen-my .oa-my-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f5f1ff;font:500 12px inherit}
+#screen-my .oa-my-search input::placeholder{color:#8e879e}
+#screen-my .oa-my-sort{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:118px;height:43px;padding:0 9px;border:1px solid rgba(177,157,224,.2);border-radius:13px;background:rgba(24,22,39,.58)}
+#screen-my .oa-my-sort span{font-size:9px;color:#968da9}
+#screen-my .oa-my-sort select{width:100%;max-width:145px;border:0;outline:0;background:transparent;color:#e8e1f8;font-size:10px;font-weight:700}
+#screen-my .oa-my-sort option{background:#191727;color:#fff}
+#screen-my .oa-my-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;padding:0 16px!important;margin-top:8px!important}
+#screen-my .oa-my-grid .catalog-card{width:100%!important;min-width:0!important;height:auto!important;aspect-ratio:2/3!important;border-radius:14px!important}
+#screen-my .oa-my-grid .catalog-card-title{left:8px!important;right:8px!important;bottom:8px!important;font-size:clamp(10px,2.8vw,13px)!important;line-height:1.2!important}
+#screen-my .oa-my-grid .oa-my-progress{position:absolute;left:8px;right:8px;bottom:4px;height:3px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;z-index:3}
+#screen-my .oa-my-grid .oa-my-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9a7cff,#65a8ff)}
+#screen-my .oa-my-grid .oa-my-episode{position:absolute;left:7px;top:8px;z-index:3;padding:4px 6px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:rgba(12,11,22,.72);color:#eee8ff;font-size:9px;font-weight:800;backdrop-filter:blur(8px)}
+#screen-my .oa-my-grid .oa-my-status{position:absolute;left:7px;bottom:25px;z-index:3;padding:3px 6px;border-radius:6px;background:rgba(18,16,30,.72);color:#d5c6ff;font-size:8px;font-weight:800}
+#screen-my .oa-my-grid .catalog-card-title{padding-top:2px;text-shadow:0 2px 6px #000}
+#screen-my .oa-my-empty-filter{grid-column:1/-1;padding:30px 12px;text-align:center;color:#aaa3b7;font-size:13px}
+#screen-my #oa-my-empty{display:none}
+@media(min-width:700px){#screen-my .oa-my-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;padding-inline:24px!important}#screen-my .oa-my-grid .catalog-card-title{font-size:15px!important}}
+@media(max-width:360px){#screen-my .oa-my-stats{gap:5px}#screen-my .oa-my-stat span{font-size:9px}#screen-my .oa-my-tools{gap:6px}#screen-my .oa-my-sort{min-width:105px}}
 </style>
 </body>
 </html>
