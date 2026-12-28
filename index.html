@@ -2265,10 +2265,27 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #friend-profile-content .oa-public-profile .oa-xp-track{height:5px!important;margin-top:8px!important}
  /* Lift the XP progress track within the own-profile level capsule without changing capsule dimensions. */
 /* Removed the visual-only XP track offset; use a balanced two-row layout below. */
-/* Final balanced layout for the signed-in profile XP capsule. Keep the existing capsule and emblem sizes; reserve exact space for both rows. */
-#screen-profile .profile-gamification{height:54px!important;min-height:54px!important;box-sizing:border-box!important;padding:5px 12px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important}
-#screen-profile .oa-xp-heading{height:30px!important;min-height:30px!important;flex:0 0 30px!important;margin:0!important;line-height:30px!important;align-items:center!important}
-#screen-profile .oa-xp-track{height:7px!important;min-height:7px!important;flex:0 0 7px!important;width:100%!important;margin:0!important;transform:none!important;align-self:stretch!important}
+/* Signed-in XP capsule: use a fixed two-row grid so the heading and progress track stay mathematically aligned. */
+#screen-profile .profile-gamification{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:30px 7px!important;
+  align-content:center!important;align-items:center!important;justify-items:stretch!important;
+  gap:2px!important;width:100%!important;height:54px!important;min-height:54px!important;
+  box-sizing:border-box!important;padding:4px 12px!important;overflow:hidden!important;
+}
+#screen-profile .oa-xp-heading{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;height:30px!important;min-height:30px!important;margin:0!important;
+  padding:0!important;gap:10px!important;line-height:1!important;box-sizing:border-box!important;
+}
+#screen-profile .oa-xp-level{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important;height:30px!important}
+#screen-profile .oa-xp-badge{width:30px!important;height:30px!important;flex:0 0 30px!important}
+#screen-profile .oa-xp-caption,#screen-profile .oa-xp-level strong,#screen-profile .oa-xp-value{line-height:1!important;margin:0!important}
+#screen-profile .oa-xp-track{
+  display:block!important;position:relative!important;width:100%!important;height:7px!important;min-height:7px!important;
+  flex:none!important;margin:0!important;transform:none!important;align-self:stretch!important;
+  border-radius:999px!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#screen-profile #user-xp-bar{display:block!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;}
 </style>
 </head>
 <body>
