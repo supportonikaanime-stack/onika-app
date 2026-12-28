@@ -1813,7 +1813,7 @@ function shopPriceMarkup(price) {
     if (price === null || price === undefined || price === '') return '<span class="shop-price">Цена уточняется</span>';
     const amount = Number(price);
     if (!Number.isFinite(amount) || amount < 0) return '<span class="shop-price">Цена уточняется</span>';
-    return `<span class="shop-price"><svg aria-hidden="true"><use href="#oa-coin"></use></svg>${amount.toLocaleString('ru-RU')}</span>`;
+    return `<span class="shop-price"><svg aria-hidden="true"><use href="#oa-shop-coins"></use></svg>${amount.toLocaleString('ru-RU')}</span>`;
 }
 
 async function renderBannersInShop(container) {

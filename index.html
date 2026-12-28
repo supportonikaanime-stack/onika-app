@@ -2288,7 +2288,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #screen-profile #user-xp-bar{display:block!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;}
 </style>
 <style id="oa-shop-premium">
-#screen-shop{background:radial-gradient(ellipse at 12% 0,rgba(100,75,210,.2),transparent 38%),radial-gradient(ellipse at 92% 18%,rgba(75,70,190,.12),transparent 32%),#08070f!important;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+#screen-shop{background:transparent!important;padding-bottom:calc(12px + env(safe-area-inset-bottom));isolation:isolate}
 #screen-shop .oa-shop-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 18px 17px;border-bottom:1px solid rgba(190,170,255,.09);background:linear-gradient(180deg,rgba(23,19,43,.78),rgba(10,9,18,.28))}
 #screen-shop .oa-shop-heading{display:flex;align-items:center;gap:12px;min-width:0}
 #screen-shop .oa-shop-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid rgba(173,146,255,.28);border-radius:16px;background:linear-gradient(145deg,rgba(120,92,255,.2),rgba(35,27,65,.58));box-shadow:inset 0 1px rgba(255,255,255,.08),0 8px 26px rgba(86,65,190,.14)}
@@ -2340,6 +2340,31 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 @media(max-width:370px){#screen-shop .oa-shop-mark{width:40px;height:40px;flex-basis:40px}#screen-shop .oa-shop-mark svg{width:32px;height:32px}#screen-shop .oa-shop-heading p{font-size:10px}#screen-shop .oa-shop-wallet{padding:0 8px;font-size:13px}#screen-shop .shop-info{padding:8px 7px 9px}}
 @media(prefers-reduced-motion:reduce){#screen-shop .shop-tab,#screen-shop .shop-item{transition:none!important}}
 </style>
+<style id="oa-shop-refine-v2">
+#screen-shop .oa-shop-header{gap:9px;padding:calc(11px + env(safe-area-inset-top)) 14px 11px;background:linear-gradient(180deg,rgba(14,12,27,.56),rgba(12,10,22,.22));}
+#screen-shop .oa-shop-heading{gap:0;flex:1}
+#screen-shop .oa-shop-heading h1{font-size:clamp(20px,5.4vw,25px);line-height:1.08}
+#screen-shop .oa-shop-heading p{margin-top:4px;font-size:10px}
+#screen-shop .oa-shop-wallet{gap:8px;min-height:39px;padding:0 11px;border-radius:13px;background:rgba(53,42,19,.58);border-color:rgba(255,215,105,.42);box-shadow:inset 0 1px rgba(255,255,255,.07),0 4px 14px rgba(255,190,50,.06)}
+#screen-shop .oa-shop-wallet svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#screen-shop .oa-shop-close{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:42px;height:39px;padding:0 10px;border-radius:13px;border:1px solid rgba(184,164,255,.25);background:rgba(103,83,170,.15);color:#d9ccff;font-size:11px;font-weight:750;white-space:nowrap;box-shadow:inset 0 1px rgba(255,255,255,.06)}
+#screen-shop .oa-shop-close svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#screen-shop .oa-shop-content{padding:0 14px}
+#screen-shop .shop-tabs{gap:7px;padding:10px 1px 9px}
+#screen-shop .shop-tab{min-height:39px;padding:0 13px;border-radius:12px}
+#screen-shop .oa-shop-view-switch{margin:2px 0 10px;padding:4px;border-radius:14px}
+#screen-shop .oa-shop-view-switch .my-list-tab{min-height:38px;gap:6px;padding:7px 8px!important}
+#screen-shop .oa-shop-section-label{padding-bottom:0;font-size:13px}
+#screen-shop .oa-shop-section-label span:last-child{font-size:9px}
+#screen-shop .shop-grid{gap:9px;margin-top:8px}
+#screen-shop .shop-category-header{margin:13px 0 7px;padding-bottom:7px}
+#screen-shop .shop-item{background:linear-gradient(155deg,rgba(37,34,52,.83),rgba(19,18,28,.88));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#screen-shop .shop-info{gap:5px;padding:8px 8px 9px}
+#screen-shop .shop-info .shop-price svg{width:18px;height:18px;stroke-width:1.7}
+#screen-shop .shop-info>div:not(.shop-name){min-height:26px}
+#screen-shop .oa-shop-header,#screen-shop .shop-tab,#screen-shop .oa-shop-view-switch,#screen-shop .shop-item{ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media(max-width:390px){#screen-shop .oa-shop-heading h1{font-size:20px}#screen-shop .oa-shop-heading p{max-width:180px}#screen-shop .oa-shop-wallet{padding:0 8px;gap:5px}#screen-shop .oa-shop-wallet svg{width:21px;height:21px}#screen-shop .oa-shop-close{width:39px;min-width:39px;padding:0}#screen-shop .oa-shop-close span{display:none}}
+</style>
 </head>
 <body>
 
@@ -2385,6 +2410,8 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
       <symbol id="oa-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
       <symbol id="oa-books" viewBox="0 0 24 24"><path d="M3.5 5.5 10 3v16l-6.5 2.5z"/><path d="M10 3 16.5 5.5v16L10 19z"/><path d="m16.5 5.5 4-1.5v16l-4 1.5z"/></symbol>
       <symbol id="oa-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="8" cy="16" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="oa-shop-coins" viewBox="0 0 28 28"><ellipse cx="11" cy="7" rx="7.5" ry="3.3"/><path d="M3.5 7v5.1c0 1.8 3.35 3.3 7.5 3.3 1.15 0 2.25-.12 3.2-.34M3.5 12.1v5.1c0 1.82 3.35 3.3 7.5 3.3 1.12 0 2.2-.11 3.12-.32"/><path d="M17.5 12.5c4.1 0 7 1.42 7 3.2s-2.9 3.2-7 3.2-7-1.42-7-3.2 2.9-3.2 7-3.2Z"/><path d="M10.5 15.7v3.7c0 1.75 2.9 3.15 7 3.15s7-1.4 7-3.15v-3.7"/></symbol>
+      <symbol id="oa-shop-back" viewBox="0 0 24 24"><path d="M19 12H5m7 7-7-7 7-7"/></symbol>
       <symbol id="oa-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v12m-3-9h6m-6 6h6"/></symbol>
       <symbol id="oa-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
       <symbol id="oa-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
@@ -2909,12 +2936,11 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
     <div id="screen-shop" class="screen" style="background: var(--bg);">
         <header class="oa-shop-header">
             <div class="oa-shop-heading">
-                <span class="oa-shop-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="oaShopMoonGradient" x1="8" y1="5" x2="39" y2="43" gradientUnits="userSpaceOnUse"><stop stop-color="#d8c8ff"/><stop offset=".55" stop-color="#9b7bff"/><stop offset="1" stop-color="#6565ff"/></linearGradient></defs><path d="M33.8 32.4A17.2 17.2 0 0 1 15.6 8.1 17.6 17.6 0 1 0 33.8 32.4Z" fill="url(#oaShopMoonGradient)"/><path d="m35.5 8.5 1.1 3.1 3.1 1.1-3.1 1.1-1.1 3.1-1.1-3.1-3.1-1.1 3.1-1.1 1.1-3.1Z" fill="#e7ddff"/><circle cx="10" cy="17" r="1.2" fill="#b9a5ff"/><circle cx="39" cy="28" r="1" fill="#b9a5ff"/></svg></span>
                 <div><h1>Магазин косметики</h1><p>Детали, которые делают профиль твоим</p></div>
             </div>
             <div class="oa-shop-header-actions">
-                <div class="oa-shop-wallet" aria-label="Баланс монет"><svg><use href="#oa-coin"></use></svg><span id="shop-coins">0</span></div>
-                <button class="oa-shop-close" type="button" onclick="switchTab('profile')" aria-label="Закрыть магазин"><svg><use href="#oa-close"></use></svg></button>
+                <div class="oa-shop-wallet" aria-label="Баланс монет"><svg><use href="#oa-shop-coins"></use></svg><span id="shop-coins">0</span></div>
+                <button class="oa-shop-close" type="button" onclick="switchTab('profile')" aria-label="Вернуться в профиль"><svg><use href="#oa-shop-back"></use></svg><span>Назад</span></button>
             </div>
         </header>
         
