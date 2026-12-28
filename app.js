@@ -2235,7 +2235,7 @@ document.addEventListener('click', (e) => {
 });
 
 document.getElementById('friend-search-input')?.addEventListener('input', event => {
-    event.target.value = event.target.value.replace(/\\D/g, '').slice(0, 6);
+    event.target.value = event.target.value.replace(/\D/g, '').slice(0, 6);
 });
 document.getElementById('friend-search-input')?.addEventListener('keydown', event => {
     if (event.key === 'Enter') searchFriend();
@@ -2245,7 +2245,7 @@ async function searchFriend() {
     const searchId = document.getElementById('friend-search-input').value.trim();
     const resultContainer = document.getElementById('search-result-container');
     if (!searchId) { showToast('Введи ID друга'); return; }
-    if (!/^\\d{6}$/.test(searchId)) { showToast('ID должен состоять из 6 цифр'); return; }
+    if (!/^\d{6}$/.test(searchId)) { showToast('ID должен состоять из 6 цифр'); return; }
     if (!supabaseClient) return;
     if (String(searchId) === String(MY_PUBLIC_ID)) {
         resultContainer.innerHTML = '<div style="color: #ffd700; text-align: center; font-size: 14px; padding: 10px;">Это ваш ID</div>';
