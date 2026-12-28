@@ -5240,7 +5240,8 @@ function oaRenderDetailComments(rows, mode = 'newest', account = null) {
         const dateValue = Date.parse(comment.created_at || '');
         const date = Number.isFinite(dateValue) ? new Date(dateValue).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}) : '';
         const own = !!account && String(comment.user_id) === String(account);
-        return `<article class="oa-detail-comment" data-comment-row="${Number(comment.id)}">
+        const userId = comment.user_id ? String(comment.user_id) : '';
+        return `<article class="oa-detail-comment" data-comment-row="${Number(comment.id)}" ${userId ? `data-comment-user-id="${escapeHTML(userId)}" role="link" tabindex="0" aria-label="Открыть профиль пользователя ${escapeHTML(comment.user_name || 'Пользователь')}"` : ''}>
             <div class="oa-detail-comment-avatar">${avatar ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove()">` : initial}</div>
             <div class="oa-detail-comment-content">
                 <header><span class="oa-detail-comment-name">${escapeHTML(comment.user_name || 'Пользователь')}</span><time>${escapeHTML(date)}</time></header>
@@ -5556,7 +5557,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                     ${ratingLoadError ? '<p class="oa-detail-rating-error" role="status">Не удалось загрузить сохранённую оценку. Попробуйте обновить карточку.</p>' : ''}
                 </section>
                 <section class="oa-detail-section oa-detail-comments-section">
-                    <div class="oa-detail-comments-heading"><h3>Комментарии</h3><label>Сначала <select id="oa-detail-comment-sort" aria-label="Сортировка комментариев"><option value="newest">новые</option><option value="oldest">старые</option></select></label></div>
+                    <div class="oa-detail-comments-heading"><h3>Комментарии</h3></div>
                     ${account ? `<form class="oa-comment-form">
                         <input type="text" id="comment-input" aria-label="Написать отзыв" placeholder="Написать отзыв…" maxlength="500" required>
                         <button type="submit" class="ripple-btn" aria-label="Отправить отзыв" disabled>→</button>
@@ -5593,14 +5594,22 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
             .catch(error => console.warn('Detail recommendations unavailable:', error));
         void loadDetailRatingVotes(anime,container.querySelector('#oa-detail-rating-count'));
 
-        const commentSort = container.querySelector('#oa-detail-comment-sort');
         const commentList = container.querySelector('#oa-detail-comments-list');
-        commentSort?.addEventListener('change',() => {
-            if (commentList) commentList.innerHTML = oaRenderDetailComments(comments,commentSort.value,account);
-        });
         commentList?.addEventListener('click',event => {
             const button = event.target.closest('[data-delete-comment]');
-            if (button) void oaDeleteAnimeComment(button);
+            if (button) {
+                event.stopPropagation();
+                void oaDeleteAnimeComment(button);
+                return;
+            }
+            const card = event.target.closest('[data-comment-user-id]');
+            if (card) openUserFromComments(card.dataset.commentUserId);
+        });
+        commentList?.addEventListener('keydown',event => {
+            if (event.target.matches('[data-comment-user-id]') && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                openUserFromComments(event.target.dataset.commentUserId);
+            }
         });
         const lightbox = container.querySelector('#oa-detail-lightbox');
         let galleryPointerStart = null;

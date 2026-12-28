@@ -1524,6 +1524,9 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-detail-comments-heading label { display:flex; align-items:center; gap:5px; color:#aaa7bd; font-size:12px; white-space:nowrap; }
 .oa-detail-comments-heading select { max-width:110px; min-height:34px; padding:0 8px; border:1px solid #ffffff20; border-radius:9px; background:#191824; color:#e7e5f7; font:inherit; }
 .oa-detail-comment { display:flex; gap:11px; margin:0 0 11px; padding:12px; border:1px solid #ffffff12; border-radius:14px; background:linear-gradient(145deg,#191824,#14131d); }
+.oa-detail-comment[role="link"] { cursor:pointer; transition:border-color .16s ease,background .16s ease; }
+.oa-detail-comment[role="link"]:hover { border-color:#a997ed66; background:linear-gradient(145deg,#211e32,#171521); }
+.oa-detail-comment[role="link"]:focus-visible { outline:2px solid #b8a5ff; outline-offset:3px; }
 .oa-detail-comment-avatar { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; overflow:hidden; border-radius:50%; background:#29243c; color:#d5c9ff; font-weight:800; }
 .oa-detail-comment-avatar img { width:100%; height:100%; object-fit:cover; }
 .oa-detail-comment-content { min-width:0; flex:1; }
