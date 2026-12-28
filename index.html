@@ -2427,6 +2427,14 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 @media(prefers-reduced-motion:reduce){#screen-level .oa-level-page-track span{transition:none}}
 </style>
 
+<style id="oa-level-page-icon-polish">
+#screen-level .oa-level-page-mark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#screen-level .oa-level-page-section-icon svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#screen-level .oa-level-page-coin svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#screen-level .oa-level-stat-icon svg,#screen-level .oa-level-rule-symbol svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#screen-level .oa-level-stat-icon:first-child svg use[href="#oa-play"]{fill:currentColor;stroke:none}
+</style>
+
 </head>
 <body>
 
@@ -2829,7 +2837,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
             <button type="button" class="oa-level-back" onclick="switchTab('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg><span>Профиль</span></button>
             <header class="oa-level-page-header">
                 <div><span class="oa-level-page-kicker">ТВОЙ ПУТЬ В ONIKAANIME</span><h1 id="oa-level-page-heading">Мой уровень</h1><p>Смотри аниме, получай опыт и открывай новые награды.</p></div>
-                <div class="oa-level-page-mark" aria-hidden="true">✦</div>
+                <div class="oa-level-page-mark" aria-hidden="true"><svg><use href="#oa-sparkles"></use></svg></div>
             </header>
             <section class="oa-level-main-card" aria-label="Текущий уровень">
                 <div class="oa-level-main-top">
@@ -2841,32 +2849,32 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
                 <div class="oa-level-page-progress-foot"><span id="oa-level-page-total">Всего опыта: 0 XP</span><span id="oa-level-page-left">Осталось 100 XP</span></div>
             </section>
             <section class="oa-level-page-next">
-                <div class="oa-level-page-section-head"><span class="oa-level-page-section-icon">✧</span><div><h2>Следующая награда</h2><p>За достижение нового уровня</p></div></div>
-                <div class="oa-level-page-reward"><span class="oa-level-page-coin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10h8M8 14h8M12 7v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><strong id="oa-level-page-reward-title">Уровень 2 · +100 монет</strong><small id="oa-level-page-reward-detail">Продолжай смотреть аниме, чтобы получить награду.</small></div></div>
+                <div class="oa-level-page-section-head"><span class="oa-level-page-section-icon"><svg><use href="#oa-achievement"></use></svg></span><div><h2>Следующая награда</h2><p>За достижение нового уровня</p></div></div>
+                <div class="oa-level-page-reward"><span class="oa-level-page-coin" aria-hidden="true"><svg><use href="#oa-coin"></use></svg></span><div><strong id="oa-level-page-reward-title">Уровень 2 · +100 монет</strong><small id="oa-level-page-reward-detail">Продолжай смотреть аниме, чтобы получить награду.</small></div></div>
             </section>
             <section class="oa-level-page-stats">
-                <div class="oa-level-page-section-head"><span class="oa-level-page-section-icon">◈</span><div><h2>Твоя статистика</h2><p>Подтверждённый прогресс аккаунта</p></div></div>
+                <div class="oa-level-page-section-head"><span class="oa-level-page-section-icon"><svg><use href="#oa-level"></use></svg></span><div><h2>Твоя статистика</h2><p>Подтверждённый прогресс аккаунта</p></div></div>
                 <div class="oa-level-page-stat-grid">
-                    <article><span class="oa-level-stat-icon">▶</span><strong id="oa-level-page-episodes">0</strong><small>Просмотрено серий</small></article>
-                    <article><span class="oa-level-stat-icon">◷</span><strong id="oa-level-page-minutes">0</strong><small>Минут просмотра</small></article>
-                    <article><span class="oa-level-stat-icon">✦</span><strong id="oa-level-page-streak">0</strong><small>Дней подряд</small></article>
-                    <article><span class="oa-level-stat-icon">▣</span><strong id="oa-level-page-seasons">0</strong><small>Завершено сезонов</small></article>
-                    <article><span class="oa-level-stat-icon">◉</span><strong id="oa-level-page-verified">0</strong><small>Зачтённых просмотров</small></article>
-                    <article><span class="oa-level-stat-icon">◈</span><strong id="oa-level-page-coins">0</strong><small>Монет на балансе</small></article>
+                    <article><span class="oa-level-stat-icon"><svg><use href="#oa-play"></use></svg></span><strong id="oa-level-page-episodes">0</strong><small>Просмотрено серий</small></article>
+                    <article><span class="oa-level-stat-icon"><svg><use href="#oa-clock"></use></svg></span><strong id="oa-level-page-minutes">0</strong><small>Минут просмотра</small></article>
+                    <article><span class="oa-level-stat-icon"><svg><use href="#oa-fire"></use></svg></span><strong id="oa-level-page-streak">0</strong><small>Дней подряд</small></article>
+                    <article><span class="oa-level-stat-icon"><svg><use href="#oa-calendar"></use></svg></span><strong id="oa-level-page-seasons">0</strong><small>Завершено сезонов</small></article>
+                    <article><span class="oa-level-stat-icon"><svg><use href="#oa-eye"></use></svg></span><strong id="oa-level-page-verified">0</strong><small>Зачтённых просмотров</small></article>
+                    <article><span class="oa-level-stat-icon"><svg><use href="#oa-coins"></use></svg></span><strong id="oa-level-page-coins">0</strong><small>Монет на балансе</small></article>
                 </div>
             </section>
             <section class="oa-level-page-rules">
-                <div class="oa-level-page-section-head"><span class="oa-level-page-section-icon">＋</span><div><h2>Как получать XP</h2><p>Опыт начисляется автоматически</p></div></div>
+                <div class="oa-level-page-section-head"><span class="oa-level-page-section-icon"><svg><use href="#oa-sparkles"></use></svg></span><div><h2>Как получать XP</h2><p>Опыт начисляется автоматически</p></div></div>
                 <div class="oa-level-page-rule-list">
-                    <div><span class="oa-level-rule-symbol">▶</span><span><b>Просмотр серии</b><small>+10 XP за подтверждённую серию</small></span></div>
-                    <div><span class="oa-level-rule-symbol">▣</span><span><b>Просмотр фильма</b><small>+15 XP за подтверждённый фильм</small></span></div>
-                    <div><span class="oa-level-rule-symbol">✓</span><span><b>Завершение сезона</b><small>+20 XP за завершённый сезон</small></span></div>
-                    <div><span class="oa-level-rule-symbol">☀</span><span><b>Ежедневный бонус</b><small>+5 XP за первый зачтённый просмотр дня. Новый день начинается в 00:00 UTC.</small></span></div>
+                    <div><span class="oa-level-rule-symbol"><svg><use href="#oa-play"></use></svg></span><span><b>Просмотр серии</b><small>+10 XP за подтверждённую серию</small></span></div>
+                    <div><span class="oa-level-rule-symbol"><svg><use href="#oa-tv-retro"></use></svg></span><span><b>Просмотр фильма</b><small>+15 XP за подтверждённый фильм</small></span></div>
+                    <div><span class="oa-level-rule-symbol"><svg><use href="#oa-check"></use></svg></span><span><b>Завершение сезона</b><small>+20 XP за завершённый сезон</small></span></div>
+                    <div><span class="oa-level-rule-symbol"><svg><use href="#oa-calendar"></use></svg></span><span><b>Ежедневный бонус</b><small>+5 XP за первый зачтённый просмотр дня. Новый день начинается в 00:00 UTC.</small></span></div>
                 </div>
                 <p class="oa-level-page-note">Для начисления XP нужно посмотреть не менее 80% видео. Повторные просмотры и ручные отметки не засчитываются.</p>
             </section>
             <section class="oa-level-page-milestone">
-                <div class="oa-level-page-section-head"><span class="oa-level-page-section-icon">♛</span><div><h2>Особые звания</h2><p>Долгий путь открывает особые титулы</p></div></div>
+                <div class="oa-level-page-section-head"><span class="oa-level-page-section-icon"><svg><use href="#oa-trophy"></use></svg></span><div><h2>Особые звания</h2><p>Долгий путь открывает особые титулы</p></div></div>
                 <div class="oa-level-page-milestone-list" id="oa-level-page-milestones"></div>
             </section>
             <div class="oa-level-page-sync" id="oa-level-page-sync" role="status" aria-live="polite"></div>
