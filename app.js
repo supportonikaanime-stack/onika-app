@@ -5696,7 +5696,6 @@ let oaMyListSortMode = 'recent';
 let oaMyListSearchText = '';
 
 document.getElementById('oa-my-search')?.addEventListener('input', event => { oaMyListSearchText = event.target.value || ''; renderMyListView(); });
-document.getElementById('oa-my-sort')?.addEventListener('change', event => { oaMyListSortMode = event.target.value || 'recent'; renderMyListView(); });
 
 function filterMyList(type, btn) {
     currentMyListFilter = type;
@@ -5824,6 +5823,7 @@ function renderMyListCard(anime, grid, fromScreen = 'my') {
     const statusNames = {watching:'Смотрю',planned:'В планах',completed:'Просмотрено',favorite:'Любимое',dropped:'Заброшено'};
     const progressHtml = progress ? '<span class="oa-my-episode">Серия '+escapeHTML(progress.ordinal || '?')+'</span><span class="oa-my-progress"><i style="width:'+percent+'%"></i></span>' : '';
     const statusHtml = status && statusNames[status] ? '<span class="oa-my-status">'+statusNames[status]+'</span>' : '';
+    const captionHtml = '<div class="oa-my-card-caption">'+statusHtml+'<div class="catalog-card-title">'+title+'</div></div>';
     let nextEpHtml = '';
     if (anime.nextAiringEpisode?.airingAt) {
         const diffMs = anime.nextAiringEpisode.airingAt * 1000 - Date.now();
@@ -5833,7 +5833,7 @@ function renderMyListCard(anime, grid, fromScreen = 'my') {
             nextEpHtml = '<div style="position:absolute;top:8px;left:8px;background:rgba(91,91,255,.9);padding:3px 6px;border-radius:6px;font-size:9px;color:#fff;font-weight:bold;">'+timeText+'</div>';
         }
     }
-    grid.insertAdjacentHTML('beforeend','<div class="catalog-card fade-in" onclick="openAnimeDetail(\''+escapeHTML(anime.id)+'\', \''+fromScreen+'\')" oncontextmenu="event.preventDefault();openStatusModal(\''+escapeHTML(anime.id)+'\',this);return false;"><img class="catalog-card-img" src="'+escapeHTML(img)+'" '+oaPosterFallbackAttr(anime,img)+' loading="lazy" decoding="async" onerror="oaUseNextPoster(this)">'+nextEpHtml+'<div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);padding:2px 6px;border-radius:6px;font-size:10px;color:#ffd700;font-weight:bold;display:flex;align-items:center;gap:2px;"><svg class="icon-star" style="width:10px;height:10px;"><use href="#oa-star"></use></svg> '+score+'</div>'+oaAgeBadge(anime,nextEpHtml?'under-score':'top-left')+statusHtml+progressHtml+'<div class="catalog-card-title">'+title+'</div></div>');
+    grid.insertAdjacentHTML('beforeend','<div class="catalog-card fade-in" onclick="openAnimeDetail(\''+escapeHTML(anime.id)+'\', \''+fromScreen+'\')" oncontextmenu="event.preventDefault();openStatusModal(\''+escapeHTML(anime.id)+'\',this);return false;"><img class="catalog-card-img" src="'+escapeHTML(img)+'" '+oaPosterFallbackAttr(anime,img)+' loading="lazy" decoding="async" onerror="oaUseNextPoster(this)">'+nextEpHtml+'<div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);padding:2px 6px;border-radius:6px;font-size:10px;color:#ffd700;font-weight:bold;display:flex;align-items:center;gap:2px;"><svg class="icon-star" style="width:10px;height:10px;"><use href="#oa-star"></use></svg> '+score+'</div>'+oaAgeBadge(anime,nextEpHtml?'under-score':'top-left')+progressHtml+captionHtml+'</div>');
 }
 
 function renderHistoryMessage(grid, title, description = '', retry = false) {

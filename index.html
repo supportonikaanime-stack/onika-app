@@ -2330,6 +2330,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
       <symbol id="oa-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
       <symbol id="oa-tv-retro" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="14" rx="2"/><path d="m17 2-5 5-5-5"/><circle cx="12" cy="15" r="3"/><path d="M8 15h.01M16 15h.01"/><path d="M4 12h2M18 12h2"/></symbol>
       <symbol id="oa-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+      <symbol id="oa-books" viewBox="0 0 24 24"><path d="M3.5 5.5 10 3v16l-6.5 2.5z"/><path d="M10 3 16.5 5.5v16L10 19z"/><path d="m16.5 5.5 4-1.5v16l-4 1.5z"/></symbol>
       <symbol id="oa-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="8" cy="16" r="1.5" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol>
       <symbol id="oa-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v12m-3-9h6m-6 6h6"/></symbol>
       <symbol id="oa-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
@@ -2491,7 +2492,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         <section class="oa-my-head">
             <div class="oa-my-heading">
                 <div><h1>Моя коллекция</h1><p>Твоя личная библиотека аниме</p></div>
-                <span class="oa-my-mark" aria-hidden="true">✦</span>
+                <span class="oa-my-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#oa-books"></use></svg></span>
             </div>
             <div class="oa-my-stats" id="oa-my-stats" aria-label="Статистика коллекции">
                 <div class="oa-my-stat"><strong id="oa-my-total">0</strong><span>Всего</span></div>
@@ -2514,7 +2515,6 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
         </div>
         <div class="oa-my-tools">
             <label class="oa-my-search"><svg aria-hidden="true"><use href="#oa-search"></use></svg><input id="oa-my-search" type="search" placeholder="Найти в коллекции..." autocomplete="off"></label>
-            <label class="oa-my-sort"><span>Сортировка</span><select id="oa-my-sort"><option value="recent">Недавно добавленные</option><option value="rating">По рейтингу</option><option value="title">По названию</option></select></label>
         </div>
         <div class="grid-catalog oa-my-grid" id="my-grid" style="margin-top: 10px;"></div>
         <div class="empty-state" id="oa-my-empty" aria-live="polite">
@@ -3704,7 +3704,8 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #screen-my .oa-my-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 18px}
 #screen-my .oa-my-heading h1{margin:0;color:#fff;font-size:clamp(27px,7vw,36px);line-height:1.08;font-weight:850;letter-spacing:-.04em}
 #screen-my .oa-my-heading p{margin:7px 0 0;color:rgba(220,215,239,.62);font-size:13px}
-#screen-my .oa-my-mark{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(177,151,255,.25);border-radius:14px;background:linear-gradient(145deg,rgba(117,83,205,.25),rgba(40,54,112,.18));color:#c6b0ff;font-size:22px}
+#screen-my .oa-my-mark{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(177,151,255,.25);border-radius:14px;background:linear-gradient(145deg,rgba(117,83,205,.25),rgba(40,54,112,.18));color:#c6b0ff}
+#screen-my .oa-my-mark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 #screen-my .oa-my-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
 #screen-my .oa-my-stat{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:11px 4px 10px;border:1px solid rgba(178,157,229,.16);border-radius:14px;background:linear-gradient(145deg,rgba(35,31,55,.62),rgba(17,18,31,.54));box-shadow:inset 0 1px rgba(255,255,255,.045);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #screen-my .oa-my-stat strong{font-size:19px;line-height:1;color:#eee8ff;font-weight:850}
@@ -3742,6 +3743,51 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #screen-my #oa-my-empty{display:none}
 @media(min-width:700px){#screen-my .oa-my-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;padding-inline:24px!important}#screen-my .oa-my-grid .catalog-card-title{font-size:15px!important}}
 @media(max-width:360px){#screen-my .oa-my-stats{gap:5px}#screen-my .oa-my-stat span{font-size:9px}#screen-my .oa-my-tools{gap:6px}#screen-my .oa-my-sort{min-width:105px}}
+</style>
+<style id="oa-my-card-caption-polish">
+/* The sort control is intentionally removed; search uses the full toolbar width. */
+#screen-my .oa-my-tools{display:block!important;padding-bottom:10px!important}
+#screen-my .oa-my-search{width:100%!important;box-sizing:border-box!important}
+/* Keep card labels in a single clean caption panel, never floating over status text. */
+#screen-my .oa-my-grid .catalog-card{overflow:hidden!important;isolation:isolate!important}
+#screen-my .oa-my-grid .catalog-card::after{
+  content:"";position:absolute;inset:48% 0 0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(7,7,15,.55) 34%,rgba(7,7,15,.94) 100%);
+}
+#screen-my .oa-my-grid .oa-my-card-caption{
+  position:absolute;left:0;right:0;bottom:0;z-index:4;
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  min-height:0;padding:23px 9px 10px;
+  background:linear-gradient(180deg,transparent,rgba(8,8,17,.16));
+  box-sizing:border-box;
+}
+#screen-my .oa-my-grid .oa-my-status{
+  position:static!important;display:inline-flex;align-items:center;
+  max-width:100%;padding:3px 7px!important;border:1px solid rgba(194,174,255,.2);
+  border-radius:7px!important;background:rgba(35,29,57,.76)!important;
+  color:#d9cbff!important;font-size:9px!important;line-height:1.15;
+  font-weight:750!important;white-space:nowrap;backdrop-filter:blur(8px);
+}
+#screen-my .oa-my-grid .catalog-card-title{
+  position:static!important;display:-webkit-box!important;
+  width:100%;max-height:2.5em;overflow:hidden;
+  padding:0!important;margin:0!important;
+  color:#fff!important;font-size:clamp(11px,3vw,14px)!important;
+  font-weight:800!important;line-height:1.25!important;
+  letter-spacing:-.015em;text-shadow:0 1px 5px rgba(0,0,0,.7)!important;
+  -webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow-wrap:anywhere;
+}
+#screen-my .oa-my-grid .oa-my-progress{
+  left:9px!important;right:9px!important;bottom:4px!important;z-index:5!important;height:2px!important;
+}
+#screen-my .oa-my-grid .oa-my-episode{top:8px!important;left:8px!important}
+#screen-my .oa-my-continue-grid .catalog-card{overflow:hidden!important}
+#screen-my .oa-my-continue-grid .catalog-card-title{font-size:11px!important}
+@media(max-width:360px){
+  #screen-my .oa-my-grid .oa-my-card-caption{padding-inline:7px;padding-bottom:9px}
+  #screen-my .oa-my-grid .catalog-card-title{font-size:10px!important}
+}
 </style>
 </body>
 </html>
