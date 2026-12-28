@@ -5228,6 +5228,89 @@ function oaDetailLightboxKeydown(event) {
     else if (event.key === 'ArrowLeft') { event.preventDefault(); oaStepDetailLightbox(-1); }
     else if (event.key === 'ArrowRight') { event.preventDefault(); oaStepDetailLightbox(1); }
 }
+const OA_COMMENT_CENSOR_ROOTS = [
+    'пизд','хуйн','хуя','хуе','хуё','хуи','хую','хуй','хер','еба','ебл','ебн','ебу','ебись','ёбан','ёбн','бля','бляд',
+    'заеб','уеб','уёб','мудак','мудил','гандон','залуп','сучк','сука','пидор','пидар','чмо',
+    'fuck','shit','bitch','asshole','dick','cunt'
+];
+function oaNormalizeCommentWord(value) {
+    const lookalikes = {'0':'о','1':'и','3':'з','4':'ч','6':'б','8':'в','a':'а','c':'с','e':'е','k':'к','m':'м','o':'о','p':'р','t':'т','x':'х','y':'у'};
+    return String(value || '').toLowerCase().normalize('NFKC')
+        .replace(/[013468acekmoptxy]/g,char => lookalikes[char] || char)
+        .replace(/[^\p{L}\p{N}]/gu,'')
+        .replace(/ё/g,'е');
+}
+function oaCensorCommentText(value) {
+    let censored = false;
+    const text = String(value ?? '').replace(/[\p{L}\p{N}]+(?:[._*~!@#$%^&+=-][\p{L}\p{N}]+)*/gu, token => {
+        const normalized = oaNormalizeCommentWord(token);
+        if (!normalized || !OA_COMMENT_CENSOR_ROOTS.some(root => normalized.startsWith(oaNormalizeCommentWord(root)))) return token;
+        censored = true;
+        return '***';
+    });
+    return {text,censored};
+}
+function oaTrailerPlayerUrl(video) {
+    const raw = String(video?.player_url || video?.playerUrl || '').trim();
+    if (!raw) return '';
+    try {
+        const url = new URL(raw.startsWith('//') ? \`https:\${raw}\` : raw);
+        if (url.protocol === 'http:') url.protocol = 'https:';
+        if (url.protocol !== 'https:') return '';
+        const host = url.hostname.toLowerCase();
+        const allowed = ['youtube.com','youtube-nocookie.com','youtu.be','rutube.ru','vk.com','vimeo.com','dailymotion.com'];
+        if (!allowed.some(domain => host === domain || host.endsWith(\`.\${domain}\`))) return '';
+        return url.href;
+    } catch (_) { return ''; }
+}
+async function oaLoadDetailTrailer(anime, container, request, signal) {
+    const sid = String(getAnimeShikimoriId(anime) || '');
+    if (!/^[1-9]\d*$/.test(sid)) return;
+    try {
+        const response = await API_Shikimori.request(\`/animes/\${sid}/videos\`,signal);
+        if (signal?.aborted || container.oaDetailRequest !== request) return;
+        const rows = Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : [];
+        const trailer = rows.find(row => String(row?.kind || '').toLowerCase() === 'pv' && oaTrailerPlayerUrl(row))
+            || rows.find(row => /трейлер|trailer/i.test(String(row?.name || '')) && oaTrailerPlayerUrl(row));
+        if (!trailer) return;
+        const playerUrl = oaTrailerPlayerUrl(trailer);
+        const section = container.querySelector('#oa-detail-trailer');
+        const content = section?.querySelector('.oa-detail-trailer-content');
+        if (!section || !content || !playerUrl) return;
+        const preview = document.createElement('button');
+        preview.type = 'button';
+        preview.className = 'oa-detail-trailer-preview';
+        preview.setAttribute('aria-label','Воспроизвести трейлер');
+        const image = document.createElement('img');
+        const thumbnail = safeUrl(trailer.image_url || trailer.imageUrl || '') || safeUrl(anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url) || '';
+        if (thumbnail) { image.src = thumbnail; image.alt = ''; image.loading = 'lazy'; }
+        const play = document.createElement('span');
+        play.className = 'oa-detail-trailer-play';
+        play.setAttribute('aria-hidden','true');
+        play.textContent = '▶';
+        const label = document.createElement('span');
+        label.className = 'oa-detail-trailer-label';
+        label.textContent = String(trailer.name || 'Смотреть трейлер');
+        preview.append(image,play,label);
+        preview.addEventListener('click',() => {
+            if (signal?.aborted || container.oaDetailRequest !== request) return;
+            const frame = document.createElement('iframe');
+            frame.className = 'oa-detail-trailer-frame';
+            frame.src = playerUrl;
+            frame.title = String(trailer.name || \`Трейлер: \${anime.title_ru || anime.title || 'аниме'}\`);
+            frame.loading = 'lazy';
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            frame.referrerPolicy = 'strict-origin-when-cross-origin';
+            frame.allowFullscreen = true;
+            content.replaceChildren(frame);
+        },{once:true});
+        content.replaceChildren(preview);
+        section.hidden = false;
+    } catch (error) {
+        if (error?.name !== 'AbortError' && !signal?.aborted) console.warn('Detail trailer unavailable:',error);
+    }
+}
+
 function oaRenderDetailComments(rows, mode = 'newest', account = null) {
     const sorted = [...rows].sort((a,b) => {
         const diff = (Date.parse(a.created_at || '') || 0) - (Date.parse(b.created_at || '') || 0);
@@ -5245,7 +5328,7 @@ function oaRenderDetailComments(rows, mode = 'newest', account = null) {
             <div class="oa-detail-comment-avatar">${avatar ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove()">` : initial}</div>
             <div class="oa-detail-comment-content">
                 <header><span class="oa-detail-comment-name">${escapeHTML(comment.user_name || 'Пользователь')}</span><time>${escapeHTML(date)}</time></header>
-                <p>${escapeHTML(comment.text || '')}</p>
+                <p>${escapeHTML(oaCensorCommentText(comment.text || '').text)}</p>
                 ${own ? `<button type="button" class="oa-detail-comment-delete" data-delete-comment="${Number(comment.id)}">Удалить отзыв</button>` : ''}
             </div>
         </article>`;
@@ -5479,7 +5562,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 <img src="${escapeHTML(url)}" alt="Кадр ${index + 1}" loading="lazy" decoding="async" onerror="this.parentElement.hidden=true">
             </button>`).join('');
 
-        const trailerBtnHtml = anime.trailerId ? `<button onclick="window.open('https://youtube.com/watch?v=${anime.trailerId}', '_blank')" class="ripple-btn" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg style="width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-tv-retro"></use></svg></button>` : '';
+        const trailerBtnHtml = '';
 
         const statusLabel = DETAIL_STATUS_LABELS.get(String(anime.status).trim().toLowerCase());
         const isUpcoming = statusLabel === 'Анонс';
@@ -5532,6 +5615,10 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                     <button type="button" id="desc-btn" onclick="toggleDescription()" aria-controls="desc-text" aria-expanded="false" hidden>Читать дальше</button>
                 </div>
                 ${nextEpisodeHtml}
+                <section id="oa-detail-trailer" class="oa-detail-section oa-detail-trailer-section" aria-labelledby="oa-detail-trailer-title" hidden>
+                    <h3 id="oa-detail-trailer-title">Трейлер</h3>
+                    <div class="oa-detail-trailer-content"></div>
+                </section>
                 ${frames.length ? `<section class="oa-detail-section"><h3>Кадры</h3><div class="oa-detail-frames">${screenshotsHtml}</div></section>` : ''}
                 <section id="oa-detail-info" class="oa-detail-section oa-detail-info-section" aria-labelledby="oa-detail-info-title" hidden>
                     <h3 id="oa-detail-info-title">Информация об аниме</h3>
@@ -5559,8 +5646,10 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 <section class="oa-detail-section oa-detail-comments-section">
                     <div class="oa-detail-comments-heading"><h3>Комментарии</h3></div>
                     ${account ? `<form class="oa-comment-form">
-                        <input type="text" id="comment-input" aria-label="Написать отзыв" placeholder="Написать отзыв…" maxlength="500" required>
+                        <input type="text" id="comment-input" aria-label="Написать отзыв" aria-describedby="oa-comment-censor-note" placeholder="Написать отзыв…" maxlength="500" required>
                         <button type="submit" class="ripple-btn" aria-label="Отправить отзыв" disabled>→</button>
+                    </form><p id="oa-comment-censor-note" class="oa-comment-censor-note">Нецензурные слова автоматически заменяются на ***.</p>
+                    <form hidden aria-hidden="true">
                     </form>` : `<button type="button" class="oa-guest-comment" onclick="oaRequireAccount()">Написать комментарий</button>`}
                     <div id="oa-detail-comments-list" aria-live="polite">${commentsHtml}</div>
                 </section>
@@ -5590,6 +5679,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
         void oaFillDetailEpisodes(anime, container.querySelector('.oa-detail-episodes'));
         void oaLoadDetailMetadata(anime,container,request,detailController.signal)
             .catch(error => { if (error?.name !== 'AbortError') console.warn('Detail metadata unavailable:',error); });
+        void oaLoadDetailTrailer(anime,container,request,detailController.signal);
         void oaLoadDetailRecommendations(anime, container, request, recommendationsController)
             .catch(error => console.warn('Detail recommendations unavailable:', error));
         void loadDetailRatingVotes(anime,container.querySelector('#oa-detail-rating-count'));
@@ -5704,12 +5794,13 @@ async function sendComment(animeId, input) {
     if (!text) return;
     if (text.length > 500) { showToast('Слишком длинный текст (макс. 500)'); return; }
     try {
+        const filtered = oaCensorCommentText(text);
         const { error } = await supabaseClient.from('anime_comments').insert({
-            anime_id: animeId, user_id: MY_ID, text
+            anime_id: animeId, user_id: MY_ID, text: filtered.text
         });
         if (error) throw error;
         if (input.value.trim() === text) input.value = '';
-        showToast('Отправлено!');
+        showToast(filtered.censored ? 'Нецензурные слова заменены на ***' : 'Отправлено!');
         if (input.isConnected && document.getElementById('screen-detail').classList.contains('active')) {
             openAnimeDetail(animeId, previousScreen);
         }

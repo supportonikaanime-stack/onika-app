@@ -1549,7 +1549,15 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-detail-lightbox-count { position:absolute; bottom:max(14px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); color:#ddd9ee; font-size:13px; font-weight:700; }
 body.oa-detail-lightbox-open { overflow:hidden; }
 @media(max-width:420px) { .oa-detail-info-grid { grid-template-columns:1fr 1fr; gap:7px; } .oa-detail-info-item { padding:10px; } .oa-detail-lightbox-arrow { width:34px; height:44px; } }
-@media(prefers-reduced-motion:reduce) { .oa-detail-star { transition:none; } }
+.oa-detail-trailer-content { overflow:hidden; border:1px solid #ffffff20; border-radius:16px; background:#090910; }
+.oa-detail-trailer-preview { position:relative; display:block; width:100%; min-height:180px; aspect-ratio:16/9; padding:0; overflow:hidden; border:0; background:#171522; color:#fff; cursor:pointer; text-align:left; }
+.oa-detail-trailer-preview img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.82; transition:transform .25s ease,opacity .25s ease; }
+.oa-detail-trailer-preview:hover img { transform:scale(1.025); opacity:1; }
+.oa-detail-trailer-play { position:absolute; top:50%; left:50%; display:grid; place-items:center; width:62px; height:62px; padding-left:4px; border:1px solid #ffffff70; border-radius:50%; background:#615bdbdd; box-shadow:0 6px 26px #0008; font-size:25px; transform:translate(-50%,-50%); }
+.oa-detail-trailer-label { position:absolute; right:0; bottom:0; left:0; padding:38px 16px 14px; background:linear-gradient(transparent,#05050be8); color:#fff; font-size:14px; font-weight:750; }
+.oa-detail-trailer-frame { display:block; width:100%; aspect-ratio:16/9; border:0; background:#000; }
+.oa-comment-form + .oa-comment-censor-note { margin:-4px 2px 12px; color:#89869e; font-size:11px; line-height:1.4; }
+@media(prefers-reduced-motion:reduce) { .oa-detail-star,.oa-detail-trailer-preview img { transition:none; } }
 
 #screen-history { min-height: calc(100vh - 94px - env(safe-area-inset-bottom, 0px)); min-height: calc(100dvh - 94px - env(safe-area-inset-bottom, 0px)); padding: max(16px, env(safe-area-inset-top, 0px)) clamp(14px, 5vw, 22px) 26px; }
 #oa-history-back { min-height: 42px; padding: 0; border: 0; background: none; color: #afafff; font-size: 14px; font-weight: 700; cursor: pointer; }
