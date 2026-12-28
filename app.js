@@ -1782,12 +1782,17 @@ function switchShopView(view) {
     currentShopView = view;
     document.getElementById('btn-shop-catalog').classList.toggle('active', view === 'catalog');
     document.getElementById('btn-shop-inventory').classList.toggle('active', view === 'inventory');
+    setElText('oa-shop-section-name', view === 'inventory' ? 'Твоя коллекция' : 'Витрина');
+    setElText('oa-shop-section-hint', view === 'inventory' ? 'Предметы, которые уже у тебя есть' : 'Выбери предмет, чтобы посмотреть его');
     renderShopTab(currentShopTab);
     setElText('shop-coins', getStats().coins);
 }
 
 function switchShopTab(tabName, element) {
     currentShopTab = tabName;
+    const shopCategoryNames = { banners: 'Баннеры', titles: 'Титулы', frames: 'Рамки', effects: 'Эффекты', badges: 'Значки' };
+    setElText('oa-shop-section-name', shopCategoryNames[tabName] || 'Витрина');
+    setElText('oa-shop-section-hint', currentShopView === 'inventory' ? 'Предметы, которые уже у тебя есть' : 'Выбери предмет, чтобы посмотреть его');
     document.querySelectorAll('.shop-tab').forEach(el => el.classList.remove('active'));
     if (element) element.classList.add('active');
     renderShopTab(tabName);
@@ -1805,6 +1810,7 @@ function renderShopTab(tabName) {
 }
 
 function shopPriceMarkup(price) {
+    if (price === null || price === undefined || price === '') return '<span class="shop-price">Цена уточняется</span>';
     const amount = Number(price);
     if (!Number.isFinite(amount) || amount < 0) return '<span class="shop-price">Цена уточняется</span>';
     return `<span class="shop-price"><svg aria-hidden="true"><use href="#oa-coin"></use></svg>${amount.toLocaleString('ru-RU')}</span>`;
@@ -1842,7 +1848,7 @@ async function renderBannersInShop(container) {
                     ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Установлен</div>`
                     : isOwned
                         ? `<button type="button" class="ripple-btn" aria-label="Надеть баннер ${escapeHTML(b.name)}" onclick="event.stopPropagation(); applyBanner(${bannerId});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
-                        : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${Number(b.price) === 0 ? '<span class="shop-free">Получить</span>' : shopPriceMarkup(b.price)}</div>`;
+                        : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${b.price !== null && b.price !== undefined && Number(b.price) === 0 ? '<span class="shop-free">Получить</span>' : shopPriceMarkup(b.price)}</div>`;
                 if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetBanner();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
                 const key = cachePreviewItem(b);
                 html += `<div class="shop-item" onclick="startPreviewById('banner', '${key}', ${isOwned})"><div class="shop-img" style="background-image: url('${safeUrl(b.image_url)}')"></div><div class="shop-info"><div class="shop-name">${escapeHTML(b.name)}</div>${btnHtml}</div></div>`;
