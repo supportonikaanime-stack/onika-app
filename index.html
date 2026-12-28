@@ -3301,11 +3301,26 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 <style id="oa-catalog-premium-skin">
 /* Catalog visual refresh: same OnikaAnime night-sky, violet glass and soft blue accents as the home screen. */
 #screen-catalog{
+  position:relative!important;
+  isolation:isolate;
   background:
-    radial-gradient(ellipse at 12% 0%,rgba(111,73,202,.13),transparent 36%),
-    radial-gradient(ellipse at 92% 38%,rgba(58,91,178,.09),transparent 34%),
-    #0a0a0f!important;
+    radial-gradient(ellipse 115% 520px at 8% 0%,rgba(125,77,220,.34),transparent 68%),
+    radial-gradient(ellipse 90% 480px at 100% 34%,rgba(48,91,190,.25),transparent 70%),
+    radial-gradient(ellipse 75% 520px at 48% 78%,rgba(91,52,153,.16),transparent 72%),
+    linear-gradient(180deg,#100d1c 0%,#0b0a13 48%,#0a0a0f 100%)!important;
+  background-color:#0a0a0f!important;
   padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
+}
+#screen-catalog::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  opacity:.34;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 9%,rgba(220,198,255,.9) 50%,transparent 100%),
+    radial-gradient(1px 1px at 76% 18%,rgba(205,211,255,.85) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 88% 43%,rgba(190,165,255,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 32% 61%,rgba(220,210,255,.75) 50%,transparent 100%),
+    radial-gradient(1px 1px at 65% 84%,rgba(180,190,255,.75) 50%,transparent 100%);
+  background-size:190px 210px,250px 270px,310px 290px,230px 240px,280px 320px;
 }
 #screen-catalog .oa-catalog-toolbar{
   padding:18px 16px 8px!important;
@@ -3406,8 +3421,9 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   background:rgba(105,35,65,.14)!important;
 }
 #screen-catalog #catalog-grid{
-  gap:13px!important;
-  padding:3px 16px 0!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:11px!important;
+  padding:3px 12px 0!important;
   align-items:stretch!important;
 }
 #screen-catalog #catalog-grid .catalog-card{
@@ -3471,15 +3487,15 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   text-align:center!important;line-height:1.45!important;
 }
 @media(min-width:700px){
-  #screen-catalog #catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;padding-left:22px!important;padding-right:22px!important}
+  #screen-catalog #catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:15px!important;padding-left:22px!important;padding-right:22px!important}
   #screen-catalog .oa-catalog-toolbar{max-width:980px;margin:0 auto;padding-left:22px!important;padding-right:22px!important}
 }
 @media(min-width:1050px){
-  #screen-catalog #catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:1100px;margin:0 auto}
+  #screen-catalog #catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:1100px;margin:0 auto}
 }
 @media(max-width:380px){
   #screen-catalog .oa-catalog-toolbar{padding-left:14px!important;padding-right:14px!important}
-  #screen-catalog #catalog-grid{gap:10px!important;padding-left:14px!important;padding-right:14px!important}
+  #screen-catalog #catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;padding-left:12px!important;padding-right:12px!important}
   #screen-catalog #catalog-grid .catalog-card{border-radius:15px!important}
   #screen-catalog #catalog-grid .catalog-card-title{font-size:12px!important;padding-left:8px!important;padding-right:8px!important}
 }
