@@ -1499,6 +1499,55 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-comment-form button { width: 48px; min-height: 46px; border: 0; border-radius: 12px; background: #4848d5; color: #fff; font-size: 21px; font-weight: 700; cursor: pointer; }
 .oa-comment-form button:disabled { background: #242332; color: #9494af; cursor: default; }
 
+/* Detail page enhancements: gallery, metadata, ratings and readable reviews. */
+.oa-detail-frame { display:block; padding:0; width:auto; color:inherit; cursor:zoom-in; }
+.oa-detail-frame:focus-visible { outline:2px solid #b8a5ff; outline-offset:3px; }
+.oa-detail-info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.oa-detail-info-item { min-width:0; padding:12px; border:1px solid #ffffff12; border-radius:12px; background:rgba(24,23,36,.88); }
+.oa-detail-info-item span { display:block; margin-bottom:5px; color:#9694aa; font-size:11px; }
+.oa-detail-info-item strong { display:block; color:#ecebfa; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+.oa-detail-character-list { display:flex; gap:11px; overflow-x:auto; padding:3px 3px 10px; scrollbar-width:none; scroll-snap-type:x proximity; }
+.oa-detail-character-list::-webkit-scrollbar { display:none; }
+.oa-detail-character { flex:0 0 94px; min-width:0; scroll-snap-align:start; text-align:center; }
+.oa-detail-character-image { width:76px; height:76px; margin:0 auto 7px; overflow:hidden; border:1px solid #ffffff20; border-radius:18px; background:#201e2e; display:grid; place-items:center; color:#b5a3ff; font-size:25px; }
+.oa-detail-character-image img { width:100%; height:100%; object-fit:cover; }
+.oa-detail-character strong { display:block; color:#efedff; font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
+.oa-detail-character small { display:block; margin-top:3px; color:#9996b0; font-size:10px; line-height:1.25; }
+.oa-detail-rating-summary { display:flex; justify-content:center; flex-wrap:wrap; gap:5px 14px; margin:-2px 0 9px; color:#a9a7bd; font-size:12px; }
+.oa-detail-rating-summary strong { color:#ffda78; }
+.oa-detail-rating-value { min-height:18px; margin-top:6px; color:#b9b4d2; font-size:12px; }
+.oa-detail-star { transition:color .16s ease, transform .16s ease, filter .16s ease; }
+.oa-detail-star.is-filled { color:#ffd66b; filter:drop-shadow(0 0 7px #ffcf6655); }
+.oa-detail-star:active { transform:scale(1.16); }
+.oa-detail-comments-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.oa-detail-comments-heading h3 { margin:0; }
+.oa-detail-comments-heading label { display:flex; align-items:center; gap:5px; color:#aaa7bd; font-size:12px; white-space:nowrap; }
+.oa-detail-comments-heading select { max-width:110px; min-height:34px; padding:0 8px; border:1px solid #ffffff20; border-radius:9px; background:#191824; color:#e7e5f7; font:inherit; }
+.oa-detail-comment { display:flex; gap:11px; margin:0 0 11px; padding:12px; border:1px solid #ffffff12; border-radius:14px; background:linear-gradient(145deg,#191824,#14131d); }
+.oa-detail-comment-avatar { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; overflow:hidden; border-radius:50%; background:#29243c; color:#d5c9ff; font-weight:800; }
+.oa-detail-comment-avatar img { width:100%; height:100%; object-fit:cover; }
+.oa-detail-comment-content { min-width:0; flex:1; }
+.oa-detail-comment-content header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.oa-detail-comment-name { color:#f2efff; font-size:13px; font-weight:800; overflow-wrap:anywhere; }
+.oa-detail-comment-content time { flex-shrink:0; color:#858297; font-size:10px; }
+.oa-detail-comment-content p { color:#d0cede; font-size:13px; line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap; }
+.oa-detail-comment-delete { min-height:30px; margin-top:6px; padding:0; border:0; background:none; color:#aaa0e8; font:600 11px inherit; cursor:pointer; }
+.oa-detail-comment-delete:disabled { opacity:.5; cursor:wait; }
+.oa-detail-comments-empty { padding:18px 12px; border:1px dashed #ffffff1c; border-radius:13px; color:#918ea4; text-align:center; font-size:13px; }
+.oa-detail-lightbox[hidden] { display:none !important; }
+.oa-detail-lightbox { position:fixed; inset:0; z-index:1000000; display:flex; align-items:center; justify-content:center; padding:56px 12px max(24px,env(safe-area-inset-bottom)); background:rgba(3,3,9,.96); backdrop-filter:blur(16px); }
+.oa-detail-lightbox > img { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; border-radius:10px; user-select:none; touch-action:pan-y; }
+.oa-detail-lightbox-close,.oa-detail-lightbox-arrow { position:absolute; z-index:2; display:grid; place-items:center; border:1px solid #ffffff30; background:#191824dd; color:#fff; cursor:pointer; }
+.oa-detail-lightbox-close { top:max(14px,env(safe-area-inset-top)); right:14px; width:42px; height:42px; border-radius:50%; font-size:28px; }
+.oa-detail-lightbox-arrow { top:50%; width:42px; height:52px; border-radius:13px; font-size:34px; transform:translateY(-50%); }
+.oa-detail-lightbox-arrow.is-prev { left:10px; }
+.oa-detail-lightbox-arrow.is-next { right:10px; }
+.oa-detail-lightbox-arrow:disabled { opacity:.3; cursor:default; }
+.oa-detail-lightbox-count { position:absolute; bottom:max(14px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); color:#ddd9ee; font-size:13px; font-weight:700; }
+body.oa-detail-lightbox-open { overflow:hidden; }
+@media(max-width:420px) { .oa-detail-info-grid { grid-template-columns:1fr 1fr; gap:7px; } .oa-detail-info-item { padding:10px; } .oa-detail-lightbox-arrow { width:34px; height:44px; } }
+@media(prefers-reduced-motion:reduce) { .oa-detail-star { transition:none; } }
+
 #screen-history { min-height: calc(100vh - 94px - env(safe-area-inset-bottom, 0px)); min-height: calc(100dvh - 94px - env(safe-area-inset-bottom, 0px)); padding: max(16px, env(safe-area-inset-top, 0px)) clamp(14px, 5vw, 22px) 26px; }
 #oa-history-back { min-height: 42px; padding: 0; border: 0; background: none; color: #afafff; font-size: 14px; font-weight: 700; cursor: pointer; }
 #oa-history-title { margin: 12px 0 20px; font-size: clamp(24px, 6vw, 32px); }

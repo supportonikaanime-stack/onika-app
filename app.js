@@ -5181,6 +5181,160 @@ function selectDetailFrames(anime) {
     return frames;
 }
 
+let oaDetailGalleryState = null;
+function oaRenderDetailLightbox() {
+    const state = oaDetailGalleryState;
+    const modal = document.getElementById('oa-detail-lightbox');
+    if (!state || !modal) return;
+    const image = modal.querySelector('img');
+    image.src = state.urls[state.index];
+    image.alt = \`Кадр \${state.index + 1} из \${state.urls.length}\`;
+    modal.querySelector('[data-gallery-count]').textContent = \`\${state.index + 1} / \${state.urls.length}\`;
+    modal.querySelector('[data-gallery-prev]').disabled = state.urls.length < 2;
+    modal.querySelector('[data-gallery-next]').disabled = state.urls.length < 2;
+}
+function oaOpenDetailLightbox(index) {
+    const urls = [...document.querySelectorAll('#detail-content .oa-detail-frame img')].map(img => img.currentSrc || img.src).filter(Boolean);
+    if (!urls.length || !Number.isInteger(index) || index < 0 || index >= urls.length) return;
+    const modal = document.getElementById('oa-detail-lightbox');
+    if (!modal) return;
+    oaDetailGalleryState = {urls,index,returnFocus:document.activeElement};
+    modal.hidden = false;
+    document.body.classList.add('oa-detail-lightbox-open');
+    oaRenderDetailLightbox();
+    modal.querySelector('[data-gallery-close]')?.focus();
+    document.addEventListener('keydown',oaDetailLightboxKeydown);
+}
+function oaStepDetailLightbox(delta) {
+    if (!oaDetailGalleryState) return;
+    const total = oaDetailGalleryState.urls.length;
+    oaDetailGalleryState.index = (oaDetailGalleryState.index + delta + total) % total;
+    oaRenderDetailLightbox();
+}
+function oaCloseDetailLightbox() {
+    const modal = document.getElementById('oa-detail-lightbox');
+    if (!modal || !oaDetailGalleryState) return;
+    const focus = oaDetailGalleryState.returnFocus;
+    oaDetailGalleryState = null;
+    modal.hidden = true;
+    modal.querySelector('img').removeAttribute('src');
+    document.body.classList.remove('oa-detail-lightbox-open');
+    document.removeEventListener('keydown',oaDetailLightboxKeydown);
+    if (focus?.isConnected) focus.focus();
+}
+function oaDetailLightboxKeydown(event) {
+    if (!oaDetailGalleryState) return;
+    if (event.key === 'Escape') { event.preventDefault(); oaCloseDetailLightbox(); }
+    else if (event.key === 'ArrowLeft') { event.preventDefault(); oaStepDetailLightbox(-1); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); oaStepDetailLightbox(1); }
+}
+function oaRenderDetailComments(rows, mode = 'newest', account = null) {
+    const sorted = [...rows].sort((a,b) => {
+        const diff = (Date.parse(a.created_at || '') || 0) - (Date.parse(b.created_at || '') || 0);
+        return mode === 'oldest' ? diff : -diff;
+    });
+    if (!sorted.length) return '<p class="oa-detail-comments-empty">Пока нет комментариев. Будь первым!</p>';
+    return sorted.map(comment => {
+        const avatar = safeUrl(comment.user_avatar || '');
+        const initial = escapeHTML(String(comment.user_name || 'Пользователь').trim().slice(0,1).toUpperCase() || '?');
+        const dateValue = Date.parse(comment.created_at || '');
+        const date = Number.isFinite(dateValue) ? new Date(dateValue).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}) : '';
+        const own = !!account && String(comment.user_id) === String(account);
+        return \`<article class="oa-detail-comment" data-comment-row="\${Number(comment.id)}">
+            <div class="oa-detail-comment-avatar">\${avatar ? \`<img src="\${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove()">\` : initial}</div>
+            <div class="oa-detail-comment-content">
+                <header><span class="oa-detail-comment-name">\${escapeHTML(comment.user_name || 'Пользователь')}</span><time>\${escapeHTML(date)}</time></header>
+                <p>\${escapeHTML(comment.text || '')}</p>
+                \${own ? \`<button type="button" class="oa-detail-comment-delete" data-delete-comment="\${Number(comment.id)}">Удалить отзыв</button>\` : ''}
+            </div>
+        </article>\`;
+    }).join('');
+}
+async function oaDeleteAnimeComment(button) {
+    const commentId = Number(button?.dataset.deleteComment);
+    const account = MY_ID;
+    if (!Number.isSafeInteger(commentId) || commentId < 1 || !account || !supabaseClient) return;
+    if (!window.confirm('Удалить свой отзыв?')) return;
+    button.disabled = true;
+    try {
+        const {data,error} = await supabaseClient.from('anime_comments').delete()
+            .eq('id',commentId).eq('user_id',account).select('id').maybeSingle();
+        if (error) throw error;
+        if (!data?.id) throw new Error('Комментарий не найден или уже удалён');
+        document.querySelector(\`[data-comment-row="\${commentId}"]\`)?.remove();
+        const list = document.getElementById('oa-detail-comments-list');
+        if (list && !list.querySelector('.oa-detail-comment')) list.innerHTML = '<p class="oa-detail-comments-empty">Пока нет комментариев. Будь первым!</p>';
+        showToast('Отзыв удалён');
+    } catch (error) {
+        console.warn('Comment delete failed:',error);
+        showToast('Не удалось удалить отзыв');
+        if (button.isConnected) button.disabled = false;
+    }
+}
+async function oaLoadDetailMetadata(anime, container, request, signal) {
+    const sid = String(getAnimeShikimoriId(anime) || '');
+    if (!/^[1-9]\d*$/.test(sid)) return;
+    const [detailsResult, rolesResult] = await Promise.allSettled([
+        API_Shikimori.request(\`/animes/\${sid}\`,signal),
+        API_Shikimori.request(\`/animes/\${sid}/roles\`,signal)
+    ]);
+    if (signal?.aborted || container.oaDetailRequest !== request) return;
+    const details = detailsResult.status === 'fulfilled' && detailsResult.value && typeof detailsResult.value === 'object'
+        ? detailsResult.value : null;
+    if (details) {
+        const studios = (Array.isArray(details.studios) ? details.studios : [])
+            .map(studio => studio?.name || studio?.filtered_name).filter(Boolean);
+        const kindLabels = {tv:'ТВ',movie:'Фильм',ova:'OVA',ona:'ONA',special:'Спецвыпуск',music:'Клип',tv_special:'ТВ-спецвыпуск'};
+        const status = DETAIL_STATUS_LABELS.get(String(details.status || anime.status || '').trim().toLowerCase()) || details.status || anime.status;
+        const date = details.aired_on || details.released_on || anime.premiereDate;
+        const rows = [
+            ['Тип',kindLabels[oaShikiCode(details.kind || anime.kind)] || details.kind || anime.kind],
+            ['Студия',studios.join(', ')],
+            ['Первоисточник',details.source],
+            ['Длительность',Number(details.duration) > 0 ? \`\${details.duration} мин.\` : ''],
+            ['Премьера',date && /^\d{4}-\d{2}-\d{2}/.test(date) ? new Date(date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}) : ''],
+            ['Статус',status],
+            ['Эпизоды',details.episodes ? String(details.episodes) : anime.episodes && anime.episodes !== '?' ? String(anime.episodes) : '']
+        ].filter(([,value]) => value !== null && value !== undefined && String(value).trim());
+        const section = container.querySelector('#oa-detail-info');
+        const grid = section?.querySelector('.oa-detail-info-grid');
+        if (grid && rows.length) {
+            grid.innerHTML = rows.map(([label,value]) => \`<div class="oa-detail-info-item"><span>\${escapeHTML(label)}</span><strong>\${escapeHTML(value)}</strong></div>\`).join('');
+            section.hidden = false;
+        }
+        const countLabel = container.querySelector('#oa-detail-rating-count');
+        const count = getAnimeRatingVotes(details);
+        if (countLabel && count > 0) {
+            anime.ratingVotes = count;
+            countLabel.textContent = formatAnimeRatingVotes(count);
+            countLabel.hidden = false;
+        }
+    }
+    if (rolesResult.status === 'fulfilled' && Array.isArray(rolesResult.value)) {
+        const seen = new Set();
+        const characters = rolesResult.value.flatMap(row => {
+            const character = row?.character;
+            const name = character?.russian || character?.name;
+            const image = safeUrl(character?.image?.original || character?.image?.preview);
+            const key = String(character?.id || name || '');
+            if (!name || seen.has(key)) return [];
+            seen.add(key);
+            const roles = Array.isArray(row.roles_russian) ? row.roles_russian : Array.isArray(row.roles) ? row.roles : [];
+            return [{name,image,role:roles.join(', ')}];
+        }).slice(0,12);
+        const section = container.querySelector('#oa-detail-characters');
+        const lane = section?.querySelector('.oa-detail-character-list');
+        if (lane && characters.length) {
+            lane.innerHTML = characters.map(character => \`<article class="oa-detail-character">
+                <div class="oa-detail-character-image">\${character.image ? \`<img src="\${escapeHTML(character.image)}" alt="" loading="lazy" onerror="this.remove()">\` : '<span aria-hidden="true">✦</span>'}</div>
+                <strong>\${escapeHTML(character.name)}</strong>
+                \${character.role ? \`<small>\${escapeHTML(character.role)}</small>\` : ''}
+            </article>\`).join('');
+            section.hidden = false;
+        }
+    }
+}
+
 function oaDetailEpisodeNumbers(anime) {
     const count = (value, minimum) => {
         if (typeof value !== 'number' && (typeof value !== 'string' || !/^\d+$/.test(value.trim()))) return null;
@@ -5320,9 +5474,9 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
 
         const frames = selectDetailFrames(anime);
         const screenshotsHtml = frames.map((url, index) => `
-            <div class="oa-detail-frame">
+            <button type="button" class="oa-detail-frame" onclick="oaOpenDetailLightbox(${index})" aria-label="Открыть кадр ${index + 1} на весь экран">
                 <img src="${escapeHTML(url)}" alt="Кадр ${index + 1}" loading="lazy" decoding="async" onerror="this.parentElement.hidden=true">
-            </div>`).join('');
+            </button>`).join('');
 
         const trailerBtnHtml = anime.trailerId ? `<button onclick="window.open('https://youtube.com/watch?v=${anime.trailerId}', '_blank')" class="ripple-btn" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #fff; width: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg style="width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-tv-retro"></use></svg></button>` : '';
 
@@ -5339,17 +5493,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 aria-pressed="${value === Number(userRating)}"><span aria-hidden="true">★</span></button>`;
         }).join('');
 
-        let commentsHtml = '';
-        if (comments && comments.length > 0) {
-            commentsHtml = comments.map(c => {
-                const aUrl = c.user_avatar ? safeUrl(c.user_avatar) : '';
-                const nameChar = c.user_name && c.user_name[0] ? escapeHTML(c.user_name[0].toUpperCase()) : '?';
-                const av = aUrl ? `<img src="${aUrl}" style="width: 100%; height: 100%; object-fit: cover;">` : nameChar;
-                const date = new Date(c.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
-                const clickAttr = c.user_id ? `onclick="openUserFromComments('${escapeHTML(String(c.user_id))}')"` : '';
-                return `<div style="display: flex; gap: 10px; margin-bottom: 15px; ${c.user_id ? 'cursor: pointer;' : ''}" ${clickAttr}><div class="friend-avatar" style="width: 36px; height: 36px; flex-shrink: 0; font-size: 14px;">${av}</div><div style="flex: 1; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px;"><div style="display: flex; justify-content: space-between; margin-bottom: 4px;"><span style="font-size: 13px; font-weight: bold; color: #fff;">${escapeHTML(c.user_name)}</span><span style="font-size: 11px; color: #888;">${date}</span></div><p style="font-size: 13px; color: #ccc;">${escapeHTML(c.text)}</p></div></div>`;
-            }).join('');
-        } else commentsHtml = '<div style="font-size: 13px; color: #888; text-align: center; padding: 10px;">Пока нет комментариев</div>';
+        const commentsHtml = oaRenderDetailComments(comments,'newest',account);
 
         container.innerHTML = `
         <div class="fade-in oa-detail-page">
@@ -5388,6 +5532,14 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 </div>
                 ${nextEpisodeHtml}
                 ${frames.length ? `<section class="oa-detail-section"><h3>Кадры</h3><div class="oa-detail-frames">${screenshotsHtml}</div></section>` : ''}
+                <section id="oa-detail-info" class="oa-detail-section oa-detail-info-section" aria-labelledby="oa-detail-info-title" hidden>
+                    <h3 id="oa-detail-info-title">Информация об аниме</h3>
+                    <div class="oa-detail-info-grid"></div>
+                </section>
+                <section id="oa-detail-characters" class="oa-detail-section" aria-labelledby="oa-detail-characters-title" hidden>
+                    <h3 id="oa-detail-characters-title">Персонажи</h3>
+                    <div class="oa-detail-character-list"></div>
+                </section>
                 <section id="oa-detail-related" class="oa-detail-section" aria-labelledby="oa-detail-related-title" hidden>
                     <h3 id="oa-detail-related-title">Связанные аниме</h3>
                     <div class="oa-detail-recommendation-list"></div>
@@ -5398,17 +5550,26 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 </section>
                 <section class="oa-detail-rating">
                     <h3 id="oa-detail-rating-label">Ваша оценка</h3>
+                    <div class="oa-detail-rating-summary"><span>Рейтинг Shikimori: <strong>${score}</strong></span><span id="oa-detail-rating-count" ${anime.ratingVotes > 0 ? '' : 'hidden'}>${anime.ratingVotes > 0 ? formatAnimeRatingVotes(anime.ratingVotes) : ''}</span></div>
                     <div class="oa-detail-stars" role="group" aria-labelledby="oa-detail-rating-label">${starsHtml}</div>
+                    <p id="oa-detail-rating-value" class="oa-detail-rating-value" aria-live="polite">${userRating ? `Ваша оценка: ${userRating} из 5` : 'Вы ещё не оценивали это аниме'}</p>
                     ${ratingLoadError ? '<p class="oa-detail-rating-error" role="status">Не удалось загрузить сохранённую оценку. Попробуйте обновить карточку.</p>' : ''}
                 </section>
-                <section class="oa-detail-section">
-                    <h3>Комментарии</h3>
+                <section class="oa-detail-section oa-detail-comments-section">
+                    <div class="oa-detail-comments-heading"><h3>Комментарии</h3><label>Сначала <select id="oa-detail-comment-sort" aria-label="Сортировка комментариев"><option value="newest">новые</option><option value="oldest">старые</option></select></label></div>
                     ${account ? `<form class="oa-comment-form">
                         <input type="text" id="comment-input" aria-label="Написать отзыв" placeholder="Написать отзыв…" maxlength="500" required>
                         <button type="submit" class="ripple-btn" aria-label="Отправить отзыв" disabled>→</button>
                     </form>` : `<button type="button" class="oa-guest-comment" onclick="oaRequireAccount()">Написать комментарий</button>`}
-                    <div>${commentsHtml}</div>
+                    <div id="oa-detail-comments-list" aria-live="polite">${commentsHtml}</div>
                 </section>
+                <div id="oa-detail-lightbox" class="oa-detail-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр кадров" hidden>
+                    <button type="button" class="oa-detail-lightbox-close" data-gallery-close onclick="oaCloseDetailLightbox()" aria-label="Закрыть">×</button>
+                    <button type="button" class="oa-detail-lightbox-arrow is-prev" data-gallery-prev onclick="oaStepDetailLightbox(-1)" aria-label="Предыдущий кадр">‹</button>
+                    <img alt="" draggable="false">
+                    <button type="button" class="oa-detail-lightbox-arrow is-next" data-gallery-next onclick="oaStepDetailLightbox(1)" aria-label="Следующий кадр">›</button>
+                    <span class="oa-detail-lightbox-count" data-gallery-count></span>
+                </div>
             </div>
         </div>`;
 
@@ -5426,8 +5587,30 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
             container.oaDescriptionObserver = descriptionObserver;
         }
         void oaFillDetailEpisodes(anime, container.querySelector('.oa-detail-episodes'));
+        void oaLoadDetailMetadata(anime,container,request,detailController.signal)
+            .catch(error => { if (error?.name !== 'AbortError') console.warn('Detail metadata unavailable:',error); });
         void oaLoadDetailRecommendations(anime, container, request, recommendationsController)
             .catch(error => console.warn('Detail recommendations unavailable:', error));
+        void loadDetailRatingVotes(anime,container.querySelector('#oa-detail-rating-count'));
+
+        const commentSort = container.querySelector('#oa-detail-comment-sort');
+        const commentList = container.querySelector('#oa-detail-comments-list');
+        commentSort?.addEventListener('change',() => {
+            if (commentList) commentList.innerHTML = oaRenderDetailComments(comments,commentSort.value,account);
+        });
+        commentList?.addEventListener('click',event => {
+            const button = event.target.closest('[data-delete-comment]');
+            if (button) void oaDeleteAnimeComment(button);
+        });
+        const lightbox = container.querySelector('#oa-detail-lightbox');
+        let galleryPointerStart = null;
+        lightbox?.querySelector('img')?.addEventListener('pointerdown',event => { galleryPointerStart = event.clientX; });
+        lightbox?.querySelector('img')?.addEventListener('pointerup',event => {
+            if (galleryPointerStart === null) return;
+            const delta = event.clientX - galleryPointerStart;
+            galleryPointerStart = null;
+            if (Math.abs(delta) > 45) oaStepDetailLightbox(delta > 0 ? -1 : 1);
+        });
 
         const stars = [...container.querySelectorAll('.oa-detail-star')];
         for (const star of stars) star.addEventListener('click', async () => {
@@ -5440,6 +5623,8 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                         button.classList.toggle('is-filled', rating <= value);
                         button.setAttribute('aria-pressed', String(rating === value));
                     });
+                    const valueLabel = container.querySelector('#oa-detail-rating-value');
+                    if (valueLabel) valueLabel.textContent = `Ваша оценка: ${value} из 5`;
                 }
             } finally {
                 stars.forEach(button => { button.disabled = false; });
