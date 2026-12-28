@@ -5254,12 +5254,12 @@ function oaTrailerPlayerUrl(video) {
     const raw = String(video?.player_url || video?.playerUrl || '').trim();
     if (!raw) return '';
     try {
-        const url = new URL(raw.startsWith('//') ? \`https:\${raw}\` : raw);
+        const url = new URL(raw.startsWith('//') ? `https:${raw}` : raw);
         if (url.protocol === 'http:') url.protocol = 'https:';
         if (url.protocol !== 'https:') return '';
         const host = url.hostname.toLowerCase();
         const allowed = ['youtube.com','youtube-nocookie.com','youtu.be','rutube.ru','vk.com','vimeo.com','dailymotion.com'];
-        if (!allowed.some(domain => host === domain || host.endsWith(\`.\${domain}\`))) return '';
+        if (!allowed.some(domain => host === domain || host.endsWith(`.${domain}`))) return '';
         return url.href;
     } catch (_) { return ''; }
 }
@@ -5267,7 +5267,7 @@ async function oaLoadDetailTrailer(anime, container, request, signal) {
     const sid = String(getAnimeShikimoriId(anime) || '');
     if (!/^[1-9]\d*$/.test(sid)) return;
     try {
-        const response = await API_Shikimori.request(\`/animes/\${sid}/videos\`,signal);
+        const response = await API_Shikimori.request(`/animes/${sid}/videos`,signal);
         if (signal?.aborted || container.oaDetailRequest !== request) return;
         const rows = Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : [];
         const trailer = rows.find(row => String(row?.kind || '').toLowerCase() === 'pv' && oaTrailerPlayerUrl(row))
@@ -5297,7 +5297,7 @@ async function oaLoadDetailTrailer(anime, container, request, signal) {
             const frame = document.createElement('iframe');
             frame.className = 'oa-detail-trailer-frame';
             frame.src = playerUrl;
-            frame.title = String(trailer.name || \`Трейлер: \${anime.title_ru || anime.title || 'аниме'}\`);
+            frame.title = String(trailer.name || `Трейлер: ${anime.title_ru || anime.title || 'аниме'}`);
             frame.loading = 'lazy';
             frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
             frame.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -5648,9 +5648,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                     ${account ? `<form class="oa-comment-form">
                         <input type="text" id="comment-input" aria-label="Написать отзыв" aria-describedby="oa-comment-censor-note" placeholder="Написать отзыв…" maxlength="500" required>
                         <button type="submit" class="ripple-btn" aria-label="Отправить отзыв" disabled>→</button>
-                    </form><p id="oa-comment-censor-note" class="oa-comment-censor-note">Нецензурные слова автоматически заменяются на ***.</p>
-                    <form hidden aria-hidden="true">
-                    </form>` : `<button type="button" class="oa-guest-comment" onclick="oaRequireAccount()">Написать комментарий</button>`}
+                    </form><p id="oa-comment-censor-note" class="oa-comment-censor-note">Нецензурные слова автоматически заменяются на ***.</p>` : `<button type="button" class="oa-guest-comment" onclick="oaRequireAccount()">Написать комментарий</button>`}
                     <div id="oa-detail-comments-list" aria-live="polite">${commentsHtml}</div>
                 </section>
                 <div id="oa-detail-lightbox" class="oa-detail-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр кадров" hidden>
