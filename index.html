@@ -3582,5 +3582,22 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   padding:0 12px!important;
 }
 </style>
+<style id="oa-catalog-bottom-gap-fix">
+/* The global body reserves room for the fixed navigation. Cancel most of that
+   reserve only on the catalog, keeping a small safe gap above the nav. */
+#screen-catalog{
+  padding-bottom:8px!important;
+  margin-bottom:calc(-1 * (max(var(--nav-h),68px) + env(safe-area-inset-bottom,0px) - 12px))!important;
+  min-height:0!important;
+  height:auto!important;
+}
+#screen-catalog #catalog-pagination{
+  margin:12px 0 2px!important;
+  padding-bottom:0!important;
+}
+#screen-catalog>#catalog-grid+div{
+  display:none!important;
+}
+</style>
 </body>
 </html>
