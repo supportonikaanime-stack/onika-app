@@ -3789,5 +3789,36 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   #screen-my .oa-my-grid .catalog-card-title{font-size:10px!important}
 }
 </style>
+<style id="oa-my-remove-legacy-title-panel">
+/* Reset the inherited catalog title panel: the caption already has its own image fade. */
+#screen-my .oa-my-grid .oa-my-card-caption{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#screen-my .oa-my-grid .oa-my-card-caption .catalog-card-title{
+  position:static!important;
+  display:-webkit-box!important;
+  width:100%!important;
+  max-height:2.5em!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  color:#fff!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.75)!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+}
+</style>
 </body>
 </html>
