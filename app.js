@@ -1804,6 +1804,12 @@ function renderShopTab(tabName) {
     else if (tabName === 'badges') renderBadgesInShop(container);
 }
 
+function shopPriceMarkup(price) {
+    const amount = Number(price);
+    if (!Number.isFinite(amount) || amount < 0) return '<span class="shop-price">Цена уточняется</span>';
+    return `<span class="shop-price"><svg aria-hidden="true"><use href="#oa-coin"></use></svg>${amount.toLocaleString('ru-RU')}</span>`;
+}
+
 async function renderBannersInShop(container) {
     if (!supabaseClient) { container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #888;">Сервис недоступен</div>'; return; }
     try {
@@ -1836,7 +1842,7 @@ async function renderBannersInShop(container) {
                     ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Установлен</div>`
                     : isOwned
                         ? `<button type="button" class="ripple-btn" aria-label="Надеть баннер ${escapeHTML(b.name)}" onclick="event.stopPropagation(); applyBanner(${bannerId});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
-                        : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${b.price === 0 ? 'Получить' : b.price + ''}</div>`;
+                        : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${Number(b.price) === 0 ? '<span class="shop-free">Получить</span>' : shopPriceMarkup(b.price)}</div>`;
                 if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetBanner();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
                 const key = cachePreviewItem(b);
                 html += `<div class="shop-item" onclick="startPreviewById('banner', '${key}', ${isOwned})"><div class="shop-img" style="background-image: url('${safeUrl(b.image_url)}')"></div><div class="shop-info"><div class="shop-name">${escapeHTML(b.name)}</div>${btnHtml}</div></div>`;
@@ -1869,7 +1875,7 @@ async function renderTitlesInShop(container) {
                 ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Надет</div>`
                 : isOwned
                     ? `<button type="button" class="ripple-btn" aria-label="Надеть титул ${escapeHTML(t.name)}" onclick="event.stopPropagation(); applyTitle(${Number(t.id)});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
-                    : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${t.price}</div>`;
+                    : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${shopPriceMarkup(t.price)}</div>`;
             if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetTitle();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
             const titleHtml = t.is_animated
                 ? `<div class="user-title-display animated-title" data-title="${escapeHTML(t.animation_key || 'gold')}" style="position:relative; font-size:11px; padding: 3px 10px;"><span class="title-text">${escapeHTML(t.name)}</span></div>`
@@ -1904,7 +1910,7 @@ async function renderFramesInShop(container) {
                 ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Надета</div>`
                 : isOwned
                     ? `<button type="button" class="ripple-btn" aria-label="Надеть рамку ${escapeHTML(f.name)}" onclick="event.stopPropagation(); applyFrame(${Number(f.id)});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
-                    : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${f.price}</div>`;
+                    : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${shopPriceMarkup(f.price)}</div>`;
             if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); applyFrame(null);" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
             const key = cachePreviewItem(f);
             html += `<div class="shop-item" onclick="startPreviewById('frame', '${key}', ${isOwned})"><div class="shop-img" style="background-image: url('${safeUrl(f.image_url)}')"></div><div class="shop-info"><div class="shop-name">${escapeHTML(f.name)}</div>${btnHtml}</div></div>`;
@@ -1936,7 +1942,7 @@ async function renderEffectsInShop(container) {
                 ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Активен</div>`
                 : isOwned
                     ? `<button type="button" class="ripple-btn" aria-label="Надеть эффект ${escapeHTML(e.name)}" onclick="event.stopPropagation(); applyEffect(${Number(e.id)});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
-                    : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${e.price}</div>`;
+                    : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${shopPriceMarkup(e.price)}</div>`;
             if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetEffect();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
             const key = cachePreviewItem(e);
             html += `<div class="shop-item" onclick="startPreviewById('effect', '${key}', ${isOwned})"><div class="shop-img ${e.css_class}" style="background: #111; display:flex; align-items:center; justify-content:center;"><div class="avatar" style="width:40px; height:40px; font-size:12px; background:#333; border:1px solid #555;">AA</div></div><div class="shop-info"><div class="shop-name">${escapeHTML(e.name)}</div>${btnHtml}</div></div>`;
@@ -1978,7 +1984,7 @@ async function renderBadgesInShop(container) {
                     ? `<div style="font-size:12px; color:#2ecc71; font-weight:bold; margin-top:5px;">Активен</div>`
                     : isOwned
                         ? `<button type="button" class="ripple-btn" aria-label="Надеть значок ${escapeHTML(b.name)}" onclick="event.stopPropagation(); applyBadge(${Number(b.id)});" style="margin-top:5px; background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.25); color:#ffd700; padding:6px 10px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Надеть</button>`
-                        : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${b.price}</div>`;
+                        : `<div style="font-size:12px; color:#5b5bff; font-weight:bold; margin-top:5px;">${shopPriceMarkup(b.price)}</div>`;
                 if (isActive && currentShopView === 'inventory') btnHtml += `<button onclick="event.stopPropagation(); resetBadge();" class="ripple-btn" style="margin-top:5px; background:rgba(255,45,120,0.1); border:1px solid rgba(255,45,120,0.3); color:#ff2d78; padding:4px 8px; border-radius:6px; font-size:11px; width:100%; cursor:pointer;">Снять</button>`;
                 const key = cachePreviewItem(b);
                 html += `<div class="shop-item" onclick="startPreviewById('badge', '${key}', ${isOwned})"><div class="shop-img" style="background: #222; display:flex; align-items:center; justify-content:center;"><img src="${safeUrl(b.image_url)}" style="width:50px; height:50px; object-fit:contain;"></div><div class="shop-info"><div class="shop-name">${escapeHTML(b.name)}</div>${btnHtml}</div></div>`;
