@@ -321,7 +321,7 @@ async function handleVerifyCode() {
 }
 
 const OA_LOGIN_REQUIRED = 'Сначала войдите или зарегистрируйтесь на сайте';
-const OA_PRIVATE_TABS = new Set(['profile', 'my', 'friends', 'history', 'shop', 'settings', 'preview', 'achievements']);
+const OA_PRIVATE_TABS = new Set(['profile', 'my', 'friends', 'history', 'shop', 'settings', 'preview', 'achievements', 'level']);
 let oaAuthReturnFocus = null;
 
 function showAuthScreen(message = '') {
@@ -1045,7 +1045,7 @@ function switchTab(tabName) {
     if (['home', 'catalog', 'my', 'friends', 'profile'].includes(tabName)) activeBottomTab = tabName;
     if (tabName === 'collection') activeBottomTab = 'home';
     if (tabName === 'history') activeBottomTab = oaHistoryFromHome ? 'home' : 'profile';
-    if (tabName === 'achievements' || tabName === 'settings') activeBottomTab = 'profile';
+    if (tabName === 'achievements' || tabName === 'level' || tabName === 'settings') activeBottomTab = 'profile';
     nav?.querySelectorAll('[data-tab]').forEach(item => {
         const active = item.dataset.tab === activeBottomTab;
         item.classList.toggle('active', active);
@@ -1072,6 +1072,7 @@ function switchTab(tabName) {
         loadFriends();
     }
     if (tabName === 'achievements') { renderAchievementsPage(); void oaRefreshAchievements(); }
+    if (tabName === 'level') { renderLevelPage(); void oaRefreshLevelPage(); }
     if (tabName === 'history') {
         renderWatchHistory();
         renderOaPlayerHistory();
@@ -6951,6 +6952,7 @@ function oaRenderXP(stats) {
     setElText('shop-coins',stats.coins);
     oaRenderLevelModal(stats);
     if (document.getElementById('screen-achievements')?.classList.contains('active')) renderAchievementsPage();
+    if (document.getElementById('screen-level')?.classList.contains('active')) renderLevelPage();
 }
 function oaApplyXPResult(data, account) {
     if (MY_ID !== account || !data || typeof data !== 'object') return null;
@@ -7069,11 +7071,61 @@ function oaRenderLevelModal(stats) {
     const milestone = OA_XP_MILESTONES.find(([n]) => n>level);
     setElText('modal-next-milestone',milestone ? `Уровень ${milestone[0]} · ${milestone[2]} · ${100+milestone[1]} монет всего` : 'Все особые звания открыты');
 }
-function openLevelModal() {
+function openLevelPage() {
     if (!oaRequireAccount()) return;
-    oaRenderLevelModal(getStats());
-    document.getElementById('levelModal').classList.add('active');
-    void oaXPCall('oa_xp_me').catch(() => {});
+    switchTab('level');
+}
+function openLevelModal() { openLevelPage(); }
+
+let oaLevelPageSync = null;
+function renderLevelPage() {
+    const root = document.getElementById('screen-level');
+    if (!root) return;
+    const stats = getStats();
+    const {level,progress} = oaLevel(stats.xp);
+    const totalXP = Math.max(0,Math.floor(Number(stats.xp)||0));
+    const remaining = level===999 ? 0 : 100-progress;
+    setElText('oa-level-page-number',level);
+    setElText('oa-level-page-rank',oaRank(level));
+    setElText('oa-level-page-progress-text',level===999 ? 'Максимальный уровень' : `${progress} / 100 XP`);
+    setElText('oa-level-page-total',`Всего опыта: ${totalXP.toLocaleString('ru-RU')} XP`);
+    setElText('oa-level-page-left',level===999 ? 'Максимум достигнут' : `Осталось ${remaining} XP`);
+    const progressBar=document.getElementById('oa-level-page-progress');
+    if(progressBar){progressBar.setAttribute('aria-valuenow',String(progress));progressBar.setAttribute('aria-valuetext',level===999?'Максимальный уровень':`${progress} из 100 XP`);}
+    setElWidth('oa-level-page-progress-fill',`${progress}%`);
+    const badge=document.getElementById('oa-level-page-badge');
+    if(badge) badge.innerHTML=oaLevelBadgeSVG(level);
+    const rewardLevel=level+1;
+    setElText('oa-level-page-reward-title',level===999?'Все уровни открыты':`Уровень ${rewardLevel} · +${oaLevelReward(rewardLevel)} монет`);
+    const milestone=OA_XP_MILESTONES.find(([n])=>n>level);
+    setElText('oa-level-page-reward-detail',level===999?'Ты достиг максимального уровня.':milestone&&milestone[0]===rewardLevel?`Особое звание: ${milestone[2]}.`:'Награда начислится автоматически при повышении уровня.');
+    setElText('oa-level-page-episodes',Number(stats.episodesWatched)||0);
+    setElText('oa-level-page-minutes',Math.floor(Math.max(0,Number(stats.minutesWatched)||0)).toLocaleString('ru-RU'));
+    setElText('oa-level-page-streak',Number(stats.daysStreak)||0);
+    setElText('oa-level-page-seasons',Number(stats.xpSeasons)||0);
+    setElText('oa-level-page-verified',Number(stats.xpVerified)||0);
+    setElText('oa-level-page-coins',Number(stats.coins)||0);
+    const list=document.getElementById('oa-level-page-milestones');
+    if(list) list.innerHTML=OA_XP_MILESTONES.map(([required,bonus,title])=>`<div class="oa-level-milestone-row ${level>=required?'is-reached':''}"><span><b>${title}</b><small>Уровень ${required} · бонус ${bonus.toLocaleString('ru-RU')} монет</small></span><span>${level>=required?'Открыто':'Закрыто'}</span></div>`).join('');
+    const sync=oaLevelPageSync?.account===MY_ID?oaLevelPageSync:null;
+    setElText('oa-level-page-sync',sync?.message||'Прогресс синхронизируется с аккаунтом.');
+}
+async function oaRefreshLevelPage() {
+    const account=MY_ID;
+    if(!account||!supabaseClient||oaLevelPageSync?.pending) return;
+    const state={account,pending:true,message:'Обновляем прогресс…'};
+    oaLevelPageSync=state;
+    renderLevelPage();
+    try {
+        await oaXPCall('oa_xp_me');
+        state.message='Прогресс обновлён.';
+    } catch(error) {
+        console.warn('Не удалось обновить прогресс уровня:',error);
+        state.message='Не удалось обновить данные. Показан последний сохранённый прогресс.';
+    } finally {
+        state.pending=false;
+        if(oaLevelPageSync===state&&MY_ID===account&&document.getElementById('screen-level')?.classList.contains('active')) renderLevelPage();
+    }
 }
 
 function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('active'); }
