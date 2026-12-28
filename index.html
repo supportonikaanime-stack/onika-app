@@ -3304,16 +3304,22 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
   position:relative!important;
   isolation:isolate;
   background:
-    radial-gradient(ellipse 115% 520px at 8% 0%,rgba(125,77,220,.34),transparent 68%),
-    radial-gradient(ellipse 90% 480px at 100% 34%,rgba(48,91,190,.25),transparent 70%),
-    radial-gradient(ellipse 75% 520px at 48% 78%,rgba(91,52,153,.16),transparent 72%),
-    linear-gradient(180deg,#100d1c 0%,#0b0a13 48%,#0a0a0f 100%)!important;
-  background-color:#0a0a0f!important;
+    radial-gradient(ellipse 125% 760px at 8% 4%,rgba(125,77,220,.42),transparent 70%),
+    radial-gradient(ellipse 105% 760px at 100% 42%,rgba(48,91,190,.30),transparent 72%),
+    radial-gradient(ellipse 100% 900px at 48% 82%,rgba(91,52,153,.24),transparent 74%),
+    linear-gradient(180deg,#100d1c 0%,#0c0a16 52%,#090811 100%)!important;
+  background-color:#090811!important;
   padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;
 }
+#screen-catalog > .oa-catalog-toolbar,
+#screen-catalog > #catalog-grid,
+#screen-catalog > div:not(.oa-catalog-toolbar):not(#catalog-grid){
+  position:relative;
+  z-index:1;
+}
 #screen-catalog::before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  opacity:.34;
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  opacity:.52;
   background-image:
     radial-gradient(1.5px 1.5px at 12% 9%,rgba(220,198,255,.9) 50%,transparent 100%),
     radial-gradient(1px 1px at 76% 18%,rgba(205,211,255,.85) 50%,transparent 100%),
@@ -3351,33 +3357,35 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 #screen-catalog .oa-catalog-search input::placeholder{color:#89859a!important;opacity:1}
 #screen-catalog .oa-catalog-search>span{color:#aaa0c8!important}
 #screen-catalog .oa-catalog-random{
-  min-height:78px!important;
-  margin:0 0 15px!important;
-  padding:13px 15px!important;
-  border:1px solid rgba(155,132,232,.23)!important;
-  border-radius:18px!important;
+  min-height:60px!important;
+  margin:0 0 12px!important;
+  padding:8px 12px!important;
+  border:1px solid rgba(169,145,255,.27)!important;
+  border-radius:15px!important;
   background:
-    radial-gradient(circle at 0% 50%,rgba(112,79,220,.19),transparent 48%),
-    linear-gradient(120deg,rgba(29,25,48,.96),rgba(18,18,29,.94))!important;
-  box-shadow:0 9px 24px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.04)!important;
+    radial-gradient(circle at 0% 50%,rgba(126,91,231,.24),transparent 52%),
+    linear-gradient(115deg,rgba(35,29,59,.94),rgba(19,20,36,.94))!important;
+  box-shadow:0 7px 20px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.055)!important;
   -webkit-backdrop-filter:blur(12px);
   backdrop-filter:blur(12px);
-  transition:border-color .2s ease,transform .15s ease;
+  transition:border-color .2s ease,transform .15s ease,box-shadow .2s ease;
 }
 #screen-catalog .oa-catalog-random:active{transform:scale(.985)}
+#screen-catalog .oa-catalog-random>div:first-child{gap:10px!important}
 #screen-catalog .oa-catalog-random>div:first-child>div:first-child{
-  width:46px!important;height:46px!important;flex:0 0 46px!important;
-  border:1px solid rgba(169,145,255,.2)!important;border-radius:14px!important;
-  background:linear-gradient(145deg,rgba(126,91,231,.28),rgba(61,74,153,.18))!important;
-  color:#b9a2ff!important;
+  width:36px!important;height:36px!important;flex:0 0 36px!important;
+  border:1px solid rgba(169,145,255,.26)!important;border-radius:11px!important;
+  background:linear-gradient(145deg,rgba(126,91,231,.34),rgba(61,74,153,.22))!important;
+  color:#c3b0ff!important;
 }
+#screen-catalog .oa-catalog-random>div:first-child>div:first-child svg{width:20px!important;height:20px!important}
 #screen-catalog .oa-catalog-random>div:first-child>div:last-child>div:first-child{
-  color:#f6f2ff!important;font-size:15px!important;letter-spacing:-.01em;
+  color:#f6f2ff!important;font-size:14px!important;letter-spacing:-.01em;margin-bottom:1px!important;
 }
 #screen-catalog .oa-catalog-random>div:first-child>div:last-child>div:last-child{
-  color:#aaa4b9!important;font-size:12px!important;
+  color:#aaa4b9!important;font-size:11px!important;
 }
-#screen-catalog .oa-catalog-random>div:last-child{color:#b9a2ff!important;font-size:23px!important}
+#screen-catalog .oa-catalog-random>div:last-child{color:#c3b0ff!important;font-size:20px!important;line-height:1!important}
 #screen-catalog .oa-catalog-filter-toggle{
   min-height:50px!important;
   margin:0 0 12px!important;
