@@ -5188,8 +5188,8 @@ function oaRenderDetailLightbox() {
     if (!state || !modal) return;
     const image = modal.querySelector('img');
     image.src = state.urls[state.index];
-    image.alt = \`Кадр \${state.index + 1} из \${state.urls.length}\`;
-    modal.querySelector('[data-gallery-count]').textContent = \`\${state.index + 1} / \${state.urls.length}\`;
+    image.alt = `Кадр ${state.index + 1} из ${state.urls.length}`;
+    modal.querySelector('[data-gallery-count]').textContent = `${state.index + 1} / ${state.urls.length}`;
     modal.querySelector('[data-gallery-prev]').disabled = state.urls.length < 2;
     modal.querySelector('[data-gallery-next]').disabled = state.urls.length < 2;
 }
@@ -5240,14 +5240,14 @@ function oaRenderDetailComments(rows, mode = 'newest', account = null) {
         const dateValue = Date.parse(comment.created_at || '');
         const date = Number.isFinite(dateValue) ? new Date(dateValue).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}) : '';
         const own = !!account && String(comment.user_id) === String(account);
-        return \`<article class="oa-detail-comment" data-comment-row="\${Number(comment.id)}">
-            <div class="oa-detail-comment-avatar">\${avatar ? \`<img src="\${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove()">\` : initial}</div>
+        return `<article class="oa-detail-comment" data-comment-row="${Number(comment.id)}">
+            <div class="oa-detail-comment-avatar">${avatar ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove()">` : initial}</div>
             <div class="oa-detail-comment-content">
-                <header><span class="oa-detail-comment-name">\${escapeHTML(comment.user_name || 'Пользователь')}</span><time>\${escapeHTML(date)}</time></header>
-                <p>\${escapeHTML(comment.text || '')}</p>
-                \${own ? \`<button type="button" class="oa-detail-comment-delete" data-delete-comment="\${Number(comment.id)}">Удалить отзыв</button>\` : ''}
+                <header><span class="oa-detail-comment-name">${escapeHTML(comment.user_name || 'Пользователь')}</span><time>${escapeHTML(date)}</time></header>
+                <p>${escapeHTML(comment.text || '')}</p>
+                ${own ? `<button type="button" class="oa-detail-comment-delete" data-delete-comment="${Number(comment.id)}">Удалить отзыв</button>` : ''}
             </div>
-        </article>\`;
+        </article>`;
     }).join('');
 }
 async function oaDeleteAnimeComment(button) {
@@ -5261,7 +5261,7 @@ async function oaDeleteAnimeComment(button) {
             .eq('id',commentId).eq('user_id',account).select('id').maybeSingle();
         if (error) throw error;
         if (!data?.id) throw new Error('Комментарий не найден или уже удалён');
-        document.querySelector(\`[data-comment-row="\${commentId}"]\`)?.remove();
+        document.querySelector(`[data-comment-row="${commentId}"]`)?.remove();
         const list = document.getElementById('oa-detail-comments-list');
         if (list && !list.querySelector('.oa-detail-comment')) list.innerHTML = '<p class="oa-detail-comments-empty">Пока нет комментариев. Будь первым!</p>';
         showToast('Отзыв удалён');
@@ -5275,8 +5275,8 @@ async function oaLoadDetailMetadata(anime, container, request, signal) {
     const sid = String(getAnimeShikimoriId(anime) || '');
     if (!/^[1-9]\d*$/.test(sid)) return;
     const [detailsResult, rolesResult] = await Promise.allSettled([
-        API_Shikimori.request(\`/animes/\${sid}\`,signal),
-        API_Shikimori.request(\`/animes/\${sid}/roles\`,signal)
+        API_Shikimori.request(`/animes/${sid}`,signal),
+        API_Shikimori.request(`/animes/${sid}/roles`,signal)
     ]);
     if (signal?.aborted || container.oaDetailRequest !== request) return;
     const details = detailsResult.status === 'fulfilled' && detailsResult.value && typeof detailsResult.value === 'object'
@@ -5291,7 +5291,7 @@ async function oaLoadDetailMetadata(anime, container, request, signal) {
             ['Тип',kindLabels[oaShikiCode(details.kind || anime.kind)] || details.kind || anime.kind],
             ['Студия',studios.join(', ')],
             ['Первоисточник',details.source],
-            ['Длительность',Number(details.duration) > 0 ? \`\${details.duration} мин.\` : ''],
+            ['Длительность',Number(details.duration) > 0 ? `${details.duration} мин.` : ''],
             ['Премьера',date && /^\d{4}-\d{2}-\d{2}/.test(date) ? new Date(date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}) : ''],
             ['Статус',status],
             ['Эпизоды',details.episodes ? String(details.episodes) : anime.episodes && anime.episodes !== '?' ? String(anime.episodes) : '']
@@ -5299,7 +5299,7 @@ async function oaLoadDetailMetadata(anime, container, request, signal) {
         const section = container.querySelector('#oa-detail-info');
         const grid = section?.querySelector('.oa-detail-info-grid');
         if (grid && rows.length) {
-            grid.innerHTML = rows.map(([label,value]) => \`<div class="oa-detail-info-item"><span>\${escapeHTML(label)}</span><strong>\${escapeHTML(value)}</strong></div>\`).join('');
+            grid.innerHTML = rows.map(([label,value]) => `<div class="oa-detail-info-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('');
             section.hidden = false;
         }
         const countLabel = container.querySelector('#oa-detail-rating-count');
@@ -5325,11 +5325,11 @@ async function oaLoadDetailMetadata(anime, container, request, signal) {
         const section = container.querySelector('#oa-detail-characters');
         const lane = section?.querySelector('.oa-detail-character-list');
         if (lane && characters.length) {
-            lane.innerHTML = characters.map(character => \`<article class="oa-detail-character">
-                <div class="oa-detail-character-image">\${character.image ? \`<img src="\${escapeHTML(character.image)}" alt="" loading="lazy" onerror="this.remove()">\` : '<span aria-hidden="true">✦</span>'}</div>
-                <strong>\${escapeHTML(character.name)}</strong>
-                \${character.role ? \`<small>\${escapeHTML(character.role)}</small>\` : ''}
-            </article>\`).join('');
+            lane.innerHTML = characters.map(character => `<article class="oa-detail-character">
+                <div class="oa-detail-character-image">${character.image ? `<img src="${escapeHTML(character.image)}" alt="" loading="lazy" onerror="this.remove()">` : '<span aria-hidden="true">✦</span>'}</div>
+                <strong>${escapeHTML(character.name)}</strong>
+                ${character.role ? `<small>${escapeHTML(character.role)}</small>` : ''}
+            </article>`).join('');
             section.hidden = false;
         }
     }
