@@ -2125,8 +2125,11 @@ async function resetBanner() {
 // ==========================================
 function switchFriendsTab(tab, element) {
     currentFriendsTab = tab;
-    document.querySelectorAll('.my-list-tabs .my-list-tab').forEach(el => el.classList.remove('active'));
-    if (element) element.classList.add('active');
+    document.querySelectorAll('#screen-friends .oa-friends-tabs .my-list-tab').forEach(el => {
+        const active = el === element;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-selected', String(active));
+    });
     document.getElementById('friends-list-container').style.display = tab === 'friends' ? 'block' : 'none';
     document.getElementById('requests-list-container').style.display = tab === 'requests' ? 'block' : 'none';
     if (tab === 'friends') loadFriends();
@@ -2144,15 +2147,11 @@ async function loadFriends() {
         const { data: accepted } = await supabaseClient.from('friends').select('friend_id').eq('user_id', MY_ID).eq('status', 'accepted');
         if (!accepted || accepted.length === 0) {
             listContainer.innerHTML = `
-            <div style="padding: 40px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                <div style="width: 80px; height: 80px; background: rgba(91,91,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
-                    <svg style="width: 40px; height: 40px; fill: none; stroke: #5b5bff; stroke-width: 1.5;"><use href="#oa-friends"></use></svg>
-                </div>
-                <h3 style="color: #fff; font-size: 18px; margin-bottom: 8px;">Пока никого нет</h3>
-                <p style="color: #888; font-size: 14px; line-height: 1.5; margin-bottom: 20px;">Здесь будут твои друзья. Попроси друга зайти в профиль, скопировать свой ID и отправь его сюда!</p>
-                <button onclick="shareMyId()" class="ripple-btn" style="background: linear-gradient(90deg, #5b5bff, #7d7dff); color: #fff; border: none; padding: 14px 24px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 25px rgba(91,91,255,0.4); display: flex; align-items: center; gap: 8px;">
-                    <svg style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2;"><use href="#oa-send"></use></svg> Пригласить друга
-                </button>
+            <div class="oa-friends-empty">
+                <div class="oa-friends-empty-icon"><svg><use href="#oa-friends"></use></svg></div>
+                <h3>Пока никого нет</h3>
+                <p>Здесь будут твои друзья. Найди знакомых по Onika ID или поделись своим номером.</p>
+                <button type="button" class="ripple-btn" onclick="shareMyId()"><svg><use href="#oa-send"></use></svg> Пригласить друга</button>
             </div>`;
             return;
         }
@@ -2166,12 +2165,12 @@ async function loadFriends() {
         accUsers.forEach(friend => {
             const nameChar = friend.name && friend.name[0] ? escapeHTML(friend.name[0].toUpperCase()) : '?';
             const avatarUrl = friend.avatar_url ? safeUrl(friend.avatar_url) : '';
-            html += `<div class="friend-card" data-id="${escapeHTML(String(friend.id))}" onclick="openFriendProfileFromCard(this)"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(friend.name)}</h3><p>ID: ${escapeHTML(friend.public_id || '...')} • Ур. ${Math.floor((friend.xp || 0) / 100) + 1}</p></div><div style="margin-left: auto; color: #5b5bff; font-size: 20px;">›</div></div>`;
+            html += `<div class="friend-card oa-friend-card" data-id="${escapeHTML(String(friend.id))}" onclick="openFriendProfileFromCard(this)"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(friend.name)}</h3><p>ID: ${escapeHTML(friend.public_id || '...')} • Ур. ${Math.floor((friend.xp || 0) / 100) + 1}</p></div><span class="oa-friend-chevron" aria-hidden="true">›</span></div>`;
         });
         listContainer.innerHTML = html;
     } catch (e) {
         console.error(e);
-        listContainer.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4444;">Ошибка</div>';
+        listContainer.innerHTML = '<div class="oa-friend-error">Не удалось загрузить друзей</div>';
     }
 }
 
@@ -2189,36 +2188,40 @@ async function loadFriendRequests() {
         const { data: outgoing } = await supabaseClient.from('friends').select('friend_id').eq('user_id', MY_ID).eq('status', 'pending');
         let html = '';
         if (incoming && incoming.length > 0) {
-            html += '<h3 style="padding: 0 20px 10px; font-size: 16px; color: #ffd700;">Входящие заявки</h3>';
+            html += '<h3 class="oa-friend-section-title">Входящие заявки</h3>';
             const inIds = incoming.map(f => f.user_id);
             const { data: inUsers } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).in('id', inIds);
             if (inUsers && inUsers.length > 0) {
                 inUsers.forEach(u => {
                     const nameChar = u.name && u.name[0] ? escapeHTML(u.name[0].toUpperCase()) : '?';
                     const avatarUrl = u.avatar_url ? safeUrl(u.avatar_url) : '';
-                    html += `<div class="friend-card" style="background: rgba(255,215,0,0.05); border-color: rgba(255,215,0,0.2);"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(u.name)}</h3><p>ID: ${escapeHTML(u.public_id || '...')}</p></div><div style="display: flex; gap: 8px; margin-left: auto;"><button data-action="accept-friend" data-id="${escapeHTML(String(u.id))}" class="ripple-btn" style="background: #2ecc71; color: #fff; border: none; padding: 8px 12px; border-radius: 10px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;"><svg style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;"><use href="#oa-check"></use></svg></button><button data-action="reject-friend" data-id="${escapeHTML(String(u.id))}" class="ripple-btn" style="background: rgba(255,45,120,0.15); color: #ff2d78; border: 1px solid rgba(255,45,120,0.3); padding: 8px 12px; border-radius: 10px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;"><svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#oa-close"></use></svg></button></div></div>`;
+                    html += `<div class="friend-card oa-friend-card oa-friend-incoming"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(u.name)}</h3><p>ID: ${escapeHTML(u.public_id || '...')}</p></div><div style="display: flex; gap: 8px; margin-left: auto;"><button data-action="accept-friend" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-action is-accept" aria-label="Принять заявку"><svg style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;"><use href="#oa-check"></use></svg></button><button data-action="reject-friend" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-action is-reject" aria-label="Отклонить заявку"><svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#oa-close"></use></svg></button></div></div>`;
                 });
             }
         }
         if (outgoing && outgoing.length > 0) {
-            html += '<h3 style="padding: 20px 20px 10px; font-size: 16px; color: #00d2ff;">Исходящие заявки</h3>';
+            html += '<h3 class="oa-friend-section-title is-outgoing">Исходящие заявки</h3>';
             const outIds = outgoing.map(f => f.friend_id);
             const { data: outUsers } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).in('id', outIds);
             if (outUsers && outUsers.length > 0) {
                 outUsers.forEach(u => {
                     const nameChar = u.name && u.name[0] ? escapeHTML(u.name[0].toUpperCase()) : '?';
                     const avatarUrl = u.avatar_url ? safeUrl(u.avatar_url) : '';
-                    html += `<div class="friend-card" style="opacity: 0.8;"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(u.name)}</h3><p>ID: ${escapeHTML(u.public_id || '...')}</p></div><div style="margin-left: auto; display: flex; align-items: center; gap: 10px;"><span style="font-size: 12px; color: #888;">Ожидает...</span><button data-action="cancel-request" data-id="${escapeHTML(String(u.id))}" class="ripple-btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #ccc; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;">Отменить</button></div></div>`;
+                    html += `<div class="friend-card oa-friend-card oa-friend-outgoing"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(u.name)}</h3><p>ID: ${escapeHTML(u.public_id || '...')}</p></div><div style="margin-left: auto; display: flex; align-items: center; gap: 10px;"><span style="font-size: 12px; color: #888;">Ожидает...</span><button data-action="cancel-request" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-cancel">Отменить</button></div></div>`;
                 });
             }
         }
         if (!html) {
-            html = `<div style="padding: 40px 20px; text-align: center;"><div style="width: 60px; height: 60px; background: rgba(91,91,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;"><svg style="width: 30px; height: 30px; fill: none; stroke: #5b5bff; stroke-width: 1.5;"><use href="#oa-message"></use></svg></div><h3 style="color: #fff; font-size: 16px; margin-bottom: 5px;">Заявок нет</h3><p style="color: #888; font-size: 13px;">Входящие и исходящие заявки будут здесь</p></div>`;
+            html = `<div class="oa-friends-empty">
+                <div class="oa-friends-empty-icon"><svg><use href="#oa-message"></use></svg></div>
+                <h3>Заявок пока нет</h3>
+                <p>Когда кто-нибудь отправит тебе запрос или ты пригласишь друга, заявки появятся здесь.</p>
+            </div>`;
         }
         container.innerHTML = html;
     } catch (e) {
         console.error(e);
-        container.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4444;">Ошибка загрузки</div>';
+        container.innerHTML = '<div class="oa-friend-error">Не удалось загрузить заявки</div>';
     }
 }
 
@@ -2231,10 +2234,18 @@ document.addEventListener('click', (e) => {
     if (cancelBtn) { e.stopPropagation(); cancelFriendRequest(cancelBtn.dataset.id); return; }
 });
 
+document.getElementById('friend-search-input')?.addEventListener('input', event => {
+    event.target.value = event.target.value.replace(/\\D/g, '').slice(0, 6);
+});
+document.getElementById('friend-search-input')?.addEventListener('keydown', event => {
+    if (event.key === 'Enter') searchFriend();
+});
+
 async function searchFriend() {
     const searchId = document.getElementById('friend-search-input').value.trim();
     const resultContainer = document.getElementById('search-result-container');
-    if (!searchId) return;
+    if (!searchId) { showToast('Введи ID друга'); return; }
+    if (!/^\\d{6}$/.test(searchId)) { showToast('ID должен состоять из 6 цифр'); return; }
     if (!supabaseClient) return;
     if (String(searchId) === String(MY_PUBLIC_ID)) {
         resultContainer.innerHTML = '<div style="color: #ffd700; text-align: center; font-size: 14px; padding: 10px;">Это ваш ID</div>';
