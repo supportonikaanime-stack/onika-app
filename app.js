@@ -5635,7 +5635,6 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 <section class="oa-detail-section oa-detail-frames-section">
                     <div class="oa-detail-frames-heading">
                         <h3>Кадры из аниме</h3>
-                        <span class="oa-detail-frames-count">${frames.length}</span>
                     </div>
                     <div class="oa-detail-frames">
                         <div id="oa-detail-trailer" class="oa-detail-trailer-section" aria-label="Трейлер" hidden>
