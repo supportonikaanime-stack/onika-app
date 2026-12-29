@@ -2587,8 +2587,23 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 .oa-history-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f4f0ff;font:inherit;font-size:13px}
 .oa-history-search input::placeholder{color:#777187}
 .oa-history-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-.oa-history-filter-row label{display:grid;gap:5px;color:#8f88a4;font-size:10px}
-.oa-history-filter-row select{width:100%;min-height:38px;padding:0 9px;border:1px solid #343047;border-radius:10px;background:#1a1725;color:#e9e3fa;font:inherit;font-size:11px}
+.oa-history-filter{position:relative;display:grid;gap:5px;min-width:0}
+.oa-history-filter-label{color:#8f88a4;font-size:10px}
+.oa-history-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;padding:0 11px;border:1px solid #403653;border-radius:12px;background:linear-gradient(145deg,#211b30,#171521);color:#eee8ff;font:inherit;font-size:12px;font-weight:650;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s}
+.oa-history-select-trigger:focus-visible{outline:2px solid #a98af0;outline-offset:3px}
+.oa-history-select-trigger[aria-expanded="true"]{border-color:#9874e2;background:linear-gradient(145deg,#302447,#1c1929);box-shadow:0 0 0 3px #8d68d51c,0 8px 24px #0005}
+.oa-history-select-trigger:active{transform:scale(.985)}
+.oa-history-select-trigger svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:#bba5f2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s}
+.oa-history-select-trigger[aria-expanded="true"] svg{transform:rotate(180deg)}
+.oa-history-select-menu{position:absolute;z-index:80;top:calc(100% + 7px);left:0;right:0;display:grid;gap:4px;padding:6px;border:1px solid #69518f;border-radius:15px;background:linear-gradient(155deg,#211b30f5,#11101bf7);box-shadow:0 16px 38px #0009,0 0 0 1px #ffffff08 inset;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transform-origin:top center;animation:oaHistoryMenuIn .2s cubic-bezier(.2,.8,.2,1) both}
+.oa-history-select-menu[hidden]{display:none}
+.oa-history-select-menu button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:0 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#c9c1d9;font:inherit;font-size:12px;text-align:left;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
+.oa-history-select-menu button:after{content:"";width:7px;height:7px;flex:0 0 auto;border-radius:50%;background:transparent;box-shadow:0 0 0 1.5px #777087;transition:all .18s}
+.oa-history-select-menu button[aria-selected="true"]{border-color:#8065c84d;background:linear-gradient(110deg,#493477a8,#30234d80);color:#fff}
+.oa-history-select-menu button[aria-selected="true"]:after{background:#b99aff;box-shadow:0 0 0 4px #a77be52b,0 0 12px #a77be5}
+.oa-history-select-menu button:active{transform:scale(.98)}
+@keyframes oaHistoryMenuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.oa-history-select-menu,.oa-history-select-trigger,.oa-history-select-trigger svg,.oa-history-select-menu button{animation:none!important;transition:none!important}}
 .oa-history-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .oa-history-tabs::-webkit-scrollbar{display:none}
 .oa-history-tabs button{flex:1 0 auto;min-height:39px;padding:0 12px;border:1px solid #332d48;border-radius:11px;background:#171521;color:#aaa2bc;font-size:11px;font-weight:700;cursor:pointer}
@@ -2884,8 +2899,27 @@ body.oa-detail-lightbox-open { overflow:hidden; }
         <section class="oa-history-controls" aria-label="Поиск и фильтры истории">
             <label class="oa-history-search"><span aria-hidden="true">⌕</span><input id="oa-history-search" type="search" placeholder="Найти аниме в истории…" autocomplete="off" oninput="oaHistorySetFilter('search',this.value)" aria-label="Поиск по истории"></label>
             <div class="oa-history-filter-row">
-                <label><span>Период</span><select aria-label="Период истории" onchange="oaHistorySetFilter('period',this.value)"><option value="all">Всё время</option><option value="7">7 дней</option><option value="30">30 дней</option></select></label>
-                <label><span>Сортировка</span><select aria-label="Сортировка истории" onchange="oaHistorySetFilter('sort',this.value)"><option value="recent">Сначала новые</option><option value="title">По названию</option></select></label>
+                <div class="oa-history-filter" data-history-dropdown="period">
+                    <span class="oa-history-filter-label">Период</span>
+                    <button type="button" class="oa-history-select-trigger" aria-label="Период истории" aria-haspopup="listbox" aria-expanded="false" aria-controls="oa-history-period-menu" onclick="oaHistoryToggleDropdown('period')">
+                        <span data-history-selected>Всё время</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="oa-history-select-menu" id="oa-history-period-menu" role="listbox" aria-label="Период истории" hidden>
+                        <button type="button" role="option" aria-selected="true" data-value="all" onclick="oaHistoryChooseFilter('period','all')">Всё время</button>
+                        <button type="button" role="option" aria-selected="false" data-value="7" onclick="oaHistoryChooseFilter('period','7')">7 дней</button>
+                        <button type="button" role="option" aria-selected="false" data-value="30" onclick="oaHistoryChooseFilter('period','30')">30 дней</button>
+                    </div>
+                </div>
+                <div class="oa-history-filter" data-history-dropdown="sort">
+                    <span class="oa-history-filter-label">Сортировка</span>
+                    <button type="button" class="oa-history-select-trigger" aria-label="Сортировка истории" aria-haspopup="listbox" aria-expanded="false" aria-controls="oa-history-sort-menu" onclick="oaHistoryToggleDropdown('sort')">
+                        <span data-history-selected>Сначала новые</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="oa-history-select-menu" id="oa-history-sort-menu" role="listbox" aria-label="Сортировка истории" hidden>
+                        <button type="button" role="option" aria-selected="true" data-value="recent" onclick="oaHistoryChooseFilter('sort','recent')">Сначала новые</button>
+                        <button type="button" role="option" aria-selected="false" data-value="title" onclick="oaHistoryChooseFilter('sort','title')">По названию</button>
+                    </div>
+                </div>
             </div>
         </section>
         <nav class="oa-history-tabs" aria-label="Разделы истории">
