@@ -4357,7 +4357,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     function reveal() {
         stage.classList.remove('oa-idle');
         clearTimeout(idleTimer);
-        if (!video.paused && menu.hidden && qualityPanel.hidden && !openDrawer && !status.textContent) idleTimer = setTimeout(() => {
+        if (!video.paused && menu.hidden && qualityPanel.hidden && subtitlePanel.hidden && !openDrawer && !status.textContent) idleTimer = setTimeout(() => {
             if (!seekingBar && !gesture) { closePreview(); stage.classList.add('oa-idle'); }
         },2600);
     }
@@ -4391,7 +4391,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     }
     function toggleMenu(force) {
         const open = force ?? menu.hidden;
-        if (open) { toggleQuality(false); setDrawer(''); }
+        if (open) { toggleQuality(false); toggleSubtitles(false); setDrawer(''); }
         menu.hidden = !open;
         control('menu').setAttribute('aria-expanded',String(open));
         reveal();
@@ -4406,7 +4406,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     }
     function toggleQuality(force) {
         const open = force ?? qualityPanel.hidden;
-        if (open) { toggleMenu(false); setDrawer(''); }
+        if (open) { toggleMenu(false); toggleSubtitles(false); setDrawer(''); }
         qualityPanel.hidden = !open;
         control('quality').setAttribute('aria-expanded',String(open));
         positionQualityPanel();
@@ -4989,6 +4989,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         if (!event.target.closest('.oa-panel,button')) {
             toggleMenu(false);
             toggleQuality(false);
+            toggleSubtitles(false);
             setDrawer('');
         }
         stage.classList.add('oa-pointer');
