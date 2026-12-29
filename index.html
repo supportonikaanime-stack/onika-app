@@ -1503,7 +1503,7 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-detail-frame { display:block; padding:0; width:auto; color:inherit; cursor:zoom-in; }
 .oa-detail-frame:focus-visible { outline:2px solid #b8a5ff; outline-offset:3px; }
 .oa-detail-info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-.oa-detail-info-item { min-width:0; padding:12px; border:1px solid #ffffff12; border-radius:12px; background:rgba(24,23,36,.88); }
+.oa-detail-info-item { min-width:0; padding:12px; border:1px solid #ffffff12; border-radius:12px; background:rgba(24,23,36,.70); }
 .oa-detail-info-item span { display:block; margin-bottom:5px; color:#9694aa; font-size:11px; }
 .oa-detail-info-item strong { display:block; color:#ecebfa; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
 .oa-detail-character-list { display:flex; gap:11px; overflow-x:auto; padding:3px 3px 10px; scrollbar-width:none; scroll-snap-type:x proximity; }
@@ -1550,6 +1550,9 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 body.oa-detail-lightbox-open { overflow:hidden; }
 @media(max-width:420px) { .oa-detail-info-grid { grid-template-columns:1fr 1fr; gap:7px; } .oa-detail-info-item { padding:10px; } .oa-detail-lightbox-arrow { width:34px; height:44px; } }
 .oa-detail-trailer-content { overflow:hidden; border:1px solid #ffffff20; border-radius:16px; background:#090910; }
+.oa-detail-trailer-action { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 14px; border:1px solid #a997ed66; border-radius:12px; background:rgba(91,70,173,.22); color:#e7ddff; font:inherit; font-size:13px; font-weight:750; cursor:pointer; }
+.oa-detail-trailer-action:focus-visible { outline:2px solid #b8a5ff; outline-offset:3px; }
+.oa-detail-trailer-action[hidden] { display:none !important; }
 .oa-detail-trailer-preview { position:relative; display:block; width:100%; min-height:180px; aspect-ratio:16/9; padding:0; overflow:hidden; border:0; background:#171522; color:#fff; cursor:pointer; text-align:left; }
 .oa-detail-trailer-preview img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.82; transition:transform .25s ease,opacity .25s ease; }
 .oa-detail-trailer-preview:hover img { transform:scale(1.025); opacity:1; }
