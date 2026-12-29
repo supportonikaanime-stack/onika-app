@@ -3257,6 +3257,87 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 }
 </style>
 
+
+<style id="oa-player-fullscreen-orientation-fallback">
+/* CSS fallback for browsers that reject Screen Orientation lock. */
+@media (orientation:portrait) and (max-width:900px) {
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback {
+    position:fixed!important;
+    inset:50% auto auto 50%!important;
+    width:100dvh!important;
+    height:100dvw!important;
+    margin:0!important;
+    translate:none!important;
+    rotate:none!important;
+    transform:translate(-50%,-50%) rotate(90deg)!important;
+    transform-origin:center center!important;
+    border-radius:0!important;
+    z-index:9999!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback > video {
+    width:100%!important;
+    height:100%!important;
+    object-fit:contain!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-layer {
+    --edge:clamp(12px,2.1cqw,38px);
+    --control:clamp(30px,8cqh,54px);
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-player-heading {
+    padding:10px var(--edge) 5cqh!important;
+    gap:12px;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-title-block {
+    max-width:none!important;
+    padding:6px 9px!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback #watch-title {
+    font-size:clamp(13px,3.4cqh,22px)!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-meta {
+    font-size:clamp(10px,2.7cqh,16px)!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-player-heading > [data-control=back] {
+    --control:34px;
+    width:34px;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-transport .oa-icon {
+    --control:clamp(34px,8cqh,54px);
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-transport .oa-play {
+    --control:clamp(48px,13cqh,82px);
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-controls {
+    padding:14px var(--edge) 7px!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-control-row {
+    flex-wrap:nowrap!important;
+    gap:4px!important;
+    padding:5px!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-control-row [data-control=play],
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-control-row [data-control=pip] {
+    display:grid!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-control-row .oa-icon {
+    --control:clamp(28px,6.8cqh,42px);
+    width:var(--control)!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-clock {
+    flex:0 1 auto!important;
+    min-width:0!important;
+    margin-right:auto!important;
+    font-size:clamp(10px,2.8cqh,17px)!important;
+  }
+  #screen-watch #watch-player-container.oa-stage.oa-landscape-fallback .oa-panel {
+    right:var(--edge);
+    bottom:calc(var(--control) + 10cqh);
+    width:min(315px,88%);
+    max-height:calc(87cqh - var(--control));
+  }
+}
+</style>
+
 </head>
 <body>
 
