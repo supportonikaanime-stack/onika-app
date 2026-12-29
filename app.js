@@ -4976,21 +4976,36 @@ function oaSettingsReload() {
 }
 async function oaSettingsChangeNickname() {
     if (!MY_ID || !supabaseClient) { showToast('Сначала войдите в аккаунт'); return; }
-    const current = String(MY_NAME || '');
-    const nickname = prompt('Новый никнейм (3–12 символов, латиница, цифры и _):', current);
-    if (nickname === null) return;
-    const value = nickname.trim();
+    const modal = document.getElementById('oa-nickname-modal');
+    if (!modal) { showToast('Не удалось открыть форму смены никнейма'); return; }
+    const input = document.getElementById('oa-nickname-input');
+    const errorBox = document.getElementById('oa-nickname-error');
+    if (input) input.value = String(MY_NAME || '');
+    if (errorBox) { errorBox.textContent = ''; errorBox.hidden = true; }
+    modal.hidden = false;
+    document.body.classList.add('oa-modal-open');
+    requestAnimationFrame(() => input?.focus());
+}
+async function oaSettingsSubmitNickname(event) {
+    event?.preventDefault();
+    if (!MY_ID || !supabaseClient) { oaNicknameError('Сначала войдите в аккаунт'); return; }
+    const input = document.getElementById('oa-nickname-input');
+    const submit = document.getElementById('oa-nickname-submit');
+    const value = String(input?.value || '').trim();
     if (value.length < 3 || value.length > 12 || !/^[a-zA-Z0-9_]+$/.test(value)) {
-        showToast('Никнейм: 3–12 символов, только латиница, цифры и _'); return;
+        oaNicknameError('Введите 3–12 символов: латиница, цифры или _');
+        input?.focus(); return;
     }
-    if (value === current) return;
-
+    if (value === String(MY_NAME || '')) { oaSettingsCloseNickname(); return; }
     const account = MY_ID;
+    if (submit) { submit.disabled = true; submit.textContent = 'Сохраняем…'; }
+    if (input) input.disabled = true;
+    oaNicknameError('');
     try {
         const { data: existing, error: checkError } = await supabaseClient
             .from('users').select('id').ilike('name', value).neq('id', account).limit(1);
         if (checkError) throw checkError;
-        if (existing?.length) { showToast('Этот никнейм уже занят'); return; }
+        if (existing?.length) { oaNicknameError('Этот никнейм уже занят'); return; }
 
         // UPDATE + SELECT: Supabase can return no error while RLS filters out the row.
         const { data: updatedUser, error: updateError } = await supabaseClient
@@ -5019,11 +5034,26 @@ async function oaSettingsChangeNickname() {
         oaSettingsInit();
         await loadProfileData();
         if (account !== MY_ID) return;
+        oaSettingsCloseNickname();
         showToast('Никнейм успешно изменён');
     } catch (error) {
         console.error('Nickname update failed:', error);
-        showToast(error?.message || 'Не удалось изменить никнейм');
+        oaNicknameError(error?.message || 'Не удалось изменить никнейм');
+    } finally {
+        if (submit) { submit.disabled = false; submit.textContent = 'Сохранить никнейм'; }
+        if (input) input.disabled = false;
     }
+}
+function oaNicknameError(message) {
+    const box = document.getElementById('oa-nickname-error');
+    if (!box) { if (message) showToast(message); return; }
+    box.textContent = message || '';
+    box.hidden = !message;
+}
+function oaSettingsCloseNickname() {
+    const modal = document.getElementById('oa-nickname-modal');
+    if (modal) modal.hidden = true;
+    document.body.classList.remove('oa-modal-open');
 }
 async function oaSettingsResetPassword() {
     if (!supabaseClient || !MY_ID) { showToast('Сначала войдите в аккаунт'); return; }
