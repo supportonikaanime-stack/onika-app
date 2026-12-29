@@ -5595,8 +5595,15 @@ async function oaLoadDetailRecommendations(anime, container, request, controller
 const DETAIL_STATUS_LABELS = new Map([
     ['released', 'Вышел'], ['завершено', 'Вышел'], ['завершен', 'Вышел'], ['завершён', 'Вышел'], ['вышел', 'Вышел'],
     ['ongoing', 'Выходит'], ['онгоинг', 'Выходит'], ['выходит', 'Выходит'],
-    ['anons', 'Анонс'], ['announced', 'Анонс'], ['анонс', 'Анонс']
+    ['anons', 'Анонс'], ['announced', 'Анонс'], ['анонс', 'Анонс'],
+    ['not yet aired', 'Анонс'], ['not yet released', 'Анонс'], ['upcoming', 'Анонс'], ['planned', 'Анонс']
 ]);
+
+function oaGetDetailStatusLabel(anime) {
+    const raw = anime?.status?.name || anime?.status?.label || anime?.status || '';
+    const normalized = String(raw).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+    return DETAIL_STATUS_LABELS.get(normalized) || '';
+}
 
 function selectDetailFrames(anime) {
     const frames = [...new Set((anime.screenshots || []).map(safeUrl).filter(Boolean))];
@@ -6012,7 +6019,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 <img src="${escapeHTML(url)}" alt="Кадр ${index + 1}" loading="lazy" decoding="async" onerror="this.parentElement.hidden=true">
             </button>`).join('');
 
-        const statusLabel = DETAIL_STATUS_LABELS.get(String(anime.status).trim().toLowerCase());
+        const statusLabel = oaGetDetailStatusLabel(anime);
         const isUpcoming = statusLabel === 'Анонс';
         const detailReminderId = String(anime.id || anime.rawId || anime.shikimoriId || id);
         const detailReminderAlias = String(anime.rawId || anime.shikimoriId || '');
