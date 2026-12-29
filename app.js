@@ -2370,7 +2370,19 @@ async function openFriendProfile(id, name = '') {
 
     switchTab('friend-profile');
     const container = document.getElementById('friend-profile-content');
-    container.innerHTML = '<div style="text-align: center; padding: 40px; color: #888;">Загрузка...</div>';
+    container.innerHTML = `
+        <section class="oa-detail-loading" role="status" aria-live="polite">
+            <div class="oa-detail-loading-art" aria-hidden="true">
+                <span class="oa-detail-loading-orbit oa-detail-loading-orbit-one"></span>
+                <span class="oa-detail-loading-orbit oa-detail-loading-orbit-two"></span>
+                <span class="oa-detail-loading-star">✦</span>
+                <span class="oa-detail-loading-core"><span></span></span>
+            </div>
+            <p class="oa-detail-loading-eyebrow">ONIKAANIME</p>
+            <h2>Открываем мир аниме</h2>
+            <p class="oa-detail-loading-caption">Загружаем описание, кадры и информацию…</p>
+            <div class="oa-detail-loading-progress" aria-hidden="true"><span></span></div>
+        </section>`;
 
     try {
         const { data: friend, error } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).eq('id', id).single();
