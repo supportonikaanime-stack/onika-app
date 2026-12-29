@@ -4478,7 +4478,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         if (!active) {
             fullscreenTarget.classList.remove('oa-landscape-fallback');
             stage.classList.remove('oa-landscape-fallback');
-            try { screen.orientation?.unlock?.(); } catch (_) {}
+            try { window.screen.orientation?.unlock?.(); } catch (_) {}
         }
         reveal();
     });
@@ -4514,7 +4514,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             try {
                 await fullscreenTarget.requestFullscreen();
                 try {
-                    if (screen.orientation?.lock) await screen.orientation.lock('landscape');
+                    if (window.screen.orientation?.lock) await window.screen.orientation.lock('landscape');
                 } catch (_) {}
                 if (window.innerWidth > window.innerHeight) {
                     fullscreenTarget.classList.remove('oa-landscape-fallback');
