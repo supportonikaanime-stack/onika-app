@@ -1476,6 +1476,27 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-description-collapsed { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .oa-detail-description button { min-height: 36px; margin-top: 2px; border: 0; background: none; color: #b1b1ff; font-weight: 700; cursor: pointer; }
 
+.oa-detail-loading { position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; width:min(100%,520px); margin:clamp(34px,8vh,82px) auto 40px; padding:28px 22px 30px; overflow:hidden; border:1px solid #9c83e92b; border-radius:26px; background:radial-gradient(ellipse at 50% 12%,#59418d38,transparent 58%),linear-gradient(155deg,#171522ed,#0d0b16ed); box-shadow:0 22px 65px #0007,inset 0 1px #ffffff12; text-align:center; animation:oaLoadingEnter .55s cubic-bezier(.2,.8,.2,1) both; }
+.oa-detail-loading-art { position:relative; display:grid; place-items:center; width:150px; height:132px; margin:0 auto 8px; }
+.oa-detail-loading-orbit { position:absolute; width:104px; height:104px; border:1px solid #a48aef66; border-radius:34% 66% 57% 43%; box-shadow:0 0 26px #7656d42b; }
+.oa-detail-loading-orbit-one { animation:oaLoadingOrbit 9s linear infinite; }
+.oa-detail-loading-orbit-two { width:82px; height:82px; border-color:#c5a5ff66; border-style:dashed; animation:oaLoadingOrbit 13s linear infinite reverse; }
+.oa-detail-loading-core { display:grid; place-items:center; width:58px; height:58px; border:1px solid #c1a8ff88; border-radius:20px; background:linear-gradient(145deg,#765bd4,#39265f); box-shadow:0 0 36px #7859d866,0 8px 22px #0008; animation:oaLoadingFloat 2.8s ease-in-out infinite; }
+.oa-detail-loading-core span { width:18px; height:18px; border:3px solid #ffffff55; border-top-color:#fff; border-radius:50%; animation:oaLoadingSpin .8s linear infinite; }
+.oa-detail-loading-star { position:absolute; top:10px; right:22px; color:#d5c6ff; font-size:23px; text-shadow:0 0 15px #a88cff; animation:oaLoadingTwinkle 2s ease-in-out infinite; }
+.oa-detail-loading-eyebrow { margin:0 0 8px; color:#ad9ae9; font-size:10px; font-weight:800; letter-spacing:2.8px; }
+.oa-detail-loading h2 { margin:0; color:#f4f0ff; font-size:clamp(22px,5vw,27px); font-weight:800; letter-spacing:-.4px; }
+.oa-detail-loading-caption { margin:10px 0 20px; color:#aaa6ba; font-size:14px; line-height:1.5; }
+.oa-detail-loading-progress { width:min(100%,230px); height:4px; overflow:hidden; border-radius:999px; background:#ffffff12; }
+.oa-detail-loading-progress span { display:block; width:38%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#6951c8,#c0a5ff,#6951c8); box-shadow:0 0 12px #9a7ce8; animation:oaLoadingProgress 1.65s ease-in-out infinite; }
+@keyframes oaLoadingEnter { from { opacity:0; transform:translateY(14px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes oaLoadingOrbit { to { transform:rotate(360deg); } }
+@keyframes oaLoadingSpin { to { transform:rotate(360deg); } }
+@keyframes oaLoadingFloat { 50% { transform:translateY(-5px); } }
+@keyframes oaLoadingTwinkle { 50% { opacity:.35; transform:scale(.78); } }
+@keyframes oaLoadingProgress { 0% { transform:translateX(-115%); } 100% { transform:translateX(370%); } }
+@media(prefers-reduced-motion:reduce) { .oa-detail-loading,.oa-detail-loading-orbit,.oa-detail-loading-core,.oa-detail-loading-core span,.oa-detail-loading-star,.oa-detail-loading-progress span { animation:none !important; } }
+@media(max-width:420px) { .oa-detail-loading { margin-top:30px; padding:22px 16px 25px; border-radius:22px; } .oa-detail-loading-art { height:116px; } }
 .oa-detail-error { position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; width:min(100%,520px); margin:clamp(34px,8vh,82px) auto 40px; padding:26px 22px 28px; overflow:hidden; border:1px solid #a48bff2c; border-radius:26px; background:radial-gradient(ellipse at 50% 0%,#4b347d35,transparent 58%),linear-gradient(155deg,#171522f5,#0d0b16f5); box-shadow:0 22px 65px #0008,inset 0 1px #ffffff12; text-align:center; animation:oaErrorEnter .55s cubic-bezier(.2,.8,.2,1) both; }
 .oa-detail-error::before { content:""; position:absolute; inset:-45% -20%; z-index:-1; pointer-events:none; background:conic-gradient(from 0deg,transparent 0 72%,#8065dc16 83%,transparent 94%); animation:oaErrorHalo 18s linear infinite; }
 .oa-detail-error-art { position:relative; display:grid; place-items:center; width:150px; height:132px; margin:0 auto 10px; }
