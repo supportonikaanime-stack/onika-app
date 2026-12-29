@@ -4473,6 +4473,10 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     on(document,'fullscreenchange',() => {
         const active = document.fullscreenElement === stage;
         control('fullscreen').setAttribute('aria-label',active ? 'Выйти из полноэкранного режима' : 'На весь экран');
+        if (!active) {
+            stage.classList.remove('oa-landscape-fallback');
+            try { screen.orientation?.unlock?.(); } catch (_) {}
+        }
         reveal();
     });
     on(control('subtitles'),'click',() => toggleSubtitles());
@@ -4484,14 +4488,28 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     on(video.textTracks,'removetrack',renderSubtitles);
     on(video.textTracks,'change',renderSubtitles);
     async function fullScreen() {
-        if (document.fullscreenElement === stage) { await document.exitFullscreen().catch(() => {}); return; }
+        if (document.fullscreenElement === stage) {
+            await document.exitFullscreen().catch(() => {});
+            return;
+        }
         if (stage.requestFullscreen) {
-            try { await stage.requestFullscreen(); return; } catch (_) {}
+            try {
+                await stage.requestFullscreen();
+                let locked = false;
+                try {
+                    if (screen.orientation?.lock) {
+                        await screen.orientation.lock('landscape');
+                        locked = true;
+                    }
+                } catch (_) {}
+                stage.classList.toggle('oa-landscape-fallback', !locked && window.matchMedia('(orientation: portrait)').matches);
+                return;
+            } catch (_) {}
         }
         if (video.webkitEnterFullscreen && loaded) {
             try { video.webkitEnterFullscreen(); return; } catch (_) {}
         }
-        announce('Плеер уже развёрнут');
+        announce('Полноэкранный режим недоступен в этом браузере');
     }
     async function pictureInPicture() {
         try {
