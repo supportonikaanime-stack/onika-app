@@ -4983,22 +4983,45 @@ async function oaSettingsChangeNickname() {
     if (value.length < 3 || value.length > 12 || !/^[a-zA-Z0-9_]+$/.test(value)) {
         showToast('Никнейм: 3–12 символов, только латиница, цифры и _'); return;
     }
-    if (value.toLowerCase() === current.toLowerCase()) return;
+    if (value === current) return;
+
+    const account = MY_ID;
     try {
-        const {data:existing,error:checkError} = await supabaseClient.from('users').select('id').ilike('name',value).neq('id',MY_ID).limit(1);
+        const { data: existing, error: checkError } = await supabaseClient
+            .from('users').select('id').ilike('name', value).neq('id', account).limit(1);
         if (checkError) throw checkError;
         if (existing?.length) { showToast('Этот никнейм уже занят'); return; }
-        const {error} = await supabaseClient.from('users').update({name:value}).eq('id',MY_ID);
-        if (error) throw error;
-        const {error:metadataError} = await supabaseClient.auth.updateUser({data:{nickname:value}});
-        if (metadataError) console.warn('Не удалось обновить nickname в метаданных авторизации:',metadataError);
-        MY_NAME = value;
-        const stats = getStats(); stats.name = value; stats.username = value; saveStats(stats);
+
+        // UPDATE + SELECT: Supabase can return no error while RLS filters out the row.
+        const { data: updatedUser, error: updateError } = await supabaseClient
+            .from('users')
+            .update({ name: value })
+            .eq('id', account)
+            .select('id,name')
+            .maybeSingle();
+        if (updateError) throw updateError;
+        if (!updatedUser || updatedUser.id !== account || updatedUser.name !== value) {
+            throw new Error('Профиль не был обновлён. Проверьте вход в аккаунт и права доступа.');
+        }
+
+        MY_NAME = updatedUser.name;
+        const stats = getStats();
+        stats.name = updatedUser.name;
+        stats.username = updatedUser.name;
+        saveStats(stats);
+
+        // Auth metadata is secondary. The public profile name is stored in public.users.name.
+        const { error: metadataError } = await supabaseClient.auth.updateUser({ data: { nickname: value } });
+        if (metadataError) console.warn('Не удалось обновить nickname в метаданных авторизации:', metadataError);
+
+        const profileName = document.getElementById('tg-name');
+        if (profileName) profileName.textContent = updatedUser.name;
         oaSettingsInit();
-        await loadProfileData().catch(error => console.warn('Не удалось обновить профиль после смены никнейма:',error));
-        showToast('Никнейм обновлён');
+        await loadProfileData();
+        if (account !== MY_ID) return;
+        showToast('Никнейм успешно изменён');
     } catch (error) {
-        console.error('Nickname update failed:',error);
+        console.error('Nickname update failed:', error);
         showToast(error?.message || 'Не удалось изменить никнейм');
     }
 }
