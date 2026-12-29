@@ -1487,6 +1487,14 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-detail-episodes { flex-basis: 100%; font-size: 12px; }
 .oa-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .oa-detail-actions .btn-primary { flex: 1 1 120px; min-height: 52px; padding-inline: 12px !important; }
+.oa-detail-reminder{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 145px;min-height:52px;padding:0 15px;border:1px solid rgba(164,137,239,.32);border-radius:14px;background:linear-gradient(135deg,rgba(91,67,153,.28),rgba(44,34,72,.72));color:#d9c8ff;font-size:14px;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 7px 22px rgba(78,55,132,.16),inset 0 1px rgba(255,255,255,.07);transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,box-shadow .2s,color .2s}
+.oa-detail-reminder svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.oa-detail-reminder:active{transform:scale(.96)}
+.oa-detail-reminder.is-saved{border-color:rgba(171,145,255,.56);background:linear-gradient(135deg,rgba(112,82,190,.48),rgba(65,49,111,.78));color:#f0e8ff;box-shadow:0 8px 24px rgba(104,75,180,.25),inset 0 1px rgba(255,255,255,.12)}
+.oa-detail-reminder.is-saved svg{transform:rotate(-8deg)}
+.oa-detail-reminder:focus-visible{outline:2px solid #c5adff;outline-offset:3px}
+@media(max-width:420px){.oa-detail-reminder{flex:1 1 130px;min-height:49px;padding:0 10px;font-size:12px;gap:6px}.oa-detail-actions .oa-detail-save{flex:1 1 120px}}
+@media(prefers-reduced-motion:reduce){.oa-detail-reminder,.oa-detail-reminder svg{transition:none!important}}
 .oa-detail-save { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 11px; border: 1px solid #ffffff27; border-radius: 14px; background: #1e1c29; color: #eaeafa; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .oa-detail-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .oa-detail-save.is-favorite { color: #d1d1ff; background: #232346; border-color: #505086; }
