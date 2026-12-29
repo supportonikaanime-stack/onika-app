@@ -3297,46 +3297,137 @@ function goBackFromOaHistory() {
     switchTab(target);
     if (target === 'home') startSlideShow();
 }
-function renderOaPlayerHistory() {
-    const section = document.getElementById('oa-player-history');
-    document.getElementById('oa-history-back').textContent = oaHistoryFromHome ? '← На главную' : '← В профиль';
-    if (!section) return;
-    const rows = Object.values(oaProgress()).filter(row => row?.animeId && row.title && row.releaseKey != null)
-        .sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 100);
+function oaHistoryRows() {
     const seen = new Set();
-    section.replaceChildren();
-    section.hidden = !rows.length;
-    oaDebug('player_history_render',{rows:rows.length,signedIn:Boolean(MY_ID)});
-    if (!rows.length) return;
-    const heading = document.createElement('h2');
-    heading.textContent = 'Просмотры в OnikaPlayer';
-    section.append(heading);
-    for (const row of rows) {
-        const episodeKey = JSON.stringify([String(row.animeId), String(row.releaseKey), String(row.ordinal)]);
-        if (seen.has(episodeKey)) continue;
-        seen.add(episodeKey);
+    return Object.values(oaProgress()).filter(row => row?.animeId && row.title && row.releaseKey != null)
+        .sort((a, b) => Number(b.updated || 0) - Number(a.updated || 0))
+        .filter(row => {
+            const key = JSON.stringify([String(row.animeId), String(row.releaseKey), String(row.ordinal)]);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        }).slice(0, 200);
+}
+
+function oaHistoryInPeriod(stamp, period) {
+    if (period === 'all') return true;
+    const time = Number(stamp);
+    if (!Number.isFinite(time) || time <= 0) return false;
+    const days = period === '7' ? 7 : 30;
+    return time >= Date.now() - days * 86400000;
+}
+
+function oaHistorySetView(view) {
+    window.oaHistoryView = ['recent','watching','completed'].includes(view) ? view : 'recent';
+    renderOaHistoryDashboard();
+}
+
+function oaHistorySetFilter(key, value) {
+    if (key === 'search') window.oaHistorySearch = String(value || '').trim().toLocaleLowerCase();
+    if (key === 'period') window.oaHistoryPeriod = ['7','30','all'].includes(value) ? value : 'all';
+    if (key === 'sort') window.oaHistorySort = ['recent','title'].includes(value) ? value : 'recent';
+    renderOaHistoryDashboard();
+}
+
+function renderOaHistoryDashboard() {
+    const rows = oaHistoryRows();
+    const view = window.oaHistoryView || 'recent';
+    const period = window.oaHistoryPeriod || 'all';
+    const search = window.oaHistorySearch || '';
+    const sort = window.oaHistorySort || 'recent';
+    const playerList = document.getElementById('oa-player-history-list');
+    const completedGrid = document.getElementById('history-grid');
+    const playerSection = document.getElementById('oa-player-history');
+    if (!playerList || !completedGrid || !playerSection) return;
+
+    const filteredRows = rows.filter(row => (view !== 'watching' || !row.done) &&
+        oaHistoryInPeriod(row.updated, period) &&
+        String(row.title || '').toLocaleLowerCase().includes(search));
+    if (sort === 'title') filteredRows.sort((a,b) => String(a.title).localeCompare(String(b.title),'ru'));
+    else filteredRows.sort((a,b) => Number(b.updated || 0) - Number(a.updated || 0));
+
+    playerList.replaceChildren();
+    filteredRows.forEach(row => {
         const button = document.createElement('button');
         button.type = 'button';
+        button.className = 'oa-history-progress-card';
         const title = document.createElement('strong');
         title.textContent = row.title;
         const info = document.createElement('span');
-        info.textContent = `Серия ${row.ordinal} · ${row.done ? 'Просмотрена' : oaClock(Number(row.position) || 0)}`;
-        button.append(title, info);
-        const duration = Number(row.duration);
-        const position = Number(row.position);
+        info.textContent = `Серия ${row.ordinal} · ${row.done ? 'Просмотрена' : oaClock(Number(row.position) || 0)} · ${oaContinueDate(row.updated) || 'Дата неизвестна'}`;
+        const duration = Number(row.duration), position = Number(row.position);
         const previousPercent = row.progress == null ? NaN : Number(row.progress);
-        const percent = row.done ? 100 : (duration > 0 && Number.isFinite(duration) && Number.isFinite(position)
-            ? Math.max(0, Math.min(100, position / duration * 100)) : previousPercent);
+        const percent = row.done ? 100 : (duration > 0 && Number.isFinite(position)
+            ? Math.max(0,Math.min(100,position/duration*100)) : previousPercent);
+        button.append(title, info);
         if (Number.isFinite(percent) && percent >= 0 && percent <= 100) {
             const progress = document.createElement('progress');
-            progress.max = 100;
-            progress.value = percent;
+            progress.max = 100; progress.value = percent;
             progress.setAttribute('aria-label', `Просмотрено ${Math.round(percent)}%`);
             button.append(progress);
         }
         button.addEventListener('click', () => resumeOaHistory(row, button, 'history'));
-        section.append(button);
+        playerList.append(button);
+    });
+    if (!filteredRows.length) {
+        const empty = document.createElement('p');
+        empty.className = 'oa-history-inline-empty';
+        empty.textContent = search ? 'По этому запросу ничего не найдено.' : (view === 'watching' ? 'Нет незавершённых просмотров.' : 'Пока нет записей о просмотре серий.');
+        playerList.append(empty);
     }
+
+    const completedCards = [...completedGrid.querySelectorAll('.catalog-card')];
+    completedCards.forEach(card => {
+        const title = String(card.querySelector('.catalog-card-title')?.textContent || '').toLocaleLowerCase();
+        const stamp = Number(card.dataset.historyCreatedAt || 0);
+        const matches = title.includes(search) && oaHistoryInPeriod(stamp, period);
+        card.hidden = view === 'watching' || matches === false;
+    });
+    const showPlayer = view !== 'completed';
+    const showCompleted = view !== 'watching';
+    playerSection.hidden = !showPlayer;
+    completedGrid.closest('[data-history-completed-section]')?.toggleAttribute('hidden', !showCompleted);
+    document.querySelectorAll('#screen-history [data-history-view]').forEach(button => {
+        const active = button.dataset.historyView === view;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+    });
+
+    const completedCount = completedCards.length;
+    const animeIds = new Set([...rows.map(row => String(row.animeId)), ...completedCards.map(card => String(card.dataset.animeId || ''))].filter(Boolean));
+    const watchedHours = rows.reduce((sum,row) => sum + Math.max(0,Number(row.position)||0),0) / 3600;
+    const activeDays = new Set(rows.filter(row => Number(row.updated)>0 && Date.now()-Number(row.updated)<30*86400000)
+        .map(row => new Date(Number(row.updated)).toLocaleDateString('en-CA'))).size;
+    const set = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=String(value); };
+    set('oa-history-stat-anime', animeIds.size);
+    set('oa-history-stat-episodes', rows.length);
+    set('oa-history-stat-hours', watchedHours < 1 ? Math.round(watchedHours*60)+' мин' : watchedHours.toFixed(1)+' ч');
+    set('oa-history-stat-days', activeDays);
+    set('oa-history-completed-count', completedCount);
+
+    const activity = document.getElementById('oa-history-activity');
+    if (activity) {
+        activity.replaceChildren();
+        const dayLabels = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+        for (let offset=6; offset>=0; offset--) {
+            const date = new Date(); date.setHours(0,0,0,0); date.setDate(date.getDate()-offset);
+            const next = date.getTime()+86400000;
+            const count = rows.filter(row => Number(row.updated)>=date.getTime() && Number(row.updated)<next).length;
+            const cell = document.createElement('div');
+            cell.className = 'oa-history-day' + (count ? ' has-activity' : '');
+            cell.title = `${date.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}: ${count} ${count===1?'серия':count>1&&count<5?'серии':'серий'}`;
+            const bar = document.createElement('i'); bar.style.setProperty('--activity-level',String(Math.min(1,count/4)));
+            const label = document.createElement('span'); label.textContent = dayLabels[date.getDay()];
+            cell.append(bar,label); activity.append(cell);
+        }
+    }
+}
+
+function renderOaPlayerHistory() {
+    document.getElementById('oa-history-back').textContent = oaHistoryFromHome ? '← На главную' : '← В профиль';
+    const rows = oaHistoryRows();
+    oaDebug('player_history_render',{rows:rows.length,signedIn:Boolean(MY_ID)});
+    renderOaHistoryDashboard();
 }
 
 function oaContinueDate(updated) {
@@ -6501,7 +6592,7 @@ async function renderWatchHistory(fromRetry = false) {
     try {
         if (!supabaseClient) throw new Error('History service unavailable');
         const { data: list, error } = await supabaseClient.from('user_lists')
-            .select('anime_id').eq('user_id', MY_ID).eq('status', 'completed')
+            .select('anime_id, created_at').eq('user_id', MY_ID).eq('status', 'completed')
             .order('created_at', { ascending: false });
         if (grid.oaHistoryRequest !== request) return;
         oaDebug('lists_history_query',{rows:Array.isArray(list)?list.length:null,error:error?.message,code:error?.code});
@@ -6528,8 +6619,18 @@ async function renderWatchHistory(fromRetry = false) {
         if (grid.oaHistoryRequest !== request) return;
         grid.replaceChildren();
         const loaded = ordered.filter(Boolean);
-        loaded.forEach(anime => renderMyListCard(anime, grid, 'history'));
+        loaded.forEach(anime => {
+            const before = grid.children.length;
+            renderMyListCard(anime, grid, 'history');
+            const card = grid.children[before];
+            if (card) {
+                const source = list.find(item => String(item.anime_id).replace(/^shikimori_/i,'') === String(anime.id).replace(/^shikimori_/i,''));
+                card.dataset.animeId = String(anime.id);
+                card.dataset.historyCreatedAt = String(source?.created_at ? new Date(source.created_at).getTime() : 0);
+            }
+        });
         if (!loaded.length) throw new Error('No catalog details for history entries');
+        renderOaHistoryDashboard();
         if (loaded.length < ids.length) {
             renderHistoryMessage(grid, 'Загрузилась только часть списка', 'Повторите загрузку, чтобы попробовать получить остальные тайтлы.', true);
         }
