@@ -3322,6 +3322,57 @@ function oaHistorySetView(view) {
     renderOaHistoryDashboard();
 }
 
+function oaHistoryCloseDropdowns(except = '') {
+    document.querySelectorAll('#screen-history [data-history-dropdown]').forEach(dropdown => {
+        if (dropdown.dataset.historyDropdown === except) return;
+        const trigger = dropdown.querySelector('.oa-history-select-trigger');
+        const menu = dropdown.querySelector('.oa-history-select-menu');
+        trigger?.setAttribute('aria-expanded', 'false');
+        if (menu) menu.hidden = true;
+    });
+}
+
+function oaHistoryToggleDropdown(key) {
+    const dropdown = document.querySelector(`#screen-history [data-history-dropdown="${key}"]`);
+    if (!dropdown) return;
+    const trigger = dropdown.querySelector('.oa-history-select-trigger');
+    const menu = dropdown.querySelector('.oa-history-select-menu');
+    if (!trigger || !menu) return;
+    const opening = trigger.getAttribute('aria-expanded') !== 'true';
+    oaHistoryCloseDropdowns(key);
+    trigger.setAttribute('aria-expanded', String(opening));
+    menu.hidden = !opening;
+    if (opening) {
+        const selected = menu.querySelector('[aria-selected="true"]') || menu.querySelector('[role="option"]');
+        selected?.focus({ preventScroll: true });
+    }
+}
+
+function oaHistoryChooseFilter(key, value) {
+    const dropdown = document.querySelector(`#screen-history [data-history-dropdown="${key}"]`);
+    if (!dropdown) return;
+    const option = dropdown.querySelector(`[role="option"][data-value="${value}"]`);
+    if (!option) return;
+    dropdown.querySelectorAll('[role="option"]').forEach(item => {
+        item.setAttribute('aria-selected', String(item === option));
+    });
+    const label = dropdown.querySelector('[data-history-selected]');
+    if (label) label.textContent = option.textContent.trim();
+    oaHistoryCloseDropdowns();
+    oaHistorySetFilter(key, value);
+    dropdown.querySelector('.oa-history-select-trigger')?.focus({ preventScroll: true });
+}
+
+if (!window.oaHistoryDropdownEventsBound) {
+    window.oaHistoryDropdownEventsBound = true;
+    document.addEventListener('pointerdown', event => {
+        if (!event.target.closest('#screen-history [data-history-dropdown]')) oaHistoryCloseDropdowns();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') oaHistoryCloseDropdowns();
+    });
+}
+
 function oaHistorySetFilter(key, value) {
     if (key === 'search') window.oaHistorySearch = String(value || '').trim().toLocaleLowerCase();
     if (key === 'period') window.oaHistoryPeriod = ['7','30','all'].includes(value) ? value : 'all';
