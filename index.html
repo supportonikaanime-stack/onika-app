@@ -1477,7 +1477,12 @@ body { padding-bottom: calc(max(var(--nav-h), 68px) + 26px + env(safe-area-inset
 .oa-detail-description button { min-height: 36px; margin-top: 2px; border: 0; background: none; color: #b1b1ff; font-weight: 700; cursor: pointer; }
 .oa-detail-section { margin-bottom: 26px; }
 .oa-detail-section h3, .oa-detail-rating h3 { margin-bottom: 12px; font-size: 17px; }
-.oa-detail-frames { display: flex; gap: 12px; padding: 2px 3px 14px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 3px; }
+.oa-detail-frames { display: flex; gap: clamp(16px, 2.8vw, 35px); padding: 2px 3px 14px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 3px; }
+.oa-detail-frames-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
+.oa-detail-frames-heading h3 { margin:0; }
+.oa-detail-frames-count { flex:0 0 auto; min-width:72px; padding:7px 16px; border:1px solid #ffffff20; border-radius:999px; background:#ffffff0b; color:#aaa7bd; font-size:18px; font-weight:750; text-align:center; }
+.oa-detail-frames .oa-detail-frame { flex:0 0 min(60vw,728px); }
+.oa-detail-frames .oa-detail-trailer-section { flex:0 0 min(60vw,728px); width:min(60vw,728px); max-width:none; aspect-ratio:16/9; }
 .oa-detail-frames::-webkit-scrollbar { display: none; }
 .oa-detail-frame { flex: 0 0 min(73vw, 390px); aspect-ratio: 16 / 9; overflow: hidden; scroll-snap-align: start; border: 1px solid #ffffff24; border-radius: 13px; background: #191924; box-shadow: 0 6px 14px #0008; }
 .oa-detail-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1555,7 +1560,7 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 .oa-detail-trailer-action:focus-visible { outline:2px solid #b8a5ff; outline-offset:3px; }
 .oa-detail-trailer-action[hidden] { display:none !important; }
 .oa-detail-frames-section .oa-detail-frames { align-items:stretch; }
-.oa-detail-trailer-section { position:relative; flex:0 0 min(73vw,390px); aspect-ratio:16/9; overflow:hidden; scroll-snap-align:start; border:1px solid #ffffff24; border-radius:13px; background:#191924; box-shadow:0 6px 14px #0008; }
+.oa-detail-trailer-section { position:relative; flex:0 0 min(60vw,728px); width:min(60vw,728px); aspect-ratio:16/9; overflow:hidden; scroll-snap-align:start; border:1px solid #ffffff24; border-radius:13px; background:#191924; box-shadow:0 6px 14px #0008; }
 .oa-detail-trailer-content { width:100%; height:100%; }
 .oa-detail-trailer-preview { position:relative; display:block; width:100%; height:100%; min-height:0; aspect-ratio:auto; padding:0; overflow:hidden; border:0; background:#171522; color:#fff; cursor:pointer; text-align:left; }
 .oa-detail-trailer-preview img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.82; transition:transform .25s ease,opacity .25s ease; }
