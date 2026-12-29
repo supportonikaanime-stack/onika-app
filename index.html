@@ -3287,6 +3287,19 @@ body.oa-detail-lightbox-open { overflow:hidden; }
         </form>
     </div>
 
+    <div id="oa-confirm-modal" class="oa-confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="oa-confirm-title" aria-describedby="oa-confirm-message">
+        <section class="oa-confirm-card" onclick="event.stopPropagation()">
+            <div class="oa-confirm-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 20 7v5c0 4.7-3.2 7.7-8 9-4.8-1.3-8-4.3-8-9V7l8-3.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v4.5m0 3h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <span class="oa-confirm-overline">ONIKAANIME · ПОДТВЕРЖДЕНИЕ</span>
+            <h2 id="oa-confirm-title">Подтвердите действие</h2>
+            <p id="oa-confirm-message"></p>
+            <div class="oa-confirm-actions">
+                <button type="button" id="oa-confirm-cancel" class="oa-confirm-cancel">Отмена</button>
+                <button type="button" id="oa-confirm-accept" class="oa-confirm-accept">Подтвердить</button>
+            </div>
+        </section>
+    </div>
+
     <div id="oa-password-recovery-modal" class="oa-password-recovery-modal" hidden>
         <form class="oa-password-recovery-card" onsubmit="oaSettingsSubmitNewPassword(event)">
             <button type="button" class="oa-password-recovery-close" onclick="oaSettingsClosePasswordRecovery()" aria-label="Закрыть">×</button>
@@ -4396,6 +4409,28 @@ body.oa-modal-open{overflow:hidden}
 @keyframes oaNicknamePop{0%{opacity:0;transform:translateY(18px) scale(.96);filter:blur(5px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @media(max-width:480px){.oa-nickname-card{padding:27px 20px 19px;border-radius:25px}.oa-nickname-card h2{font-size:23px}.oa-nickname-input{height:52px;font-size:16px}.oa-nickname-actions{margin-top:22px}}
 @media(prefers-reduced-motion:reduce){.oa-nickname-modal,.oa-nickname-card{animation:none!important;transition:none!important}}
+/* Shared branded confirmation dialog */
+.oa-confirm-modal{position:fixed;inset:0;z-index:10070;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:rgba(4,3,11,.76);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.oa-confirm-modal[hidden]{display:none}
+.oa-confirm-modal:not([hidden]){animation:oaConfirmFade .2s ease both}
+.oa-confirm-card{position:relative;width:min(100%,430px);padding:29px 25px 23px;border:1px solid rgba(173,143,255,.25);border-radius:27px;background:radial-gradient(ellipse at 12% 0%,rgba(112,76,190,.22),transparent 48%),linear-gradient(145deg,#1d1a2b 0%,#12101b 72%);box-shadow:0 28px 90px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.06);animation:oaConfirmPop .3s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+.oa-confirm-card:before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,#b59aff,transparent);opacity:.8}
+.oa-confirm-mark{display:grid;place-items:center;width:47px;height:47px;margin:0 0 17px;border:1px solid rgba(177,145,255,.32);border-radius:15px;background:linear-gradient(145deg,rgba(132,94,226,.28),rgba(67,48,116,.2));color:#c3a9ff}
+.oa-confirm-mark svg{width:25px;height:25px}
+.oa-confirm-overline{display:block;color:#a994e9;font-size:10px;letter-spacing:2.5px;font-weight:800}
+.oa-confirm-card h2{margin:9px 0 8px;color:#faf8ff;font-size:24px;line-height:1.2;letter-spacing:-.45px}
+.oa-confirm-card p{margin:0;color:#aaa4b9;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.oa-confirm-actions{display:flex;gap:10px;margin-top:27px}
+.oa-confirm-actions button{flex:1;min-width:0;min-height:47px;padding:0 14px;border-radius:14px;font-family:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:transform .18s,filter .18s,background .18s}
+.oa-confirm-cancel{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045);color:#d5cee3}
+.oa-confirm-accept{border:1px solid rgba(185,155,255,.38);background:linear-gradient(115deg,#6346bd 0%,#7953cb 55%,#54389f 100%);color:#fff;box-shadow:0 8px 24px rgba(104,70,190,.23)}
+.oa-confirm-accept.oa-confirm-danger{border-color:rgba(255,130,151,.3);background:linear-gradient(115deg,#a63d62,#c14d70);box-shadow:0 8px 24px rgba(175,55,91,.2)}
+.oa-confirm-actions button:active{transform:scale(.975)}
+.oa-confirm-actions button:focus-visible{outline:2px solid #bba5ff;outline-offset:3px}
+@keyframes oaConfirmFade{from{opacity:0}to{opacity:1}}
+@keyframes oaConfirmPop{from{opacity:0;transform:translateY(15px) scale(.96);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:420px){.oa-confirm-card{padding:27px 20px 20px;border-radius:24px}.oa-confirm-card h2{font-size:22px}.oa-confirm-actions{gap:8px}.oa-confirm-actions button{font-size:12px;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){.oa-confirm-modal,.oa-confirm-card{animation:none!important}}
 </style>
 </body>
 </html>
