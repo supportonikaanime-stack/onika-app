@@ -5251,7 +5251,7 @@ function oaCensorCommentText(value) {
     return {text,censored};
 }
 function oaTrailerPlayerUrl(video) {
-    const raw = String(video?.player_url || video?.playerUrl || '').trim();
+    const raw = String(video?.player_url || video?.playerUrl || video?.url || '').trim();
     if (!raw) return '';
     try {
         const url = new URL(raw.startsWith('//') ? `https:${raw}` : raw);
@@ -5260,6 +5260,14 @@ function oaTrailerPlayerUrl(video) {
         const host = url.hostname.toLowerCase();
         const allowed = ['youtube.com','youtube-nocookie.com','youtu.be','rutube.ru','vk.com','vimeo.com','dailymotion.com'];
         if (!allowed.some(domain => host === domain || host.endsWith(`.${domain}`))) return '';
+        if (host === 'youtu.be' || host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
+            const id = host === 'youtu.be' ? url.pathname.split('/').filter(Boolean)[0] : (url.searchParams.get('v') || url.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]);
+            if (id) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
+        }
+        if (host.endsWith('rutube.ru')) {
+            const id = url.pathname.match(/\/video\/([^/?]+)/)?.[1];
+            if (id) return `https://rutube.ru/play/embed/${encodeURIComponent(id)}`;
+        }
         return url.href;
     } catch (_) { return ''; }
 }
@@ -5272,7 +5280,16 @@ async function oaLoadDetailTrailer(anime, container, request, signal) {
         const rows = Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : [];
         const trailer = rows.find(row => String(row?.kind || '').toLowerCase() === 'pv' && oaTrailerPlayerUrl(row))
             || rows.find(row => /трейлер|trailer/i.test(String(row?.name || '')) && oaTrailerPlayerUrl(row));
-        if (!trailer) return;
+        if (!trailer) {
+            const content = container.querySelector('#oa-detail-trailer .oa-detail-trailer-content');
+            if (content) {
+                const note = document.createElement('p');
+                note.className = 'oa-detail-trailer-unavailable';
+                note.textContent = 'Трейлер для этого аниме пока не найден в Shikimori.';
+                content.replaceChildren(note);
+            }
+            return;
+        }
         const playerUrl = oaTrailerPlayerUrl(trailer);
         const section = container.querySelector('#oa-detail-trailer');
         const content = section?.querySelector('.oa-detail-trailer-content');
@@ -5306,15 +5323,7 @@ async function oaLoadDetailTrailer(anime, container, request, signal) {
         },{once:true});
         content.replaceChildren(preview);
         section.hidden = false;
-        const trailerButton = container.querySelector('#oa-detail-trailer-button');
-        if (trailerButton) {
-            trailerButton.hidden = false;
-            trailerButton.addEventListener('click',() => {
-                if (signal?.aborted || container.oaDetailRequest !== request) return;
-                section.scrollIntoView({behavior:'smooth',block:'center'});
-                content.querySelector('.oa-detail-trailer-preview')?.click();
-            });
-        }
+
     } catch (error) {
         if (error?.name !== 'AbortError' && !signal?.aborted) console.warn('Detail trailer unavailable:',error);
     }
@@ -5571,7 +5580,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 <img src="${escapeHTML(url)}" alt="Кадр ${index + 1}" loading="lazy" decoding="async" onerror="this.parentElement.hidden=true">
             </button>`).join('');
 
-        const trailerBtnHtml = '<button type="button" id="oa-detail-trailer-button" class="oa-detail-trailer-action" hidden>▶ Смотреть трейлер</button>';
+        const trailerBtnHtml = '<button type="button" id="oa-detail-trailer-button" class="oa-detail-trailer-action">▶ Смотреть трейлер</button>';
 
         const statusLabel = DETAIL_STATUS_LABELS.get(String(anime.status).trim().toLowerCase());
         const isUpcoming = statusLabel === 'Анонс';
@@ -5686,6 +5695,15 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
         void oaFillDetailEpisodes(anime, container.querySelector('.oa-detail-episodes'));
         void oaLoadDetailMetadata(anime,container,request,detailController.signal)
             .catch(error => { if (error?.name !== 'AbortError') console.warn('Detail metadata unavailable:',error); });
+        const trailerButton = container.querySelector('#oa-detail-trailer-button');
+        trailerButton?.addEventListener('click',() => {
+            if (detailController.signal.aborted || container.oaDetailRequest !== request) return;
+            const trailerSection = container.querySelector('#oa-detail-trailer');
+            if (!trailerSection) return;
+            trailerSection.hidden = false;
+            trailerSection.scrollIntoView({behavior:'smooth',block:'center'});
+            container.querySelector('.oa-detail-trailer-preview')?.click();
+        });
         void oaLoadDetailTrailer(anime,container,request,detailController.signal);
         void oaLoadDetailRecommendations(anime, container, request, recommendationsController)
             .catch(error => console.warn('Detail recommendations unavailable:', error));
