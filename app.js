@@ -6014,6 +6014,14 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
 
         const statusLabel = DETAIL_STATUS_LABELS.get(String(anime.status).trim().toLowerCase());
         const isUpcoming = statusLabel === 'Анонс';
+        const detailReminderId = String(anime.id || anime.rawId || anime.shikimoriId || id);
+        const detailReminderAlias = String(anime.rawId || anime.shikimoriId || '');
+        const detailReminderIds = getUpcomingReminderIds();
+        const detailReminderSaved = detailReminderIds.includes(detailReminderId) || (detailReminderAlias && detailReminderIds.includes(detailReminderAlias));
+        const detailPremiere = anime.premiereDate || anime.premiere_date || anime.aired_on || anime.airedOn || anime.releaseDate || anime.release_date || anime.aired?.from || '';
+        const reminderBtnHtml = isUpcoming
+            ? `<button type="button" class="upcoming-reminder oa-detail-reminder${detailReminderSaved ? ' is-saved' : ''}" aria-pressed="${detailReminderSaved}" data-reminder-id="${escapeHTML(detailReminderId)}" data-reminder-alias="${escapeHTML(detailReminderAlias)}" data-title="${title}" data-premiere="${escapeHTML(String(detailPremiere))}" onclick="toggleUpcomingReminder(event, '${escapeHTML(detailReminderId)}')"><svg aria-hidden="true"><use href="#oa-bell"></use></svg><span>${detailReminderSaved ? '✓ Напомнить' : '＋ Напомнить'}</span></button>`
+            : '';
         const watchBtnHtml = isUpcoming
             ? `<button class="btn-primary" style="background: #2a2a3e; color: #888; box-shadow: none; cursor: not-allowed; width: auto; padding: 16px 24px;" disabled><svg class="icon-inline" style="stroke:#888;fill:#888;width:20px;height:20px;margin-right:8px;"><use href="#oa-clock"></use></svg> Скоро</button>`
             : `<button class="btn-primary ripple-btn" onclick="startWatching(window._animeCache['${escapeHTML(anime.id)}'])" style="width: auto; padding: 16px 24px; font-size: 16px; display:flex;align-items:center;gap:8px; border-radius: 14px;"><svg class="icon-inline" style="stroke:#fff;fill:#fff;width:20px;height:20px;"><use href="#oa-play"></use></svg> Смотреть</button>`;
@@ -6049,6 +6057,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 </div>
                 <div class="oa-detail-actions">
                     ${watchBtnHtml}
+                    ${reminderBtnHtml}
                     <button type="button" class="oa-detail-save${isFaved ? ' is-favorite' : ''}" data-anime-id="${escapeHTML(anime.id)}" onclick="openStatusModal('${escapeHTML(anime.id)}', this)" aria-haspopup="dialog">
                         <svg aria-hidden="true"><use href="#oa-bookmark"></use></svg><span>${isFaved ? 'В избранном' : 'В список'}</span>
                     </button>
