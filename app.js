@@ -434,6 +434,7 @@ function initAuth() {
     // Subscribe before reading the session so sign-in events cannot be missed.
     oaAuthListener = supabaseClient.auth.onAuthStateChange((event, session) => {
         oaDebug('auth_event',{event,signedIn:Boolean(session?.user?.id),hasAccessToken:typeof session?.access_token==='string'});
+        if (event === 'PASSWORD_RECOVERY') setTimeout(oaSettingsShowPasswordRecovery, 0);
         if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(event)) {
             oaUseSession(session);
         }
@@ -1564,6 +1565,8 @@ async function uploadAvatar(event) {
             avatarEl.replaceChildren(avatarImage);
         }
 
+        MY_PHOTO_URL = publicUrl;
+        oaSettingsInit();
         showToast('Аватарка обновлена!');
     } catch (error) {
         console.error('Avatar Upload Error:', error);
@@ -4970,6 +4973,81 @@ function oaSettingsClearCatalogCache() {
 function oaSettingsReload() {
     if (!confirm('Перезагрузить OnikaAnime и получить актуальную версию сайта?')) return;
     location.reload();
+}
+async function oaSettingsChangeNickname() {
+    if (!MY_ID || !supabaseClient) { showToast('Сначала войдите в аккаунт'); return; }
+    const current = String(MY_NAME || '');
+    const nickname = prompt('Новый никнейм (3–12 символов, латиница, цифры и _):', current);
+    if (nickname === null) return;
+    const value = nickname.trim();
+    if (value.length < 3 || value.length > 12 || !/^[a-zA-Z0-9_]+$/.test(value)) {
+        showToast('Никнейм: 3–12 символов, только латиница, цифры и _'); return;
+    }
+    if (value.toLowerCase() === current.toLowerCase()) return;
+    try {
+        const {data:existing,error:checkError} = await supabaseClient.from('users').select('id').ilike('name',value).neq('id',MY_ID).limit(1);
+        if (checkError) throw checkError;
+        if (existing?.length) { showToast('Этот никнейм уже занят'); return; }
+        const {error} = await supabaseClient.from('users').update({name:value}).eq('id',MY_ID);
+        if (error) throw error;
+        const {error:metadataError} = await supabaseClient.auth.updateUser({data:{nickname:value}});
+        if (metadataError) console.warn('Не удалось обновить nickname в метаданных авторизации:',metadataError);
+        MY_NAME = value;
+        const stats = getStats(); stats.name = value; stats.username = value; saveStats(stats);
+        oaSettingsInit();
+        await loadProfileData().catch(error => console.warn('Не удалось обновить профиль после смены никнейма:',error));
+        showToast('Никнейм обновлён');
+    } catch (error) {
+        console.error('Nickname update failed:',error);
+        showToast(error?.message || 'Не удалось изменить никнейм');
+    }
+}
+async function oaSettingsResetPassword() {
+    if (!supabaseClient || !MY_ID) { showToast('Сначала войдите в аккаунт'); return; }
+    try {
+        const {data,error} = await supabaseClient.auth.getUser();
+        if (error) throw error;
+        const email = data?.user?.email;
+        if (!email) { showToast('У аккаунта не найден email'); return; }
+        if (!confirm('Отправить ссылку для смены пароля на ' + email + '?')) return;
+        const redirectTo = location.origin + location.pathname;
+        const {error:resetError} = await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
+        if (resetError) throw resetError;
+        showToast('Ссылка для смены пароля отправлена на почту');
+    } catch (error) {
+        console.error('Password recovery request failed:',error);
+        showToast(error?.message || 'Не удалось отправить ссылку');
+    }
+}
+function oaSettingsShowPasswordRecovery() {
+    const modal = document.getElementById('oa-password-recovery-modal');
+    if (!modal) { showToast('Откройте ссылку восстановления на этом устройстве ещё раз'); return; }
+    modal.hidden = false;
+    modal.querySelector('input')?.focus();
+}
+function oaSettingsClosePasswordRecovery() {
+    const modal = document.getElementById('oa-password-recovery-modal');
+    if (modal) modal.hidden = true;
+}
+async function oaSettingsSubmitNewPassword(event) {
+    event?.preventDefault();
+    const password = document.getElementById('oa-recovery-password')?.value || '';
+    const confirmPassword = document.getElementById('oa-recovery-password-confirm')?.value || '';
+    if (password.length < 6) { showToast('Пароль должен содержать минимум 6 символов'); return; }
+    if (password !== confirmPassword) { showToast('Пароли не совпадают'); return; }
+    const button = document.getElementById('oa-recovery-submit');
+    if (button) { button.disabled = true; button.textContent = 'Сохраняем…'; }
+    try {
+        const {error} = await supabaseClient.auth.updateUser({password});
+        if (error) throw error;
+        oaSettingsClosePasswordRecovery();
+        showToast('Пароль успешно изменён');
+    } catch (error) {
+        console.error('Password update failed:',error);
+        showToast(error?.message || 'Не удалось изменить пароль');
+    } finally {
+        if (button) { button.disabled = false; button.textContent = 'Сохранить пароль'; }
+    }
 }
 async function oaSettingsSignOut() {
     if (!MY_ID) { showToast('Вы уже вышли из аккаунта'); return; }
