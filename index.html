@@ -3907,6 +3907,91 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 }
 </style>
 
+
+<style id="oa-toast-compact-final">
+/* Explicit toast sizing wins over broad button/card styles elsewhere in the app. */
+#oa-global-toast.oa-toast{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:calc(94px + env(safe-area-inset-bottom, 0px))!important;
+  z-index:2147483000!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  width:max-content!important;
+  max-width:min(330px,calc(100vw - 32px))!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:10px 15px 12px 10px!important;
+  box-sizing:border-box!important;
+  border-radius:15px!important;
+  overflow:hidden!important;
+  color:#f8f6ff!important;
+  background:linear-gradient(145deg,rgba(31,28,49,.97),rgba(15,14,24,.97))!important;
+  border:1px solid rgba(173,151,255,.28)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 24px rgba(126,91,255,.16),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  -webkit-backdrop-filter:blur(20px)!important;
+  backdrop-filter:blur(20px)!important;
+  font:600 13px/1.35 inherit!important;
+  letter-spacing:0!important;
+  text-align:left!important;
+  opacity:0;
+  transform:translate(-50%,18px) scale(.94);
+  pointer-events:none!important;
+  transition:opacity .22s ease,transform .32s cubic-bezier(.2,.8,.2,1)!important;
+}
+#oa-global-toast.oa-toast.is-visible{opacity:1;transform:translate(-50%,0) scale(1)}
+#oa-global-toast.oa-toast.is-leaving{opacity:0;transform:translate(-50%,9px) scale(.97)}
+#oa-global-toast .oa-toast__icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 28px!important;
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  min-height:28px!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:9px!important;
+  background:rgba(143,112,255,.17)!important;
+  color:#c2adff!important;
+}
+#oa-global-toast .oa-toast__icon svg{display:block!important;width:17px!important;height:17px!important}
+#oa-global-toast .oa-toast__message{
+  display:block!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  color:#f8f6ff!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+  font-weight:650!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+#oa-global-toast .oa-toast__progress{height:2px!important}
+@media(max-width:480px){
+  #oa-global-toast.oa-toast{
+    bottom:calc(100px + env(safe-area-inset-bottom, 0px))!important;
+    max-width:calc(100vw - 34px)!important;
+    padding:9px 13px 11px 9px!important;
+    gap:9px!important;
+    border-radius:14px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #oa-global-toast.oa-toast{transition:opacity .12s linear!important}
+  #oa-global-toast .oa-toast__progress:after{animation:none!important}
+}
+</style>
+
 </head>
 <body>
 
