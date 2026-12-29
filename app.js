@@ -5769,7 +5769,35 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
     } catch (e) {
         if (detailController.signal.aborted || e?.name === 'AbortError' || container.oaDetailRequest !== request) return;
         console.error('CRITICAL DETAIL ERROR:', e);
-        container.innerHTML = `<div style="text-align: center; padding: 40px; color: #ff4444;"><h3>Ошибка загрузки</h3><p style="font-size: 12px; color: #888; margin-top: 10px;">${escapeHTML(String(e?.message || 'Неизвестная ошибка'))}</p><button onclick="goBackFromDetail()" style="margin-top: 20px; background: #5b5bff; color: #fff; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer;">← Вернуться назад</button></div>`;
+        const retryFrom = fromScreen === 'detail' ? previousScreen : fromScreen;
+        const errorMessage = String(e?.message || 'Неизвестная ошибка');
+        container.innerHTML = `
+            <section class="oa-detail-error" role="alert" aria-live="polite">
+                <div class="oa-detail-error-art" aria-hidden="true">
+                    <span class="oa-detail-error-orbit oa-detail-error-orbit-one"></span>
+                    <span class="oa-detail-error-orbit oa-detail-error-orbit-two"></span>
+                    <span class="oa-detail-error-core">!</span>
+                    <span class="oa-detail-error-spark oa-detail-error-spark-one">✦</span>
+                    <span class="oa-detail-error-spark oa-detail-error-spark-two">✧</span>
+                </div>
+                <p class="oa-detail-error-eyebrow">ONIKAANIME · DETAIL</p>
+                <h2>Не удалось открыть аниме</h2>
+                <p class="oa-detail-error-description">Похоже, сервер сейчас не отвечает. Можно попробовать загрузить страницу ещё раз.</p>
+                <div class="oa-detail-error-code">${escapeHTML(errorMessage)}</div>
+                <div class="oa-detail-error-actions">
+                    <button type="button" class="oa-detail-error-retry">↻ Повторить</button>
+                    <button type="button" class="oa-detail-error-back">← Назад</button>
+                </div>
+            </section>`;
+        container.querySelector('.oa-detail-error-retry')?.addEventListener('click', event => {
+            const button = event.currentTarget;
+            if (button.disabled) return;
+            button.disabled = true;
+            button.classList.add('is-retrying');
+            button.textContent = 'Загружаем…';
+            openAnimeDetail(id, retryFrom || 'catalog');
+        });
+        container.querySelector('.oa-detail-error-back')?.addEventListener('click', goBackFromDetail);
     }
 }
 
