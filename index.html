@@ -4377,6 +4377,25 @@ body.oa-modal-open{overflow:hidden}
 @keyframes oaNicknamePop{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @media(max-width:420px){.oa-nickname-card{padding:27px 20px 19px;border-radius:24px}.oa-nickname-card h2{font-size:23px}.oa-nickname-actions{gap:8px}.oa-nickname-actions button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.oa-nickname-modal,.oa-nickname-card{animation:none}}
+
+/* Nickname dialog: polished motion, touch targets and accessibility */
+.oa-nickname-modal{padding: max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));}
+.oa-nickname-modal:not([hidden]){animation:oaNicknameFade .24s ease both}
+.oa-nickname-card{transform-origin:50% 70%;will-change:transform,opacity}
+.oa-nickname-card:after{content:"";position:absolute;inset:auto -25% -55% 35%;height:170px;pointer-events:none;background:radial-gradient(ellipse,rgba(117,77,213,.16),transparent 68%);filter:blur(8px)}
+.oa-nickname-close{display:grid;place-items:center;z-index:1}
+.oa-nickname-close:hover{background:rgba(155,122,235,.16);border-color:rgba(177,145,255,.35)}
+.oa-nickname-close:focus-visible,.oa-nickname-actions button:focus-visible,.oa-nickname-input:focus-visible{outline:2px solid #bba5ff;outline-offset:3px}
+.oa-nickname-input:disabled{opacity:.65}
+.oa-nickname-actions button:active{transform:scale(.975)}
+.oa-nickname-actions button:disabled{opacity:.6;cursor:wait}
+.oa-nickname-cancel{color:#d5cee3}
+.oa-nickname-actions button[type=submit]{flex:1.35;border:1px solid rgba(185,155,255,.38);background:linear-gradient(115deg,#6346bd 0%,#7953cb 55%,#54389f 100%);color:#fff;box-shadow:0 8px 24px rgba(104,70,190,.23)}
+.oa-nickname-actions button[type=submit]:hover{filter:brightness(1.12)}
+@keyframes oaNicknameFade{from{opacity:0}to{opacity:1}}
+@keyframes oaNicknamePop{0%{opacity:0;transform:translateY(18px) scale(.96);filter:blur(5px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:480px){.oa-nickname-card{padding:27px 20px 19px;border-radius:25px}.oa-nickname-card h2{font-size:23px}.oa-nickname-input{height:52px;font-size:16px}.oa-nickname-actions{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){.oa-nickname-modal,.oa-nickname-card{animation:none!important;transition:none!important}}
 </style>
 </body>
 </html>
