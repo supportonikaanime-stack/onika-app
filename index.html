@@ -3763,6 +3763,46 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 }
 </style>
 
+
+<style id="oa-home-login-position-final">
+/* Keep guest sign-in in the top header, immediately before the notification bell. */
+#screen-home .oa-home-topbar { position:relative!important; }
+#screen-home .oa-home-header-actions {
+  position:static!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  min-width:40px!important;
+}
+#screen-home #oa-guest-login {
+  position:absolute!important;
+  top:50%!important;
+  right:calc(58px + env(safe-area-inset-right,0px))!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  z-index:28!important;
+  margin:0!important;
+}
+#screen-home #oa-guest-login .oa-guest-login-pill {
+  min-height:36px!important;
+  padding:0 10px!important;
+  font-size:13px!important;
+  white-space:nowrap!important;
+}
+#screen-home .oa-home-notifications { position:relative!important; z-index:29!important; }
+@media(max-width:380px) {
+  #screen-home #oa-guest-login {
+    right:calc(52px + env(safe-area-inset-right,0px))!important;
+  }
+  #screen-home #oa-guest-login .oa-guest-login-pill {
+    min-height:33px!important;
+    padding:0 8px!important;
+    font-size:12px!important;
+  }
+}
+</style>
+
 </head>
 <body>
 
