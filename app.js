@@ -4473,11 +4473,19 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     on(document,'fullscreenchange',() => {
         const active = document.fullscreenElement === stage;
         control('fullscreen').setAttribute('aria-label',active ? 'Выйти из полноэкранного режима' : 'На весь экран');
+        if (active && window.matchMedia('(orientation: portrait)').matches) {
+            stage.classList.add('oa-landscape-fallback');
+        }
         if (!active) {
             stage.classList.remove('oa-landscape-fallback');
             try { screen.orientation?.unlock?.(); } catch (_) {}
         }
         reveal();
+    });
+    on(window,'orientationchange',() => {
+        if (document.fullscreenElement === stage && window.matchMedia('(orientation: landscape)').matches) {
+            stage.classList.remove('oa-landscape-fallback');
+        }
     });
     on(control('subtitles'),'click',() => toggleSubtitles());
     on(subtitleList,'click',event => {
@@ -4492,19 +4500,23 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             await document.exitFullscreen().catch(() => {});
             return;
         }
+        const portraitBeforeFullscreen = window.matchMedia('(orientation: portrait)').matches;
+        if (portraitBeforeFullscreen) stage.classList.add('oa-landscape-fallback');
         if (stage.requestFullscreen) {
             try {
                 await stage.requestFullscreen();
-                let locked = false;
                 try {
-                    if (screen.orientation?.lock) {
-                        await screen.orientation.lock('landscape');
-                        locked = true;
-                    }
+                    if (screen.orientation?.lock) await screen.orientation.lock('landscape');
                 } catch (_) {}
-                stage.classList.toggle('oa-landscape-fallback', !locked && window.matchMedia('(orientation: portrait)').matches);
+                if (window.matchMedia('(orientation: landscape)').matches) {
+                    stage.classList.remove('oa-landscape-fallback');
+                } else {
+                    stage.classList.add('oa-landscape-fallback');
+                }
                 return;
-            } catch (_) {}
+            } catch (_) {
+                stage.classList.remove('oa-landscape-fallback');
+            }
         }
         if (video.webkitEnterFullscreen && loaded) {
             try { video.webkitEnterFullscreen(); return; } catch (_) {}
