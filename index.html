@@ -3206,23 +3206,59 @@ body.oa-detail-lightbox-open { overflow:hidden; }
         </div>
     </div>
 
-    <div id="screen-settings" class="screen" style="background: var(--bg);">
-        <header class="profile-header" style="padding-bottom: 10px; padding-top: 20px;">
-            <h1 style="font-size: 24px;">Настройки</h1>
-            <button onclick="switchTab('profile')" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                <svg style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-close"></use></svg>
-            </button>
+    <div id="screen-settings" class="screen oa-settings-screen">
+        <header class="oa-settings-header">
+            <div><span class="oa-settings-kicker">ONIKAANIME · CONTROL CENTER</span><h1>Настройки</h1><p>Управляй своим просмотром и аккаунтом</p></div>
+            <button type="button" class="oa-settings-close" onclick="switchTab('profile')" aria-label="Закрыть настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         </header>
+        <main class="oa-settings-content">
+            <section class="oa-settings-account">
+                <div class="oa-settings-avatar" id="oa-settings-avatar">?</div>
+                <div class="oa-settings-account-info"><span class="oa-settings-overline">ТВОЙ АККАУНТ</span><h2 id="oa-settings-name">Пользователь OnikaAnime</h2><p id="oa-settings-account-id">Onika ID · загружается</p></div>
+                <span class="oa-settings-level" id="oa-settings-level">Ур. 1</span>
+            </section>
 
-        <div style="padding: 0 20px;">
-            <div class="settings-card" style="margin-top: 0;">
-                <div style="padding: 10px;">
-                    <button type="button" id="oa-install-app" onclick="oaInstallApp()" class="settings-btn" style="margin-top: 8px; justify-content: center;" hidden>Установить OnikaAnime</button>
-                    <p style="margin:8px 4px 14px;color:#888;font-size:11px;line-height:1.45;">Установка добавляет сайт на главный экран. Для просмотра и загрузки каталога по-прежнему нужен интернет.</p>
-                    <button onclick="signOut()" class="settings-btn" style="margin-top: 30px; color: #ff2d78; border-color: rgba(255,45,120,0.3); background: rgba(255,45,120,0.1); justify-content: center;"><svg style="margin-right: 8px;"><use href="#oa-logout"></use></svg> Выйти из аккаунта</button>
+            <section class="oa-settings-group">
+                <div class="oa-settings-section-title"><span class="oa-settings-icon">▶</span><div><h2>Воспроизведение</h2><p>Настройки для следующих запусков плеера</p></div></div>
+                <div class="oa-settings-panel">
+                    <label class="oa-settings-row"><span><strong>Автопереход к следующей серии</strong><small>Запускать следующую серию автоматически</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="next"></label>
+                    <label class="oa-settings-row"><span><strong>Пропуск опенинга</strong><small>Перематывать вступительную заставку</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="opening"></label>
+                    <label class="oa-settings-row"><span><strong>Пропуск эндинга</strong><small>Перематывать финальную заставку</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="ending"></label>
+                    <label class="oa-settings-row"><span><strong>Пауза при сворачивании</strong><small>Останавливать видео в фоне</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="pauseInBackground"></label>
+                    <label class="oa-settings-row"><span><strong>Не выключать экран</strong><small>Удерживать экран включённым во время просмотра</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="keepScreenOn"></label>
+                    <label class="oa-settings-row"><span><strong>Предпросмотр следующей серии</strong><small>Показывать превью перед переходом</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="previews"></label>
+                    <label class="oa-settings-row oa-settings-row-control"><span><strong>Скорость по умолчанию</strong><small>Для новых запусков плеера</small></span><select id="oa-settings-rate" class="oa-settings-select"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label>
+                    <label class="oa-settings-row oa-settings-row-control"><span><strong>Громкость по умолчанию</strong><small id="oa-settings-volume-value">100%</small></span><input id="oa-settings-volume" class="oa-settings-range" type="range" min="0" max="1" step="0.05"></label>
                 </div>
-            </div>
-        </div>
+            </section>
+
+            <section class="oa-settings-group">
+                <div class="oa-settings-section-title"><span class="oa-settings-icon">▣</span><div><h2>Приложение</h2><p>Установка и обновление OnikaAnime</p></div></div>
+                <div class="oa-settings-panel">
+                    <button type="button" id="oa-install-app" class="oa-settings-action" onclick="oaInstallApp()" hidden><span>＋</span><span><strong>Установить OnikaAnime</strong><small>Добавить приложение на главный экран</small></span><b>›</b></button>
+                    <button type="button" class="oa-settings-action" onclick="oaSettingsReload()"><span>↻</span><span><strong>Проверить обновления</strong><small>Перезагрузить сайт и получить актуальную версию</small></span><b>›</b></button>
+                    <div class="oa-settings-meta"><span>Версия</span><strong>Веб-приложение</strong></div>
+                    <p class="oa-settings-note">Для каталога и просмотра по-прежнему требуется подключение к интернету.</p>
+                </div>
+            </section>
+
+            <section class="oa-settings-group">
+                <div class="oa-settings-section-title"><span class="oa-settings-icon">⌑</span><div><h2>Данные и конфиденциальность</h2><p>Локальные данные этого устройства</p></div></div>
+                <div class="oa-settings-panel">
+                    <div class="oa-settings-row"><span><strong>Состояние сессии</strong><small id="oa-settings-session">Проверяем авторизацию…</small></span><span class="oa-settings-session-dot" id="oa-settings-session-dot"></span></div>
+                    <button type="button" class="oa-settings-action" onclick="oaSettingsClearCatalogCache()"><span>⌫</span><span><strong>Очистить кэш каталога</strong><small>Удалить сохранённые ответы каталога и карточек</small></span><b>›</b></button>
+                    <p class="oa-settings-note">История просмотра, прогресс серий и данные аккаунта не затрагиваются.</p>
+                </div>
+            </section>
+
+            <section class="oa-settings-group oa-settings-security">
+                <div class="oa-settings-section-title"><span class="oa-settings-icon">◇</span><div><h2>Аккаунт и безопасность</h2><p>Управление текущим входом</p></div></div>
+                <div class="oa-settings-panel">
+                    <button type="button" class="oa-settings-action oa-settings-logout" onclick="oaSettingsSignOut()"><span>⇥</span><span><strong>Выйти из аккаунта</strong><small>Завершить сессию на этом устройстве</small></span><b>›</b></button>
+                </div>
+            </section>
+            <p class="oa-settings-footer">ONIKAANIME <span>•</span> ТВОЁ АНИМЕ-ПРОСТРАНСТВО</p>
+        </main>
     </div>
 
     <div id="screen-preview" class="screen oa-preview-screen">
