@@ -1443,6 +1443,156 @@
 @media(prefers-reduced-motion:reduce) {
  #screen-watch .oa-panel,#screen-watch .oa-playback-error,.oa-stage:not(.oa-has-frame) .oa-brand strong,#watch-status.oa-status-loading::before { animation:none!important; }
 }
+
+/* Portrait-first inline player. Only the explicit fullscreen state rotates. */
+@media (orientation:portrait) and (max-width:900px) {
+    #screen-watch #watch-player-container.oa-stage {
+        inset:0;
+        width:100vw;
+        width:100dvw;
+        height:100vh;
+        height:100dvh;
+        margin:0;
+        translate:none;
+        rotate:none;
+        transform:none;
+        border-radius:0;
+    }
+    #screen-watch #watch-player-container.oa-stage > video {
+        width:100%;
+        height:100%;
+        object-fit:contain;
+    }
+    #screen-watch #watch-player-container.oa-stage:fullscreen {
+        inset:0;
+        width:100dvh;
+        height:100dvw;
+        translate:calc((100dvw - 100dvh) / 2) calc((100dvh - 100dvw) / 2);
+        rotate:90deg;
+        transform:none;
+    }
+    #screen-watch .oa-layer {
+        --edge:14px;
+        --control:clamp(38px,10vw,46px);
+    }
+    #screen-watch .oa-player-heading {
+        align-items:flex-start;
+        gap:10px;
+        padding:calc(env(safe-area-inset-top, 0px) + 14px) var(--edge) 62px;
+        background:linear-gradient(180deg,rgba(5,5,12,.9),rgba(8,7,15,.42) 68%,transparent);
+    }
+    #screen-watch .oa-title-block {
+        max-width:calc(100% - 58px);
+        padding:9px 11px;
+        border-radius:13px;
+    }
+    #watch-title {
+        font-size:clamp(15px,4.5vw,19px);
+        line-height:1.2;
+        -webkit-line-clamp:2;
+    }
+    #screen-watch .oa-meta {
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        gap:6px;
+        margin-top:6px;
+        font-size:12px;
+    }
+    #screen-watch .oa-voice {
+        padding:3px 8px;
+        font-size:11px;
+    }
+    #screen-watch .oa-player-heading > [data-control=back] {
+        --control:40px;
+        margin-top:2px;
+    }
+    #screen-watch .oa-transport {
+        gap:clamp(20px,7vw,34px);
+    }
+    #screen-watch .oa-transport .oa-icon {
+        --control:48px;
+    }
+    #screen-watch .oa-transport .oa-play {
+        --control:72px;
+    }
+    #screen-watch .oa-controls {
+        padding:22px var(--edge) calc(env(safe-area-inset-bottom, 0px) + 14px);
+        background:linear-gradient(0deg,rgba(3,3,8,.98),rgba(5,5,12,.86) 72%,transparent);
+    }
+    #screen-watch .oa-slider-row {
+        margin-bottom:8px;
+    }
+    #screen-watch .oa-seek {
+        height:25px;
+    }
+    #screen-watch .oa-seek::-webkit-slider-runnable-track,
+    #screen-watch .oa-seek::-moz-range-track {
+        height:4px;
+    }
+    #screen-watch .oa-control-row {
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        justify-content:space-between;
+        gap:5px;
+        padding:7px;
+        border-radius:15px;
+    }
+    #screen-watch .oa-control-row [data-control=play] {
+        --control:38px;
+        width:38px;
+    }
+    #screen-watch .oa-control-row .oa-icon {
+        --control:38px;
+    }
+    #screen-watch .oa-clock {
+        flex:1 1 74px;
+        min-width:70px;
+        font-size:12px;
+        text-align:center;
+        white-space:nowrap;
+    }
+    #screen-watch .oa-control-row [data-control=pip] {
+        display:none;
+    }
+    #screen-watch .oa-control-row [data-control=fullscreen] {
+        display:grid;
+    }
+    #screen-watch .oa-badge {
+        font-size:9px;
+        top:-10%;
+        right:-10%;
+    }
+    #screen-watch .oa-stage .oa-panel {
+        right:var(--edge);
+        bottom:calc(116px + env(safe-area-inset-bottom, 0px));
+        max-height:55%;
+        width:min(300px,calc(100% - var(--edge) * 2));
+    }
+    #screen-watch .oa-settings {
+        width:min(340px,calc(100% - var(--edge) * 2));
+    }
+    #screen-watch .oa-drawer-list {
+        grid-template-columns:repeat(4,minmax(0,1fr));
+    }
+    #screen-watch .oa-skip {
+        right:var(--edge);
+        bottom:145px;
+    }
+    #screen-watch .oa-playback-error {
+        width:calc(100% - 32px);
+    }
+}
+/* Keep the landscape player layout when the user explicitly enters fullscreen. */
+@media (orientation:portrait) and (max-width:900px) {
+    #screen-watch #watch-player-container.oa-stage:fullscreen {
+        width:100dvh;
+        height:100dvw;
+        translate:calc((100dvw - 100dvh) / 2) calc((100dvh - 100dvw) / 2);
+        rotate:90deg;
+    }
+}
 </style>
 
 <style id="oa-final-compact-overrides">
