@@ -6968,26 +6968,54 @@ function enableBrowserNotifications() {
         renderNotificationPanel();
     }).catch(() => showToast('Не удалось запросить разрешение'));
 }
+let oaNotificationPreviousFocus = null;
 function openHeroNotifications(event) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
     if (!oaRequireAccount()) return;
     const modal = document.getElementById('oaNotificationModal'); if (!modal) return;
+    oaNotificationPreviousFocus = document.activeElement;
     saveSiteNotifications(getSiteNotifications().map(n => ({ ...n, read: true })));
-    updateHeroNotificationCount(); renderNotificationPanel(); modal.classList.add('open'); document.body.style.overflow = 'hidden';
+    updateHeroNotificationCount(); renderNotificationPanel();
+    modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.oa-notification-close')?.focus({ preventScroll: true });
 }
 function closeHeroNotifications(event) {
     if (event && event.target !== event.currentTarget) return;
-    document.getElementById('oaNotificationModal')?.classList.remove('open'); document.body.style.overflow = '';
+    const modal = document.getElementById('oaNotificationModal');
+    if (!modal?.classList.contains('open')) return;
+    modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    oaNotificationPreviousFocus?.focus?.({ preventScroll: true });
 }
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeHeroNotifications(); });
+document.addEventListener('keydown', event => {
+    const modal = document.getElementById('oaNotificationModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeHeroNotifications(); }
+    if (event.key === 'Tab') {
+        const focusable = [...modal.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')];
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+});
 function renderNotificationPanel() {
     let modal = document.getElementById('oaNotificationModal');
     if (!modal) {
         modal = document.createElement('div'); modal.id = 'oaNotificationModal'; modal.className = 'oa-notification-modal'; modal.setAttribute('role', 'presentation'); modal.onclick = closeHeroNotifications;
-        modal.innerHTML = '<section class="oa-notification-panel" role="dialog" aria-modal="true" aria-labelledby="oaNotificationTitle"><header class="oa-notification-head"><h3 id="oaNotificationTitle">Уведомления</h3><div class="oa-notification-actions"><button type="button" onclick="enableBrowserNotifications()" aria-label="Включить системные уведомления">Включить</button><button type="button" onclick="closeHeroNotifications()" aria-label="Закрыть">✕</button></div></header><div id="oaNotificationList" class="oa-notification-list"></div><div class="oa-notification-footer">Напоминания хранятся на этом устройстве. Дату премьеры сайт проверяет, когда он открыт; уведомления при закрытом сайте требуют настройки push-сервера.</div></section>';
+        modal.setAttribute('aria-hidden', 'true');
+        modal.innerHTML = '<section class="oa-notification-panel" role="dialog" aria-modal="true" aria-labelledby="oaNotificationTitle" aria-describedby="oaNotificationDescription"><header class="oa-notification-head"><div class="oa-notification-heading"><span class="oa-notification-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><h3 id="oaNotificationTitle">Уведомления</h3><p>Напоминания и события</p></div></div><div class="oa-notification-actions"><button type="button" class="oa-notification-enable" onclick="enableBrowserNotifications()" aria-label="Включить системные уведомления">Включить</button><button type="button" class="oa-notification-close" onclick="closeHeroNotifications()" aria-label="Закрыть окно уведомлений"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header><div id="oaNotificationList" class="oa-notification-list"></div><footer class="oa-notification-footer" id="oaNotificationDescription"><span class="oa-notification-footer-icon" aria-hidden="true">i</span><p>Напоминания хранятся на этом устройстве. Дату премьеры сайт проверяет, когда он открыт. Для уведомлений при закрытом сайте потребуется настройка push-сервера.</p></footer></section>';
         document.body.appendChild(modal);
     }
     const listEl = document.getElementById('oaNotificationList'); if (!listEl) return;
+    const enableButton = modal.querySelector('.oa-notification-enable');
+    if (enableButton) {
+        const supported = 'Notification' in window;
+        enableButton.textContent = !supported ? 'Недоступно' : (Notification.permission === 'granted' ? 'Включено ✓' : 'Включить');
+        enableButton.disabled = !supported || Notification.permission === 'granted';
+        enableButton.setAttribute('aria-label', !supported ? 'Системные уведомления не поддерживаются' : (Notification.permission === 'granted' ? 'Системные уведомления включены' : 'Включить системные уведомления'));
+    }
     const notes = getSiteNotifications(), data = getUpcomingReminderData();
     const reminders = getUpcomingReminderIds().map(id => ({ id, ...(data[id] || {}) }));
     const noteHtml = notes.map(n => `<div class="oa-notification-item"><div><strong>${escapeHTML(n.title || 'Уведомление')}</strong><small>${escapeHTML(n.text || '')} · ${escapeHTML(new Date(n.createdAt || Date.now()).toLocaleDateString('ru-RU'))}</small></div></div>`).join('');
@@ -6995,7 +7023,7 @@ function renderNotificationPanel() {
         const d = r.premiere ? new Date(r.premiere) : null, label = d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('ru-RU') : 'дата уточняется';
         return `<div class="oa-notification-item"><div><strong>Напомнить о премьере</strong><small>${escapeHTML(r.title || 'Аниме')} · ${escapeHTML(label)}</small></div><button type="button" aria-label="Удалить напоминание" onclick="removeUpcomingReminder(event, '${escapeHTML(r.id)}')">Удалить</button></div>`;
     }).join('');
-    listEl.innerHTML = noteHtml || reminderHtml ? `${noteHtml}${reminderHtml}` : '<div class="oa-notification-empty">Пока уведомлений нет. Нажмите «Напомнить» на карточке аниме, чтобы добавить напоминание.</div>';
+    listEl.innerHTML = noteHtml || reminderHtml ? `${noteHtml}${reminderHtml}` : '<div class="oa-notification-empty"><span class="oa-notification-empty-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M32 9a17 17 0 0 0-17 17v9c0 5-2 9-6 13h46c-4-4-6-8-6-13v-9A17 17 0 0 0 32 9Z"/><path d="M25 54a8 8 0 0 0 14 0"/></svg></span><strong>Пока тихо</strong><span>Здесь появятся уведомления и напоминания о премьерах.</span><small>Нажми «Напомнить» на карточке аниме, чтобы ничего не пропустить.</small></div>';
 }
 
 function getUpcomingTrailerUrl(anime) {
