@@ -4085,6 +4085,8 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     const skip = find('.oa-skip');
     const menu = find('.oa-settings');
     const qualityPanel = find('.oa-quality-panel');
+    const subtitlePanel = find('.oa-subtitle-panel');
+    const subtitleList = find('#watch-subtitles');
     const rotated = matchMedia('(orientation:portrait) and (max-width:900px)');
     const axisPoint = (event, node) => {
         const rect = node.getBoundingClientRect();
@@ -4120,7 +4122,10 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     const playbackErrorMessage = find('.oa-playback-error-message');
     const retryPlaybackButton = find('[data-control="retry-playback"]');
     const alternatePlaybackButton = find('[data-control="alternate-playback"]');
-    const setStatus = text => { if (status.textContent !== text) status.textContent = text; };
+    const setStatus = text => {
+        if (status.textContent !== text) status.textContent = text;
+        status.classList.toggle('oa-status-loading', /^(Загружаю видео|Буферизация)/i.test(String(text || '')));
+    };
     function clearPlaybackError() {
         playbackError.hidden = true;
         playbackErrorMessage.textContent = '';
@@ -4303,7 +4308,9 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             const button = document.createElement('button');
             button.type = 'button';
             button.disabled = !item.streams.length;
-            button.textContent = `${progress[oaEpisodeKey(anime,release,item.ordinal)]?.done ? '✓ ' : ''}Серия ${item.ordinal}`;
+            const completed = Boolean(progress[oaEpisodeKey(anime,release,item.ordinal)]?.done);
+            button.textContent = `${completed ? '✓ ' : ''}${item.ordinal}`;
+            button.classList.toggle('oa-episode-done',completed);
             if (String(item.ordinal) === String(ordinal)) button.setAttribute('aria-current','true');
             button.onclick = () => { if (String(item.ordinal) !== String(ordinal)) openAniLibertyPlayer(item.streams,item.ordinal,item.item,!video.paused); };
             list.append(button);
@@ -4405,7 +4412,76 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         positionQualityPanel();
         reveal();
     }
+    function subtitleOptions() {
+        const hlsTracks = hls?.subtitleTracks || [];
+        if (hlsTracks.length) return hlsTracks.map((track,index) => ({
+            type:'hls', index, label:track.name || track.lang || `Субтитры ${index+1}`
+        }));
+        return [...(video.textTracks || [])].map((track,index) => ({
+            type:'native', index, label:track.label || track.language || `Субтитры ${index+1}`
+        }));
+    }
+    function renderSubtitles() {
+        const button = control('subtitles');
+        const tracks = subtitleOptions();
+        button.hidden = tracks.length === 0;
+        if (!tracks.length) {
+            subtitlePanel.hidden = true;
+            button.setAttribute('aria-expanded','false');
+            return;
+        }
+        const activeHls = hls?.subtitleTrack ?? -1;
+        const nativeTracks = [...(video.textTracks || [])];
+        const activeNative = nativeTracks.findIndex(track => track.mode === 'showing');
+        const active = hls?.subtitleTracks?.length ? activeHls : activeNative;
+        const options = [{type:'off',index:-1,label:'Выключены'},...tracks];
+        subtitleList.replaceChildren(...options.map(option => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.textContent = option.label;
+            item.dataset.subtitleType = option.type;
+            item.dataset.subtitleIndex = String(option.index);
+            item.setAttribute('aria-pressed',String(option.index === active && option.type !== 'off'));
+            if (option.type === 'off') item.setAttribute('aria-pressed',String(active < 0));
+            return item;
+        }));
+    }
+    function toggleSubtitles(force) {
+        const open = force ?? subtitlePanel.hidden;
+        if (open) { toggleMenu(false); toggleQuality(false); setDrawer(''); }
+        subtitlePanel.hidden = !open;
+        control('subtitles').setAttribute('aria-expanded',String(open));
+        reveal();
+    }
+    function chooseSubtitle(type,index) {
+        if (type === 'hls' || hls?.subtitleTracks?.length) {
+            if (hls) hls.subtitleTrack = type === 'off' ? -1 : index;
+        } else {
+            for (const [trackIndex,track] of [...(video.textTracks || [])].entries()) {
+                track.mode = type !== 'off' && trackIndex === index ? 'showing' : 'disabled';
+            }
+        }
+        renderSubtitles();
+        toggleSubtitles(false);
+        control('subtitles').focus({preventScroll:true});
+        reveal();
+    }
+
     on(window,'resize',positionQualityPanel);
+    on(control('fullscreen'),'click',fullScreen);
+    on(document,'fullscreenchange',() => {
+        const active = document.fullscreenElement === stage;
+        control('fullscreen').setAttribute('aria-label',active ? 'Выйти из полноэкранного режима' : 'На весь экран');
+        reveal();
+    });
+    on(control('subtitles'),'click',() => toggleSubtitles());
+    on(subtitleList,'click',event => {
+        const option = event.target.closest('button[data-subtitle-type]');
+        if (option) chooseSubtitle(option.dataset.subtitleType,Number(option.dataset.subtitleIndex));
+    });
+    on(video.textTracks,'addtrack',renderSubtitles);
+    on(video.textTracks,'removetrack',renderSubtitles);
+    on(video.textTracks,'change',renderSubtitles);
     async function fullScreen() {
         if (document.fullscreenElement === stage) { await document.exitFullscreen().catch(() => {}); return; }
         if (stage.requestFullscreen) {
@@ -4536,7 +4612,13 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             previewVideo.addEventListener('error',failure,{once:true});
             if (isHls(source) && canHls()) {
                 const instance = previewHls = new window.Hls({autoStartLoad:false,maxBufferLength:4,backBufferLength:0,startLevel:0,enableWorker:true});
-                instance.on(window.Hls.Events.MANIFEST_PARSED,() => {
+                if (window.Hls.Events.SUBTITLE_TRACKS_UPDATED) instance.on(window.Hls.Events.SUBTITLE_TRACKS_UPDATED,() => {
+                if (hls === instance && epoch === streamEpoch && !disposed) renderSubtitles();
+            });
+            if (window.Hls.Events.SUBTITLE_TRACK_SWITCH) instance.on(window.Hls.Events.SUBTITLE_TRACK_SWITCH,() => {
+                if (hls === instance && epoch === streamEpoch && !disposed) renderSubtitles();
+            });
+            instance.on(window.Hls.Events.MANIFEST_PARSED,() => {
                     if (generation !== previewGeneration) return;
                     if (instance.levels.length > 1) instance.loadLevel = 0;
                     instance.startLoad(previewTarget);
@@ -4645,6 +4727,10 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         video.removeAttribute('src'); video.load();
         sourceIndex = index;
         activeQuality = `source:${index}`;
+        subtitlePanel.hidden = true;
+        control('subtitles').setAttribute('aria-expanded','false');
+        control('subtitles').hidden = true;
+        subtitleList.replaceChildren();
         clearPlaybackError();
         setStatus('Загружаю видео…');
         renderQuality();
@@ -4654,6 +4740,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             if (duration() && wantedPosition > 0) seek(Math.min(wantedPosition,Math.max(0,duration()-.25)));
             updateProgress();
             if (startPlaying && video.paused) play();
+            renderSubtitles();
         },{once:true});
         listen('canplay',() => { clearPlaybackError(); if (video.paused) setStatus('Видео загружено.'); },{once:true});
         listen('error',() => {
@@ -4713,6 +4800,12 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             instance.attachMedia(video); instance.loadSource(source.url);
         } else video.src = source.url;
     }
+    on(control('quality'),'click',event => {
+        toggleQuality();
+        if (!qualityPanel.hidden && event.detail === 0) {
+            (quality.querySelector('[aria-pressed=true]') || quality.querySelector('button'))?.focus();
+        }
+    });
     on(quality,'click',event => {
         const button = event.target.closest('button[data-quality]');
         if (!button) return;
@@ -4771,12 +4864,6 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
             announce(delta < 0 ? '−10 сек.' : '+10 сек.');
         });
     }
-    on(control('quality'),'click',event => {
-        toggleQuality();
-        if (!qualityPanel.hidden && event.detail === 0) {
-            (quality.querySelector('[aria-pressed=true]') || quality.querySelector('button'))?.focus();
-        }
-    });
     on(document,'fullscreenchange',positionQualityPanel);
     on(video,'loadeddata',() => stage.classList.add('oa-has-frame'));
     on(control('mute'),'click',() => {
@@ -4975,9 +5062,10 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     });
     on(document,'keydown',event => {
         const key = event.key.toLowerCase();
-        if (key === 'escape' && (!menu.hidden || !qualityPanel.hidden || openDrawer)) {
+        if (key === 'escape' && (!menu.hidden || !qualityPanel.hidden || !subtitlePanel.hidden || openDrawer)) {
             if (!menu.hidden) { toggleMenu(false); control('menu').focus(); }
             else if (!qualityPanel.hidden) { toggleQuality(false); control('quality').focus(); }
+            else if (!subtitlePanel.hidden) { toggleSubtitles(false); control('subtitles').focus(); }
             else { setDrawer(''); episodeButton.focus(); }
             reveal();
             return;
