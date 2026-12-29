@@ -3269,6 +3269,18 @@ body.oa-detail-lightbox-open { overflow:hidden; }
         </main>
     </div>
 
+    <div id="oa-password-recovery-modal" class="oa-password-recovery-modal" hidden>
+        <form class="oa-password-recovery-card" onsubmit="oaSettingsSubmitNewPassword(event)">
+            <button type="button" class="oa-password-recovery-close" onclick="oaSettingsClosePasswordRecovery()" aria-label="Закрыть">×</button>
+            <span class="oa-settings-overline">ONIKAANIME · БЕЗОПАСНОСТЬ</span>
+            <h2>Новый пароль</h2>
+            <p>Придумайте новый пароль для своего аккаунта.</p>
+            <label>Новый пароль<input id="oa-recovery-password" type="password" minlength="6" autocomplete="new-password" required></label>
+            <label>Повторите пароль<input id="oa-recovery-password-confirm" type="password" minlength="6" autocomplete="new-password" required></label>
+            <button id="oa-recovery-submit" type="submit">Сохранить пароль</button>
+        </form>
+    </div>
+
     <div id="screen-preview" class="screen oa-preview-screen">
     <header class="oa-preview-header">
         <div><span class="oa-preview-kicker">ONIKAANIME · ПРИМЕРКА</span><h1>Предпросмотр образа</h1><p>Посмотри, как предмет будет выглядеть в твоём профиле.</p></div>
@@ -4293,6 +4305,30 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 @keyframes oaSettingsEnter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 @media(prefers-reduced-motion:reduce) { .oa-settings-account,.oa-settings-group { animation:none; } .oa-settings-switch,.oa-settings-switch::after,.oa-settings-close { transition:none; } }
 @media(max-width:420px) { .oa-settings-header { padding:24px 18px 19px; } .oa-settings-content { padding-inline:14px; } .oa-settings-account { padding:15px 13px; gap:11px; } .oa-settings-avatar { width:52px; height:52px; flex-basis:52px; border-radius:17px; } .oa-settings-account-info h2 { font-size:15px; } .oa-settings-row { padding-inline:12px; } }
+
+/* Settings refinements and account recovery */
+.oa-settings-close { flex-basis:40px; width:40px; height:40px; }
+.oa-settings-close svg { width:18px; height:18px; }
+.oa-settings-icon svg,.oa-settings-action>span:first-child svg { width:20px; height:20px; display:block; }
+.oa-settings-action>span:first-child { flex:0 0 36px; width:36px; height:36px; }
+.oa-settings-profile-edit { margin-top:-15px; margin-bottom:25px; }
+.oa-settings-profile-edit .oa-settings-action { cursor:pointer; }
+.oa-settings-profile-edit input[type=file] { display:none; }
+.oa-settings-logout { color:#ff7caa; }
+.oa-settings-logout>span:first-child { color:#ff7ca9; }
+.oa-settings-logout>span:first-child svg { width:21px; height:21px; }
+.oa-password-recovery-modal { position:fixed; inset:0; z-index:10050; display:grid; place-items:center; padding:22px; background:#05040bd9; backdrop-filter:blur(12px); }
+.oa-password-recovery-modal[hidden] { display:none; }
+.oa-password-recovery-card { position:relative; width:min(100%,420px); padding:28px 22px 22px; border:1px solid #a58af744; border-radius:24px; background:linear-gradient(145deg,#1b1828,#100e18); box-shadow:0 24px 80px #000b; animation:oaSettingsEnter .3s ease both; }
+.oa-password-recovery-close { position:absolute; top:12px; right:12px; width:34px; height:34px; border:1px solid #ffffff20; border-radius:50%; background:#ffffff0b; color:#fff; font-size:23px; cursor:pointer; }
+.oa-password-recovery-card h2 { margin:10px 0 6px; color:#f6f2ff; font-size:23px; }
+.oa-password-recovery-card p { margin:0 0 18px; color:#a29bb2; font-size:12px; line-height:1.5; }
+.oa-password-recovery-card label { display:flex; flex-direction:column; gap:7px; margin:13px 0; color:#d9d2e8; font-size:12px; font-weight:700; }
+.oa-password-recovery-card input { width:100%; min-height:46px; padding:0 13px; border:1px solid #ffffff20; border-radius:12px; outline:none; background:#090811; color:#fff; font:inherit; }
+.oa-password-recovery-card input:focus { border-color:#a58af7; box-shadow:0 0 0 3px #8e70e522; }
+.oa-password-recovery-card button[type=submit] { width:100%; min-height:48px; margin-top:10px; border:1px solid #b39aff55; border-radius:13px; background:linear-gradient(110deg,#634bc4,#805bcf); color:#fff; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.oa-password-recovery-card button[type=submit]:disabled { opacity:.65; }
+@media(prefers-reduced-motion:reduce) { .oa-password-recovery-card { animation:none; } }
 </style>
 </body>
 </html>
