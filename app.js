@@ -5258,17 +5258,14 @@ function oaTrailerPlayerUrl(video) {
         if (url.protocol === 'http:') url.protocol = 'https:';
         if (url.protocol !== 'https:') return '';
         const host = url.hostname.toLowerCase();
-        const allowed = ['youtube.com','youtube-nocookie.com','youtu.be','rutube.ru','vk.com','vimeo.com','dailymotion.com'];
-        if (!allowed.some(domain => host === domain || host.endsWith(`.${domain}`))) return '';
-        if (host === 'youtu.be' || host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
-            const id = host === 'youtu.be' ? url.pathname.split('/').filter(Boolean)[0] : (url.searchParams.get('v') || url.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]);
-            if (id) return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
-        }
-        if (host.endsWith('rutube.ru')) {
-            const id = url.pathname.match(/\/video\/([^/?]+)/)?.[1];
-            if (id) return `https://rutube.ru/play/embed/${encodeURIComponent(id)}`;
-        }
-        return url.href;
+        const isYouTube = host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com')
+            || host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com');
+        if (!isYouTube) return '';
+        const id = host === 'youtu.be'
+            ? url.pathname.split('/').filter(Boolean)[0]
+            : (url.searchParams.get('v') || url.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]);
+        if (!id || !/^[\w-]{6,}$/.test(id)) return '';
+        return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
     } catch (_) { return ''; }
 }
 async function oaLoadDetailTrailer(anime, container, request, signal) {
@@ -5279,13 +5276,14 @@ async function oaLoadDetailTrailer(anime, container, request, signal) {
         if (signal?.aborted || container.oaDetailRequest !== request) return;
         const rows = Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : [];
         const trailer = rows.find(row => String(row?.kind || '').toLowerCase() === 'pv' && oaTrailerPlayerUrl(row))
-            || rows.find(row => /трейлер|trailer/i.test(String(row?.name || '')) && oaTrailerPlayerUrl(row));
+            || rows.find(row => /трейлер|trailer/i.test(String(row?.name || '')) && oaTrailerPlayerUrl(row))
+            || rows.find(row => oaTrailerPlayerUrl(row));
         if (!trailer) {
             const content = container.querySelector('#oa-detail-trailer .oa-detail-trailer-content');
             if (content) {
                 const note = document.createElement('p');
                 note.className = 'oa-detail-trailer-unavailable';
-                note.textContent = 'Трейлер для этого аниме пока не найден в Shikimori.';
+                note.textContent = 'YouTube-трейлер для этого аниме пока не найден.';
                 content.replaceChildren(note);
             }
             return;
