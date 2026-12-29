@@ -4229,6 +4229,62 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 #screen-friends #search-result-container .friend-card .friend-avatar{width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:14px!important}
 #screen-friends #search-result-container .friend-card .friend-info{flex:1;min-width:0}
 #screen-friends #search-result-container .friend-card button{min-height:35px!important;padding:0 12px!important;border:1px solid rgba(170,151,255,.25)!important;border-radius:10px!important;background:rgba(107,88,225,.85)!important;color:#fff!important;font-size:11px!important;font-weight:800!important}
+
+/* OnikaAnime settings control center */
+.oa-settings-screen { background:var(--bg); min-height:100%; padding-bottom:40px; }
+.oa-settings-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:28px 22px 22px; }
+.oa-settings-kicker { color:#a997e8; font-size:9px; font-weight:850; letter-spacing:2.2px; }
+.oa-settings-header h1 { margin:7px 0 3px; color:#f7f4ff; font-size:clamp(28px,7vw,36px); font-weight:850; letter-spacing:-1px; }
+.oa-settings-header p { margin:0; color:#9691a8; font-size:12px; }
+.oa-settings-close { flex:0 0 48px; width:48px; height:48px; display:grid; place-items:center; border:1px solid #ffffff20; border-radius:50%; background:#ffffff0b; color:#fff; cursor:pointer; transition:background .2s,transform .2s; }
+.oa-settings-close svg { width:21px; height:21px; }
+.oa-settings-close:active { transform:scale(.94); background:#ffffff18; }
+.oa-settings-content { width:min(100%,760px); margin:0 auto; padding:0 18px 34px; }
+.oa-settings-account { position:relative; display:flex; align-items:center; gap:14px; padding:18px; margin-bottom:28px; overflow:hidden; border:1px solid #9c83e934; border-radius:22px; background:radial-gradient(ellipse at 0% 0%,#7255c52b,transparent 58%),linear-gradient(145deg,#191724,#100e19); box-shadow:0 14px 36px #0004,inset 0 1px #ffffff0d; animation:oaSettingsEnter .45s ease both; }
+.oa-settings-avatar { flex:0 0 58px; width:58px; height:58px; display:grid; place-items:center; overflow:hidden; border:2px solid #a68be977; border-radius:19px; background:linear-gradient(145deg,#7257c9,#39265e); color:#fff; font-size:24px; font-weight:800; box-shadow:0 0 22px #7656d433; }
+.oa-settings-avatar img { width:100%; height:100%; object-fit:cover; }
+.oa-settings-account-info { min-width:0; flex:1; }
+.oa-settings-overline { color:#a997e8; font-size:9px; font-weight:800; letter-spacing:1.8px; }
+.oa-settings-account-info h2 { overflow:hidden; margin:4px 0 3px; color:#f5f1ff; font-size:17px; text-overflow:ellipsis; white-space:nowrap; }
+.oa-settings-account-info p { overflow:hidden; margin:0; color:#928ca3; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.oa-settings-level { align-self:flex-start; padding:6px 9px; border:1px solid #b39aff44; border-radius:999px; background:#7559c522; color:#c9b9ff; font-size:10px; font-weight:800; white-space:nowrap; }
+.oa-settings-group { margin:0 0 25px; animation:oaSettingsEnter .48s ease both; }
+.oa-settings-group:nth-of-type(3) { animation-delay:.04s; } .oa-settings-group:nth-of-type(4) { animation-delay:.08s; } .oa-settings-group:nth-of-type(5) { animation-delay:.12s; }
+.oa-settings-section-title { display:flex; align-items:center; gap:12px; margin:0 3px 12px; }
+.oa-settings-icon { flex:0 0 38px; width:38px; height:38px; display:grid; place-items:center; border:1px solid #a58af733; border-radius:13px; background:linear-gradient(145deg,#6e50bd30,#30204766); color:#c3adff; font-size:19px; }
+.oa-settings-section-title h2 { margin:0; color:#f2effa; font-size:16px; font-weight:800; }
+.oa-settings-section-title p { margin:3px 0 0; color:#89849a; font-size:10px; }
+.oa-settings-panel { overflow:hidden; border:1px solid #ffffff13; border-radius:19px; background:linear-gradient(145deg,#171520ed,#100e18ed); box-shadow:0 12px 30px #0003,inset 0 1px #ffffff08; }
+.oa-settings-row { min-height:62px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 15px; border-bottom:1px solid #ffffff0d; cursor:pointer; }
+.oa-settings-row:last-child { border-bottom:0; }
+.oa-settings-row>span:first-child { min-width:0; display:flex; flex-direction:column; gap:4px; }
+.oa-settings-row strong,.oa-settings-action strong { color:#eae6f5; font-size:12px; font-weight:700; }
+.oa-settings-row small,.oa-settings-action small { color:#89849a; font-size:10px; line-height:1.35; }
+.oa-settings-switch { appearance:none; flex:0 0 42px; width:42px; height:24px; position:relative; border:1px solid #ffffff2a; border-radius:999px; background:#383443; cursor:pointer; transition:background .2s,border-color .2s; }
+.oa-settings-switch::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#b9b4c6; box-shadow:0 1px 4px #0008; transition:transform .22s cubic-bezier(.2,.8,.2,1),background .2s; }
+.oa-settings-switch:checked { border-color:#9c80f4; background:linear-gradient(90deg,#654bc1,#9069db); }
+.oa-settings-switch:checked::after { transform:translateX(18px); background:#fff; }
+.oa-settings-switch:focus-visible,.oa-settings-select:focus-visible,.oa-settings-range:focus-visible,.oa-settings-action:focus-visible { outline:2px solid #bda8ff; outline-offset:3px; }
+.oa-settings-row-control { cursor:default; }
+.oa-settings-select { min-width:82px; padding:8px 10px; border:1px solid #ffffff20; border-radius:10px; background:#242131; color:#eee9ff; font:700 12px inherit; }
+.oa-settings-range { width:112px; accent-color:#9575e8; }
+.oa-settings-action { width:100%; min-height:62px; display:flex; align-items:center; gap:13px; padding:12px 15px; border:0; border-bottom:1px solid #ffffff0d; background:transparent; color:#c2b0ff; text-align:left; cursor:pointer; transition:background .18s; }
+.oa-settings-action:last-child { border-bottom:0; }
+.oa-settings-action:active { background:#ffffff0a; }
+.oa-settings-action>span:first-child { flex:0 0 34px; width:34px; height:34px; display:grid; place-items:center; border:1px solid #a58af72e; border-radius:11px; background:#7758c51c; color:#c2adff; font-size:20px; }
+.oa-settings-action>span:nth-child(2) { min-width:0; flex:1; display:flex; flex-direction:column; gap:4px; }
+.oa-settings-action>b { color:#79738a; font-size:22px; font-weight:400; }
+.oa-settings-meta { display:flex; justify-content:space-between; gap:10px; padding:13px 15px 5px; color:#89849a; font-size:11px; }
+.oa-settings-meta strong { color:#d5cde8; font-size:11px; }
+.oa-settings-note { margin:4px 15px 13px; color:#777286; font-size:10px; line-height:1.5; }
+.oa-settings-session-dot { flex:0 0 9px; width:9px; height:9px; border-radius:50%; background:#55c98b; box-shadow:0 0 12px #55c98b77; }
+.oa-settings-logout { color:#ff7caa; }
+.oa-settings-logout>span:first-child { border-color:#ff6b9b33; background:#ff477c16; color:#ff7ca9; }
+.oa-settings-footer { margin:30px 0 0; color:#6f697f; font-size:9px; font-weight:800; letter-spacing:2px; text-align:center; }
+.oa-settings-footer span { color:#a58af7; padding:0 5px; }
+@keyframes oaSettingsEnter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .oa-settings-account,.oa-settings-group { animation:none; } .oa-settings-switch,.oa-settings-switch::after,.oa-settings-close { transition:none; } }
+@media(max-width:420px) { .oa-settings-header { padding:24px 18px 19px; } .oa-settings-content { padding-inline:14px; } .oa-settings-account { padding:15px 13px; gap:11px; } .oa-settings-avatar { width:52px; height:52px; flex-basis:52px; border-radius:17px; } .oa-settings-account-info h2 { font-size:15px; } .oa-settings-row { padding-inline:12px; } }
 </style>
 </body>
 </html>
