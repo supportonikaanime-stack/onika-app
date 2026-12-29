@@ -2559,6 +2559,63 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 #screen-level .oa-level-stat-icon:first-child svg use[href="#oa-play"]{fill:currentColor;stroke:none}
 </style>
 
+<style id="oa-history-redesign">
+#screen-history.oa-history-screen{padding:14px 14px calc(112px + env(safe-area-inset-bottom))!important;max-width:760px;margin:0 auto;color:#f5f2ff}
+.oa-history-back{min-height:40px;padding:0 5px;border:0;background:transparent;color:#b9a5ff;font:700 14px inherit;cursor:pointer}
+.oa-history-hero{position:relative;margin:18px 0 17px;padding:23px 20px 21px;overflow:hidden;border:1px solid #a68ae52c;border-radius:22px;background:radial-gradient(ellipse at 85% 0%,#7956bb35,transparent 52%),linear-gradient(135deg,#211b35ed,#11101beb);box-shadow:0 14px 38px #0003}
+.oa-history-hero:after{content:"";position:absolute;width:135px;height:135px;right:-42px;bottom:-75px;border:1px solid #b39aff35;border-radius:50%;box-shadow:0 0 0 17px #b39aff08,0 0 0 35px #b39aff05}
+.oa-history-kicker{color:#aa96ee;font-size:9px;font-weight:850;letter-spacing:2px}
+.oa-history-hero h1{margin:8px 0 5px;font-size:clamp(27px,7vw,37px);line-height:1.12;letter-spacing:-.7px}
+.oa-history-hero p{margin:0;color:#bdb5d2;font-size:13px}
+.oa-history-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 11px}
+.oa-history-stats article{min-width:0;padding:12px 9px;border:1px solid #a28be52b;border-radius:14px;background:linear-gradient(145deg,#211d32e8,#151421ed);display:flex;flex-direction:column;gap:3px}
+.oa-history-stats article span{color:#aaa2c3;font-size:10px}
+.oa-history-stats article strong{color:#f4efff;font-size:clamp(17px,4.7vw,23px);line-height:1.1;overflow-wrap:anywhere}
+.oa-history-stats article small{color:#77718d;font-size:9px}
+.oa-history-activity-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin-bottom:15px;border:1px solid #a28be526;border-radius:15px;background:#171522d9}
+.oa-history-activity-card>div:first-child{display:grid;gap:3px;flex-shrink:0}
+.oa-history-activity-card strong{font-size:13px}.oa-history-activity-card span{font-size:10px;color:#928ba8}
+.oa-history-activity{display:flex;align-items:flex-end;justify-content:flex-end;gap:clamp(5px,2vw,11px);flex:1}
+.oa-history-day{display:grid;justify-items:center;gap:5px;min-width:16px}
+.oa-history-day i{display:block;width:clamp(13px,3.8vw,20px);height:27px;border-radius:6px;background:linear-gradient(180deg,#302b46,#242033);position:relative;overflow:hidden}
+.oa-history-day i:after{content:"";position:absolute;inset:auto 0 0;height:calc(100% * var(--activity-level,0));background:linear-gradient(0deg,#7654c8,#b59aff);border-radius:5px}
+.oa-history-day.has-activity i{box-shadow:0 0 12px #9a77ed35}
+.oa-history-day span{font-size:9px;color:#89829e}
+.oa-history-controls{padding:12px;margin-bottom:12px;border:1px solid #ffffff12;border-radius:16px;background:#15131fdb}
+.oa-history-search{height:43px;display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid #39334e;border-radius:12px;background:#0f0e18;color:#bba8f6}
+.oa-history-search>span{font-size:22px;line-height:1}
+.oa-history-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f4f0ff;font:inherit;font-size:13px}
+.oa-history-search input::placeholder{color:#777187}
+.oa-history-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.oa-history-filter-row label{display:grid;gap:5px;color:#8f88a4;font-size:10px}
+.oa-history-filter-row select{width:100%;min-height:38px;padding:0 9px;border:1px solid #343047;border-radius:10px;background:#1a1725;color:#e9e3fa;font:inherit;font-size:11px}
+.oa-history-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.oa-history-tabs::-webkit-scrollbar{display:none}
+.oa-history-tabs button{flex:1 0 auto;min-height:39px;padding:0 12px;border:1px solid #332d48;border-radius:11px;background:#171521;color:#aaa2bc;font:700 11px inherit;cursor:pointer}
+.oa-history-tabs button.is-active{border-color:#8065c8;background:linear-gradient(135deg,#493477,#30234d);color:#fff;box-shadow:0 5px 16px #6747a52b}
+.oa-history-tabs button span{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:3px;padding:0 4px;border-radius:7px;background:#ffffff18;font-size:9px}
+.oa-history-player-section,.oa-history-completed-section{margin:8px 0 18px}
+.oa-history-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.oa-history-section-heading h2{margin:0;color:#f3efff;font-size:19px;line-height:1.2}
+.oa-history-section-heading p{margin:4px 0 0;color:#8e879f;font-size:11px}
+.oa-history-section-heading>span{display:grid;place-items:center;width:34px;height:34px;border:1px solid #8065b64a;border-radius:11px;background:#30234a;color:#c5aaff;font-size:13px}
+.oa-history-progress-list{display:grid;gap:8px}
+.oa-history-progress-card{display:grid;gap:6px;width:100%;padding:13px 14px;text-align:left;border:1px solid #51416f;border-radius:15px;background:linear-gradient(115deg,#211c32,#171521);color:#f0ebff;font:inherit;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+.oa-history-progress-card:active{transform:scale(.99)}
+.oa-history-progress-card strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.oa-history-progress-card span{color:#b4a8d5;font-size:11px}
+.oa-history-progress-card progress{appearance:none;width:100%;height:5px;margin-top:3px;border:0;border-radius:99px;overflow:hidden;background:#37334b;color:#a78af2}
+.oa-history-progress-card progress::-webkit-progress-bar{background:#37334b}.oa-history-progress-card progress::-webkit-progress-value{background:linear-gradient(90deg,#7654c8,#b59aff);border-radius:99px}.oa-history-progress-card progress::-moz-progress-bar{background:#9876e8}
+.oa-history-inline-empty{padding:20px 13px;border:1px dashed #39334d;border-radius:14px;background:#15131edb;color:#9e97b0;text-align:center;font-size:12px}
+#screen-history #history-grid{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#screen-history #history-grid .catalog-card[hidden]{display:none!important}
+#screen-history #history-grid .catalog-card{min-width:0;border:1px solid #ffffff19;border-radius:14px;overflow:hidden;background:#171521;box-shadow:0 8px 22px #0002}
+#screen-history #history-grid .catalog-card-img{aspect-ratio:3/4;object-fit:cover}
+#screen-history #history-grid .oa-history-message{grid-column:1/-1}
+@media(min-width:620px){#screen-history #history-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.oa-history-stats{gap:5px}.oa-history-stats article{padding:10px 6px}.oa-history-stats article span{font-size:9px}.oa-history-stats article small{font-size:8px}.oa-history-activity-card{padding:11px 10px}.oa-history-activity-card>div:first-child span{max-width:72px}}
+@media(prefers-reduced-motion:reduce){.oa-history-progress-card{transition:none}}
+</style>
 </head>
 <body>
 
@@ -2807,12 +2864,41 @@ body.oa-detail-lightbox-open { overflow:hidden; }
         <button type="button" id="oa-collection-more" onclick="loadOaCollection()" hidden>Показать ещё</button>
     </div>
 
-    <div id="screen-history" class="screen" aria-labelledby="oa-history-title">
-        <button type="button" id="oa-history-back" onclick="goBackFromOaHistory()">← В профиль</button>
-        <h1 id="oa-history-title">История просмотров</h1>
-        <section id="oa-player-history" aria-label="Просмотры в OnikaPlayer" hidden></section>
-        <section aria-labelledby="oa-account-history-title">
-            <h2 id="oa-account-history-title">Список просмотренного</h2>
+    <div id="screen-history" class="screen oa-history-screen" aria-labelledby="oa-history-title">
+        <button type="button" id="oa-history-back" class="oa-history-back" onclick="goBackFromOaHistory()">← В профиль</button>
+        <header class="oa-history-hero">
+            <span class="oa-history-kicker">ONIKAANIME · ТВОЯ КОЛЛЕКЦИЯ</span>
+            <h1 id="oa-history-title">История просмотров</h1>
+            <p>Твой личный след в мире аниме</p>
+        </header>
+        <section class="oa-history-stats" aria-label="Статистика просмотров">
+            <article><span>Аниме</span><strong id="oa-history-stat-anime">0</strong><small>в истории</small></article>
+            <article><span>Серии</span><strong id="oa-history-stat-episodes">0</strong><small>сохранено</small></article>
+            <article><span>Время</span><strong id="oa-history-stat-hours">0 мин</strong><small>по таймкодам</small></article>
+            <article><span>Активность</span><strong id="oa-history-stat-days">0</strong><small>дней за 30 дней</small></article>
+        </section>
+        <section class="oa-history-activity-card" aria-label="Активность за последние семь дней">
+            <div><strong>Твоя неделя</strong><span>Активность просмотров</span></div>
+            <div id="oa-history-activity" class="oa-history-activity"></div>
+        </section>
+        <section class="oa-history-controls" aria-label="Поиск и фильтры истории">
+            <label class="oa-history-search"><span aria-hidden="true">⌕</span><input id="oa-history-search" type="search" placeholder="Найти аниме в истории…" autocomplete="off" oninput="oaHistorySetFilter('search',this.value)" aria-label="Поиск по истории"></label>
+            <div class="oa-history-filter-row">
+                <label><span>Период</span><select aria-label="Период истории" onchange="oaHistorySetFilter('period',this.value)"><option value="all">Всё время</option><option value="7">7 дней</option><option value="30">30 дней</option></select></label>
+                <label><span>Сортировка</span><select aria-label="Сортировка истории" onchange="oaHistorySetFilter('sort',this.value)"><option value="recent">Сначала новые</option><option value="title">По названию</option></select></label>
+            </div>
+        </section>
+        <nav class="oa-history-tabs" aria-label="Разделы истории">
+            <button type="button" data-history-view="recent" aria-pressed="true" class="is-active" onclick="oaHistorySetView('recent')">Недавние</button>
+            <button type="button" data-history-view="watching" aria-pressed="false" onclick="oaHistorySetView('watching')">В процессе</button>
+            <button type="button" data-history-view="completed" aria-pressed="false" onclick="oaHistorySetView('completed')">Завершённые <span id="oa-history-completed-count">0</span></button>
+        </nav>
+        <section id="oa-player-history" class="oa-history-player-section" aria-label="Просмотры в OnikaPlayer">
+            <div class="oa-history-section-heading"><div><h2>Продолжить просмотр</h2><p>Возвращайся к сохранённому моменту</p></div><span>▶</span></div>
+            <div id="oa-player-history-list" class="oa-history-progress-list"></div>
+        </section>
+        <section data-history-completed-section aria-labelledby="oa-account-history-title" class="oa-history-completed-section">
+            <div class="oa-history-section-heading"><div><h2 id="oa-account-history-title">Список просмотренного</h2><p>Тайтлы со статусом «Просмотрено»</p></div></div>
             <div class="grid-catalog" id="history-grid" tabindex="-1"></div>
         </section>
     </div>
