@@ -5579,8 +5579,6 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 <img src="${escapeHTML(url)}" alt="Кадр ${index + 1}" loading="lazy" decoding="async" onerror="this.parentElement.hidden=true">
             </button>`).join('');
 
-        const trailerBtnHtml = '<button type="button" id="oa-detail-trailer-button" class="oa-detail-trailer-action">▶ Смотреть трейлер</button>';
-
         const statusLabel = DETAIL_STATUS_LABELS.get(String(anime.status).trim().toLowerCase());
         const isUpcoming = statusLabel === 'Анонс';
         const watchBtnHtml = isUpcoming
@@ -5621,7 +5619,6 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                     <button type="button" class="oa-detail-save${isFaved ? ' is-favorite' : ''}" data-anime-id="${escapeHTML(anime.id)}" onclick="openStatusModal('${escapeHTML(anime.id)}', this)" aria-haspopup="dialog">
                         <svg aria-hidden="true"><use href="#oa-bookmark"></use></svg><span>${isFaved ? 'В избранном' : 'В список'}</span>
                     </button>
-                    ${trailerBtnHtml}
                 </div>
                 <div class="oa-detail-tags">
                     ${(anime.genres || []).map(g => `<span class="oa-detail-genre"><span aria-hidden="true">#</span>${escapeHTML(g)}</span>`).join('')}
@@ -5694,15 +5691,6 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
         void oaFillDetailEpisodes(anime, container.querySelector('.oa-detail-episodes'));
         void oaLoadDetailMetadata(anime,container,request,detailController.signal)
             .catch(error => { if (error?.name !== 'AbortError') console.warn('Detail metadata unavailable:',error); });
-        const trailerButton = container.querySelector('#oa-detail-trailer-button');
-        trailerButton?.addEventListener('click',() => {
-            if (detailController.signal.aborted || container.oaDetailRequest !== request) return;
-            const trailerSection = container.querySelector('#oa-detail-trailer');
-            if (!trailerSection) return;
-            trailerSection.hidden = false;
-            trailerSection.scrollIntoView({behavior:'smooth',block:'center'});
-            container.querySelector('.oa-detail-trailer-preview')?.click();
-        });
         void oaLoadDetailTrailer(anime,container,request,detailController.signal);
         void oaLoadDetailRecommendations(anime, container, request, recommendationsController)
             .catch(error => console.warn('Detail recommendations unavailable:', error));
