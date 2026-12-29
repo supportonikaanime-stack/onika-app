@@ -4960,7 +4960,7 @@ function oaSettingsClearCatalogCache() {
             const key = sessionStorage.key(i);
             if (key && key.startsWith('onika:api-cache:posters-v2:')) { sessionStorage.removeItem(key); removed++; }
         }
-        if (window.API?._cache instanceof Map) window.API._cache.clear();
+        if (typeof API !== 'undefined' && API._cache instanceof Map) API._cache.clear();
         showToast(removed ? 'Кэш каталога очищен' : 'Локальный кэш уже пуст');
     } catch (error) {
         console.warn('Не удалось очистить кэш каталога:',error);
