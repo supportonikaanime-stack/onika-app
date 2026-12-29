@@ -5303,10 +5303,13 @@ async function oaLoadDetailTrailer(anime, container, request, signal) {
         play.className = 'oa-detail-trailer-play';
         play.setAttribute('aria-hidden', 'true');
         play.textContent = '▶';
+        const badge = document.createElement('span');
+        badge.className = 'oa-detail-trailer-badge';
+        badge.textContent = '▣ ТРЕЙЛЕР';
         const label = document.createElement('span');
         label.className = 'oa-detail-trailer-label';
         label.textContent = String(trailer.title || 'Смотреть трейлер');
-        preview.append(image, play, label);
+        preview.append(image, badge, play, label);
         preview.addEventListener('click', () => {
             if (signal?.aborted || container.oaDetailRequest !== request) return;
             const frame = document.createElement('iframe');
@@ -5630,12 +5633,13 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 </div>
                 ${nextEpisodeHtml}
                 <section class="oa-detail-section oa-detail-frames-section">
-                    <h3>Кадры</h3>
-                    <section id="oa-detail-trailer" class="oa-detail-trailer-section" aria-labelledby="oa-detail-trailer-title" hidden>
-                        <h3 id="oa-detail-trailer-title">Трейлер</h3>
-                        <div class="oa-detail-trailer-content"></div>
-                    </section>
-                    ${frames.length ? `<div class="oa-detail-frames">${screenshotsHtml}</div>` : ''}
+                    <h3>Кадры из аниме</h3>
+                    <div class="oa-detail-frames">
+                        <div id="oa-detail-trailer" class="oa-detail-trailer-section" aria-label="Трейлер" hidden>
+                            <div class="oa-detail-trailer-content"></div>
+                        </div>
+                        ${screenshotsHtml}
+                    </div>
                 </section>
                 <section id="oa-detail-info" class="oa-detail-section oa-detail-info-section" aria-labelledby="oa-detail-info-title" hidden>
                     <h3 id="oa-detail-info-title">Информация об аниме</h3>
