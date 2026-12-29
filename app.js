@@ -1022,6 +1022,19 @@ let activeBottomTab = 'home';
 
 function switchTab(tabName) {
     if (OA_PRIVATE_TABS.has(tabName) && !oaRequireAccount()) return;
+    // Leave native fullscreen before hiding the player screen. Otherwise some
+    // mobile browsers keep the now-hidden fullscreen element and paint black.
+    if (tabName !== 'watch') {
+        const watchScreen = document.getElementById('screen-watch');
+        const watchStage = document.getElementById('watch-player-container');
+        const fullscreenElement = document.fullscreenElement;
+        if (fullscreenElement === watchScreen || fullscreenElement === watchStage) {
+            document.exitFullscreen?.().catch(error => console.warn('Не удалось закрыть полноэкранный режим:', error));
+        }
+        watchScreen?.classList.remove('oa-landscape-fallback');
+        watchStage?.classList.remove('oa-landscape-fallback');
+        try { window.screen.orientation?.unlock?.(); } catch (_) {}
+    }
     if (tabName !== 'home' && document.getElementById('screen-home')?.classList.contains('active')) ++oaHomeVisit;
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     const scr = document.getElementById(`screen-${tabName}`);
