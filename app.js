@@ -6891,15 +6891,21 @@ function getSiteNotifications() {
     return Array.isArray(value) ? value : [];
 }
 function saveSiteNotifications(list) { oaWritePersonal('oa_notifications', list.slice(-100)); }
+function oaSetReminderButtonState(button, saved) {
+    if (!button) return;
+    button.classList.toggle('is-saved', Boolean(saved));
+    button.setAttribute('aria-pressed', String(Boolean(saved)));
+    const label = button.querySelector('span');
+    if (label) label.textContent = saved ? '✓ Напомнить' : '＋ Напомнить';
+    else button.textContent = saved ? '✓ Напомнить' : '＋ Напомнить';
+}
 function oaRefreshReminderUI() {
     const ids = new Set(getUpcomingReminderIds());
     const login = document.getElementById('oa-guest-login');
     if (login) login.hidden = Boolean(MY_ID);
     document.querySelectorAll('.upcoming-reminder[data-reminder-id]').forEach(button => {
         const saved = ids.has(button.dataset.reminderId) || ids.has(button.dataset.reminderAlias);
-        button.classList.toggle('is-saved', saved);
-        button.textContent = saved ? '✓ Напомнить' : '＋ Напомнить';
-        button.setAttribute('aria-pressed', String(saved));
+        oaSetReminderButtonState(button, saved);
     });
     renderNotificationPanel();
     updateHeroNotificationCount();
@@ -6928,14 +6934,14 @@ function toggleUpcomingReminder(event, animeId) {
     if (index >= 0) {
         ids.splice(index, 1); delete data[id]; saveUpcomingReminderData(data);
         saveSiteNotifications(getSiteNotifications().filter(n => !(n.kind === 'reminder' && n.reminderId === id)));
-        if (btn) { btn.classList.remove('is-saved'); btn.textContent = '＋ Напомнить'; btn.setAttribute('aria-pressed', 'false'); }
+        if (btn) oaSetReminderButtonState(btn, false);
         showToast('Напоминание удалено');
     } else {
         ids.push(id);
         const title = btn?.dataset?.title || 'Аниме', premiere = btn?.dataset?.premiere || '';
         data[id] = { id, title, premiere, savedAt: Date.now() }; saveUpcomingReminderData(data);
         addSiteNotification('Напоминание включено', `Добавлено напоминание о премьере «${title}».`, id, 'reminder');
-        if (btn) { btn.classList.add('is-saved'); btn.textContent = '✓ Напомнить'; btn.setAttribute('aria-pressed', 'true'); }
+        if (btn) oaSetReminderButtonState(btn, true);
         showToast('Напоминание добавлено');
     }
     oaWritePersonal('oa_upcoming_reminders', ids);
