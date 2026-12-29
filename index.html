@@ -3221,14 +3221,14 @@ body.oa-detail-lightbox-open { overflow:hidden; }
             <section class="oa-settings-group">
                 <div class="oa-settings-section-title"><span class="oa-settings-icon">▶</span><div><h2>Воспроизведение</h2><p>Настройки для следующих запусков плеера</p></div></div>
                 <div class="oa-settings-panel">
-                    <label class="oa-settings-row"><span><strong>Автопереход к следующей серии</strong><small>Запускать следующую серию автоматически</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="next"></label>
-                    <label class="oa-settings-row"><span><strong>Пропуск опенинга</strong><small>Перематывать вступительную заставку</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="opening"></label>
-                    <label class="oa-settings-row"><span><strong>Пропуск эндинга</strong><small>Перематывать финальную заставку</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="ending"></label>
-                    <label class="oa-settings-row"><span><strong>Пауза при сворачивании</strong><small>Останавливать видео в фоне</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="pauseInBackground"></label>
-                    <label class="oa-settings-row"><span><strong>Не выключать экран</strong><small>Удерживать экран включённым во время просмотра</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="keepScreenOn"></label>
-                    <label class="oa-settings-row"><span><strong>Предпросмотр следующей серии</strong><small>Показывать превью перед переходом</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="previews"></label>
-                    <label class="oa-settings-row oa-settings-row-control"><span><strong>Скорость по умолчанию</strong><small>Для новых запусков плеера</small></span><select id="oa-settings-rate" class="oa-settings-select"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label>
-                    <label class="oa-settings-row oa-settings-row-control"><span><strong>Громкость по умолчанию</strong><small id="oa-settings-volume-value">100%</small></span><input id="oa-settings-volume" class="oa-settings-range" type="range" min="0" max="1" step="0.05"></label>
+                    <label class="oa-settings-row"><span><strong>Автопереход к следующей серии</strong><small>Запускать следующую серию автоматически</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="next" onchange="oaSettingsUpdatePlayerPref(this)"></label>
+                    <label class="oa-settings-row"><span><strong>Пропуск опенинга</strong><small>Перематывать вступительную заставку</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="opening" onchange="oaSettingsUpdatePlayerPref(this)"></label>
+                    <label class="oa-settings-row"><span><strong>Пропуск эндинга</strong><small>Перематывать финальную заставку</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="ending" onchange="oaSettingsUpdatePlayerPref(this)"></label>
+                    <label class="oa-settings-row"><span><strong>Пауза при сворачивании</strong><small>Останавливать видео в фоне</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="pauseInBackground" onchange="oaSettingsUpdatePlayerPref(this)"></label>
+                    <label class="oa-settings-row"><span><strong>Не выключать экран</strong><small>Удерживать экран включённым во время просмотра</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="keepScreenOn" onchange="oaSettingsUpdatePlayerPref(this)"></label>
+                    <label class="oa-settings-row"><span><strong>Предпросмотр следующей серии</strong><small>Показывать превью перед переходом</small></span><input type="checkbox" class="oa-settings-switch" data-oa-player-pref="previews" onchange="oaSettingsUpdatePlayerPref(this)"></label>
+                    <label class="oa-settings-row oa-settings-row-control"><span><strong>Скорость по умолчанию</strong><small>Для новых запусков плеера</small></span><select id="oa-settings-rate" class="oa-settings-select" onchange="oaSettingsUpdateRate(this)"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label>
+                    <label class="oa-settings-row oa-settings-row-control"><span><strong>Громкость по умолчанию</strong><small id="oa-settings-volume-value">100%</small></span><input id="oa-settings-volume" class="oa-settings-range" type="range" min="0" max="1" step="0.05" oninput="oaSettingsUpdateVolume(this)"></label>
                 </div>
             </section>
 
@@ -4266,7 +4266,7 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 .oa-settings-switch:checked::after { transform:translateX(18px); background:#fff; }
 .oa-settings-switch:focus-visible,.oa-settings-select:focus-visible,.oa-settings-range:focus-visible,.oa-settings-action:focus-visible { outline:2px solid #bda8ff; outline-offset:3px; }
 .oa-settings-row-control { cursor:default; }
-.oa-settings-select { min-width:82px; padding:8px 10px; border:1px solid #ffffff20; border-radius:10px; background:#242131; color:#eee9ff; font:700 12px inherit; }
+.oa-settings-select { min-width:82px; padding:8px 10px; border:1px solid #ffffff20; border-radius:10px; background:#242131; color:#eee9ff; font-family:inherit; font-size:12px; font-weight:700; }
 .oa-settings-range { width:112px; accent-color:#9575e8; }
 .oa-settings-action { width:100%; min-height:62px; display:flex; align-items:center; gap:13px; padding:12px 15px; border:0; border-bottom:1px solid #ffffff0d; background:transparent; color:#c2b0ff; text-align:left; cursor:pointer; transition:background .18s; }
 .oa-settings-action:last-child { border-bottom:0; }
