@@ -5251,79 +5251,80 @@ function oaCensorCommentText(value) {
     return {text,censored};
 }
 function oaTrailerPlayerUrl(video) {
-    const raw = String(video?.player_url || video?.playerUrl || video?.url || '').trim();
+    const raw = String(video?.url || video?.player_url || video?.playerUrl || '').trim();
     if (!raw) return '';
     try {
-        const url = new URL(raw.startsWith('//') ? `https:${raw}` : raw);
-        if (url.protocol === 'http:') url.protocol = 'https:';
-        if (url.protocol !== 'https:') return '';
-        const host = url.hostname.toLowerCase();
-        const isYouTube = host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com')
-            || host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com');
-        if (!isYouTube) return '';
-        const id = host === 'youtu.be'
-            ? url.pathname.split('/').filter(Boolean)[0]
-            : (url.searchParams.get('v') || url.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]);
-        if (!id || !/^[\w-]{6,}$/.test(id)) return '';
+        const url = new URL(raw);
+        if (url.protocol !== 'https:' || !['youtube-nocookie.com','www.youtube-nocookie.com'].includes(url.hostname.toLowerCase())) return '';
+        const id = url.pathname.split('/').filter(Boolean).pop() || '';
+        if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return '';
         return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`;
     } catch (_) { return ''; }
 }
 async function oaLoadDetailTrailer(anime, container, request, signal) {
-    const sid = String(getAnimeShikimoriId(anime) || '');
-    if (!/^[1-9]\d*$/.test(sid)) return;
-    try {
-        const response = await API_Shikimori.request(`/animes/${sid}/videos`,signal);
+    const section = container.querySelector('#oa-detail-trailer');
+    const content = section?.querySelector('.oa-detail-trailer-content');
+    if (!section || !content || !BACKEND_URL) return;
+    const title = String(anime?.title_en || anime?.title_ru || anime?.title || '').trim();
+    if (title.length < 2) return;
+    const aired = String(anime?.aired_on || anime?.airedOn || anime?.season || '');
+    const yearMatch = aired.match(/(?:^|\\D)(20\\d{2}|19\\d{2})(?:\\D|$)/);
+    const year = yearMatch ? yearMatch[1] : '';
+    const showUnavailable = (message) => {
         if (signal?.aborted || container.oaDetailRequest !== request) return;
-        const rows = Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : [];
-        const trailer = rows.find(row => String(row?.kind || '').toLowerCase() === 'pv' && oaTrailerPlayerUrl(row))
-            || rows.find(row => /трейлер|trailer/i.test(String(row?.name || '')) && oaTrailerPlayerUrl(row))
-            || rows.find(row => oaTrailerPlayerUrl(row));
+        const note = document.createElement('p');
+        note.className = 'oa-detail-trailer-unavailable';
+        note.textContent = message;
+        content.replaceChildren(note);
+    };
+    try {
+        const endpoint = new URL('/api/youtube/trailer', BACKEND_URL);
+        endpoint.searchParams.set('title', title);
+        if (year) endpoint.searchParams.set('year', year);
+        const response = await oaApiFetch(endpoint.toString(), { signal });
+        if (signal?.aborted || container.oaDetailRequest !== request) return;
+        if (!response.ok) throw new Error('YouTube API HTTP ' + response.status);
+        const data = await response.json();
+        const videos = Array.isArray(data?.videos) ? data.videos : [];
+        const trailer = videos.find(video => oaTrailerPlayerUrl(video));
         if (!trailer) {
-            const content = container.querySelector('#oa-detail-trailer .oa-detail-trailer-content');
-            if (content) {
-                const note = document.createElement('p');
-                note.className = 'oa-detail-trailer-unavailable';
-                note.textContent = 'YouTube-трейлер для этого аниме пока не найден.';
-                content.replaceChildren(note);
-            }
+            showUnavailable('YouTube-трейлер для этого аниме пока не найден.');
             return;
         }
         const playerUrl = oaTrailerPlayerUrl(trailer);
-        const section = container.querySelector('#oa-detail-trailer');
-        const content = section?.querySelector('.oa-detail-trailer-content');
-        if (!section || !content || !playerUrl) return;
         const preview = document.createElement('button');
         preview.type = 'button';
         preview.className = 'oa-detail-trailer-preview';
-        preview.setAttribute('aria-label','Воспроизвести трейлер');
+        preview.setAttribute('aria-label', 'Воспроизвести трейлер');
         const image = document.createElement('img');
-        const thumbnail = safeUrl(trailer.image_url || trailer.imageUrl || '') || safeUrl(anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url) || '';
+        const thumbnail = safeUrl(trailer.thumbnail || '') || safeUrl(anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url);
         if (thumbnail) { image.src = thumbnail; image.alt = ''; image.loading = 'lazy'; }
         const play = document.createElement('span');
         play.className = 'oa-detail-trailer-play';
-        play.setAttribute('aria-hidden','true');
+        play.setAttribute('aria-hidden', 'true');
         play.textContent = '▶';
         const label = document.createElement('span');
         label.className = 'oa-detail-trailer-label';
-        label.textContent = String(trailer.name || 'Смотреть трейлер');
-        preview.append(image,play,label);
-        preview.addEventListener('click',() => {
+        label.textContent = String(trailer.title || 'Смотреть трейлер');
+        preview.append(image, play, label);
+        preview.addEventListener('click', () => {
             if (signal?.aborted || container.oaDetailRequest !== request) return;
             const frame = document.createElement('iframe');
             frame.className = 'oa-detail-trailer-frame';
             frame.src = playerUrl;
-            frame.title = String(trailer.name || `Трейлер: ${anime.title_ru || anime.title || 'аниме'}`);
+            frame.title = String(trailer.title || 'Трейлер: ' + title);
             frame.loading = 'lazy';
             frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
             frame.referrerPolicy = 'strict-origin-when-cross-origin';
             frame.allowFullscreen = true;
             content.replaceChildren(frame);
-        },{once:true});
+        }, { once: true });
         content.replaceChildren(preview);
         section.hidden = false;
-
     } catch (error) {
-        if (error?.name !== 'AbortError' && !signal?.aborted) console.warn('Detail trailer unavailable:',error);
+        if (error?.name === 'AbortError' || signal?.aborted || container.oaDetailRequest !== request) return;
+        console.warn('YouTube trailer unavailable:', error);
+        showUnavailable('Не удалось загрузить трейлер. Попробуйте позже.');
     }
 }
 
