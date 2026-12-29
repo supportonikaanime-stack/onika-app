@@ -5306,6 +5306,15 @@ async function oaLoadDetailTrailer(anime, container, request, signal) {
         },{once:true});
         content.replaceChildren(preview);
         section.hidden = false;
+        const trailerButton = container.querySelector('#oa-detail-trailer-button');
+        if (trailerButton) {
+            trailerButton.hidden = false;
+            trailerButton.addEventListener('click',() => {
+                if (signal?.aborted || container.oaDetailRequest !== request) return;
+                section.scrollIntoView({behavior:'smooth',block:'center'});
+                content.querySelector('.oa-detail-trailer-preview')?.click();
+            });
+        }
     } catch (error) {
         if (error?.name !== 'AbortError' && !signal?.aborted) console.warn('Detail trailer unavailable:',error);
     }
@@ -5562,7 +5571,7 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 <img src="${escapeHTML(url)}" alt="Кадр ${index + 1}" loading="lazy" decoding="async" onerror="this.parentElement.hidden=true">
             </button>`).join('');
 
-        const trailerBtnHtml = '';
+        const trailerBtnHtml = '<button type="button" id="oa-detail-trailer-button" class="oa-detail-trailer-action" hidden>▶ Смотреть трейлер</button>';
 
         const statusLabel = DETAIL_STATUS_LABELS.get(String(anime.status).trim().toLowerCase());
         const isUpcoming = statusLabel === 'Анонс';
