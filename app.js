@@ -1058,6 +1058,7 @@ function switchTab(tabName) {
 
     if (tabName !== 'home') oaCalendarRequestController?.abort();
     if (tabName === 'profile') loadProfileData();
+    if (tabName === 'settings') oaSettingsInit();
     if (tabName === 'catalog' && document.getElementById('catalog-grid').children.length === 0) {
         initCatalogFilters();
         loadCatalog(true);
@@ -4887,6 +4888,94 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
 }
 
 let oaDeferredInstallPrompt = null;
+function oaSettingsPlayerPrefs() {
+    return {...OA_PLAYER_DEFAULTS, ...oaReadPersonal(OA_PLAYER_PREFS, {})};
+}
+function oaSettingsInit() {
+    const stats = typeof getStats === 'function' ? getStats() : {};
+    const name = String(stats?.name || stats?.username || 'Пользователь OnikaAnime');
+    const avatar = String(stats?.avatar_url || stats?.avatar || '');
+    const xp = Math.max(0, Number(stats?.xp) || 0);
+    const level = Math.floor(xp / 100) + 1;
+    const nameNode = document.getElementById('oa-settings-name');
+    const idNode = document.getElementById('oa-settings-account-id');
+    const avatarNode = document.getElementById('oa-settings-avatar');
+    const levelNode = document.getElementById('oa-settings-level');
+    if (nameNode) nameNode.textContent = name;
+    if (idNode) idNode.textContent = MY_ID ? 'Аккаунт · ' + String(MY_ID).slice(0,8) + '…' : 'Гостевой режим';
+    if (avatarNode) {
+        avatarNode.replaceChildren();
+        if (avatar && /^https:\/\//i.test(avatar)) {
+            const img = document.createElement('img'); img.src = avatar; img.alt = ''; img.referrerPolicy = 'no-referrer';
+            img.onerror = () => { avatarNode.textContent = name.charAt(0).toUpperCase() || '?'; };
+            avatarNode.append(img);
+        } else avatarNode.textContent = name.charAt(0).toUpperCase() || '?';
+    }
+    if (levelNode) levelNode.textContent = 'Ур. ' + level;
+    const session = document.getElementById('oa-settings-session');
+    const dot = document.getElementById('oa-settings-session-dot');
+    if (session) session.textContent = MY_ID ? 'Вы вошли в аккаунт' : 'Вы не авторизованы';
+    if (dot) { dot.style.background = MY_ID ? '#55c98b' : '#888'; dot.style.boxShadow = MY_ID ? '0 0 12px #55c98b77' : 'none'; }
+    const prefs = oaSettingsPlayerPrefs();
+    document.querySelectorAll('[data-oa-player-pref]').forEach(input => { input.checked = Boolean(prefs[input.dataset.oaPlayerPref]); });
+    const rate = document.getElementById('oa-settings-rate');
+    if (rate) rate.value = String(prefs.rate || 1);
+    const volume = document.getElementById('oa-settings-volume');
+    const volumeValue = document.getElementById('oa-settings-volume-value');
+    if (volume) volume.value = String(Math.max(0,Math.min(1,Number(prefs.volume ?? 1))));
+    if (volumeValue) volumeValue.textContent = Math.round(Math.max(0,Math.min(1,Number(prefs.volume ?? 1)))*100) + '%';
+}
+function oaSettingsUpdatePlayerPref(input) {
+    if (!input) return;
+    const prefs = oaSettingsPlayerPrefs();
+    const key = input.dataset.oaPlayerPref;
+    if (!key || !Object.prototype.hasOwnProperty.call(OA_PLAYER_DEFAULTS,key)) return;
+    prefs[key] = Boolean(input.checked);
+    oaWritePersonal(OA_PLAYER_PREFS,prefs);
+    showToast('Настройка сохранена');
+}
+function oaSettingsUpdateRate(select) {
+    const prefs = oaSettingsPlayerPrefs();
+    const rate = Number(select?.value);
+    if (![0.5,0.75,1,1.25,1.5,1.75,2].includes(rate)) return;
+    prefs.rate = rate; oaWritePersonal(OA_PLAYER_PREFS,prefs); showToast('Скорость сохранена');
+}
+function oaSettingsUpdateVolume(input) {
+    const prefs = oaSettingsPlayerPrefs();
+    const volume = Math.max(0,Math.min(1,Number(input?.value)));
+    if (!Number.isFinite(volume)) return;
+    prefs.volume = volume; oaWritePersonal(OA_PLAYER_PREFS,prefs);
+    const label = document.getElementById('oa-settings-volume-value');
+    if (label) label.textContent = Math.round(volume*100) + '%';
+}
+function oaSettingsClearCatalogCache() {
+    if (!confirm('Очистить локальный кэш каталога и карточек? История и прогресс просмотра останутся без изменений.')) return;
+    let removed = 0;
+    try {
+        for (let i=localStorage.length-1;i>=0;i--) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith('onika:api-cache:posters-v2:')) { localStorage.removeItem(key); removed++; }
+        }
+        for (let i=sessionStorage.length-1;i>=0;i--) {
+            const key = sessionStorage.key(i);
+            if (key && key.startsWith('onika:api-cache:posters-v2:')) { sessionStorage.removeItem(key); removed++; }
+        }
+        if (window.API?._cache instanceof Map) window.API._cache.clear();
+        showToast(removed ? 'Кэш каталога очищен' : 'Локальный кэш уже пуст');
+    } catch (error) {
+        console.warn('Не удалось очистить кэш каталога:',error);
+        showToast('Не удалось очистить кэш');
+    }
+}
+function oaSettingsReload() {
+    if (!confirm('Перезагрузить OnikaAnime и получить актуальную версию сайта?')) return;
+    location.reload();
+}
+async function oaSettingsSignOut() {
+    if (!MY_ID) { showToast('Вы уже вышли из аккаунта'); return; }
+    if (!confirm('Выйти из аккаунта на этом устройстве?')) return;
+    await signOut();
+}
 async function oaInstallApp() {
     const promptEvent = oaDeferredInstallPrompt;
     if (!promptEvent) {
