@@ -3269,6 +3269,24 @@ body.oa-detail-lightbox-open { overflow:hidden; }
         </main>
     </div>
 
+    <div id="oa-nickname-modal" class="oa-nickname-modal" hidden onclick="if(event.target===this)oaSettingsCloseNickname()">
+        <form class="oa-nickname-card" onsubmit="oaSettingsSubmitNickname(event)">
+            <button type="button" class="oa-nickname-close" onclick="oaSettingsCloseNickname()" aria-label="Закрыть">×</button>
+            <div class="oa-nickname-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19 8.5a2.1 2.1 0 0 0-3-3L4 17Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14.5 7.5 3 3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></div>
+            <span class="oa-settings-overline">ONIKAANIME · ПРОФИЛЬ</span>
+            <h2>Твой никнейм</h2>
+            <p>Имя, под которым тебя будут видеть другие пользователи.</p>
+            <label class="oa-nickname-label" for="oa-nickname-input">НОВОЕ ИМЯ</label>
+            <input id="oa-nickname-input" class="oa-nickname-input" type="text" minlength="3" maxlength="12" pattern="[A-Za-z0-9_]+" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Например, Onika_01" required>
+            <div class="oa-nickname-hint">3–12 символов · латиница, цифры и _</div>
+            <div id="oa-nickname-error" class="oa-nickname-error" role="alert" hidden></div>
+            <div class="oa-nickname-actions">
+                <button type="button" class="oa-nickname-cancel" onclick="oaSettingsCloseNickname()">Отмена</button>
+                <button type="submit" id="oa-nickname-submit" class="oa-nickname-submit">Сохранить никнейм</button>
+            </div>
+        </form>
+    </div>
+
     <div id="oa-password-recovery-modal" class="oa-password-recovery-modal" hidden>
         <form class="oa-password-recovery-card" onsubmit="oaSettingsSubmitNewPassword(event)">
             <button type="button" class="oa-password-recovery-close" onclick="oaSettingsClosePasswordRecovery()" aria-label="Закрыть">×</button>
@@ -4329,6 +4347,36 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 .oa-password-recovery-card button[type=submit] { width:100%; min-height:48px; margin-top:10px; border:1px solid #b39aff55; border-radius:13px; background:linear-gradient(110deg,#634bc4,#805bcf); color:#fff; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
 .oa-password-recovery-card button[type=submit]:disabled { opacity:.65; }
 @media(prefers-reduced-motion:reduce) { .oa-password-recovery-card { animation:none; } }
+
+/* Animated nickname editor */
+.oa-nickname-modal{position:fixed;inset:0;z-index:10060;display:grid;place-items:center;padding:20px;background:rgba(4,3,11,.76);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:1;animation:oaNicknameFade .22s ease both}
+.oa-nickname-modal[hidden]{display:none}
+.oa-nickname-card{position:relative;width:min(100%,430px);padding:30px 24px 22px;border:1px solid rgba(173,143,255,.25);border-radius:27px;background:radial-gradient(ellipse at 12% 0%,rgba(112,76,190,.22),transparent 48%),linear-gradient(145deg,#1d1a2b 0%,#12101b 72%);box-shadow:0 28px 90px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.06);animation:oaNicknamePop .34s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+.oa-nickname-card:before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,#b59aff,transparent);opacity:.8}
+.oa-nickname-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:rgba(255,255,255,.045);color:#d8d1e8;font-size:23px;line-height:1;cursor:pointer;transition:background .2s,transform .2s}
+.oa-nickname-close:active{transform:scale(.92)}
+.oa-nickname-mark{display:grid;place-items:center;width:48px;height:48px;margin:0 0 17px;border:1px solid rgba(177,145,255,.32);border-radius:16px;background:linear-gradient(145deg,rgba(132,94,226,.28),rgba(67,48,116,.2));color:#c3a9ff;box-shadow:0 8px 26px rgba(112,76,190,.18)}
+.oa-nickname-mark svg{width:24px;height:24px}
+.oa-nickname-card>.oa-settings-overline{display:block;color:#a994e9;font-size:10px;letter-spacing:3px;font-weight:800}
+.oa-nickname-card h2{margin:8px 0 6px;color:#faf8ff;font-size:25px;letter-spacing:-.5px}
+.oa-nickname-card p{margin:0 0 23px;color:#aaa4b9;font-size:13px;line-height:1.55}
+.oa-nickname-label{display:block;margin-bottom:9px;color:#c5bbdc;font-size:10px;font-weight:800;letter-spacing:1.8px}
+.oa-nickname-input{display:block;width:100%;height:54px;padding:0 16px;border:1px solid rgba(174,148,235,.28);border-radius:15px;outline:none;background:rgba(7,6,14,.62);color:#fff;font:600 17px inherit;letter-spacing:.3px;transition:border-color .2s,box-shadow .2s,background .2s}
+.oa-nickname-input:focus{border-color:#a98af6;background:rgba(12,9,23,.9);box-shadow:0 0 0 4px rgba(145,108,231,.14),0 0 24px rgba(128,91,207,.12)}
+.oa-nickname-hint{margin:9px 2px 0;color:#898297;font-size:11px}
+.oa-nickname-error{margin-top:13px;padding:10px 12px;border:1px solid rgba(255,105,143,.25);border-radius:11px;background:rgba(255,77,125,.09);color:#ff9ab6;font-size:12px;line-height:1.45}
+.oa-nickname-error[hidden]{display:none}
+.oa-nickname-actions{display:flex;gap:10px;margin-top:25px}
+.oa-nickname-actions button{min-height:47px;border-radius:14px;font:700 13px inherit;cursor:pointer;transition:transform .18s,opacity .18s}
+.oa-nickname-cancel{flex:1;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.045);color:#c9c2d5}
+.oa-nickname-submit{flex:1.5;border:1px solid rgba(184,158,255,.38);background:linear-gradient(110deg,#6548bd,#7954c9 55%,#6848b2);color:white;box-shadow:0 8px 22px rgba(100,70,190,.24)}
+.oa-nickname-actions button:active{transform:scale(.97)}
+.oa-nickname-actions button:disabled{opacity:.55;cursor:wait}
+body.oa-modal-open{overflow:hidden}
+@keyframes oaNicknameFade{from{opacity:0}to{opacity:1}}
+@keyframes oaNicknamePop{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:420px){.oa-nickname-card{padding:27px 20px 19px;border-radius:24px}.oa-nickname-card h2{font-size:23px}.oa-nickname-actions{gap:8px}.oa-nickname-actions button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.oa-nickname-modal,.oa-nickname-card{animation:none}}
 </style>
 </body>
 </html>
