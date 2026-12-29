@@ -5601,7 +5601,7 @@ const DETAIL_STATUS_LABELS = new Map([
 
 function oaGetDetailStatusLabel(anime) {
     const raw = anime?.status?.name || anime?.status?.label || anime?.status || '';
-    const normalized = String(raw).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+    const normalized = String(raw).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
     return DETAIL_STATUS_LABELS.get(normalized) || '';
 }
 
