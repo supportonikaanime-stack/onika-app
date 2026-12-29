@@ -133,6 +133,7 @@ function showToast(message) {
     };
 
     const toast = document.createElement('div');
+    toast.id = 'oa-global-toast';
     toast.className = 'oa-toast oa-toast--' + type;
     toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
     toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
