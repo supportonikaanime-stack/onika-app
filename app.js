@@ -4951,8 +4951,56 @@ function oaSettingsUpdateVolume(input) {
     const label = document.getElementById('oa-settings-volume-value');
     if (label) label.textContent = Math.round(volume*100) + '%';
 }
-function oaSettingsClearCatalogCache() {
-    if (!confirm('Очистить локальный кэш каталога и карточек? История и прогресс просмотра останутся без изменений.')) return;
+function oaShowConfirmDialog({title,message,confirmText='Подтвердить',cancelText='Отмена',danger=false}={}) {
+    return new Promise(resolve => {
+        const modal = document.getElementById('oa-confirm-modal');
+        const heading = document.getElementById('oa-confirm-title');
+        const body = document.getElementById('oa-confirm-message');
+        const accept = document.getElementById('oa-confirm-accept');
+        const cancel = document.getElementById('oa-confirm-cancel');
+        if (!modal || !heading || !body || !accept || !cancel) {
+            resolve(window.confirm(message || 'Подтвердить действие?'));
+            return;
+        }
+        const previousFocus = document.activeElement;
+        let settled = false;
+        heading.textContent = title || 'Подтвердите действие';
+        body.textContent = message || '';
+        accept.textContent = confirmText;
+        cancel.textContent = cancelText;
+        accept.classList.toggle('oa-confirm-danger', Boolean(danger));
+        modal.hidden = false;
+        document.body.classList.add('oa-modal-open');
+        const finish = value => {
+            if (settled) return;
+            settled = true;
+            modal.hidden = true;
+            document.body.classList.remove('oa-modal-open');
+            accept.removeEventListener('click', onAccept);
+            cancel.removeEventListener('click', onCancel);
+            modal.removeEventListener('click', onBackdrop);
+            document.removeEventListener('keydown', onKeydown);
+            if (previousFocus?.isConnected) previousFocus.focus();
+            resolve(value);
+        };
+        const onAccept = () => finish(true);
+        const onCancel = () => finish(false);
+        const onBackdrop = event => { if (event.target === modal) finish(false); };
+        const onKeydown = event => {
+            if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+            if (event.key === 'Enter' && !event.isComposing && !settled) {
+                if (event.target !== cancel) { event.preventDefault(); finish(true); }
+            }
+        };
+        accept.addEventListener('click', onAccept);
+        cancel.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKeydown);
+        requestAnimationFrame(() => accept.focus());
+    });
+}
+async function oaSettingsClearCatalogCache() {
+    if (!await oaShowConfirmDialog({ title: 'Очистить кэш каталога?', message: 'Удалить сохранённые ответы каталога и карточек? История и прогресс просмотра останутся без изменений.', confirmText: 'Очистить', danger: true })) return;
     let removed = 0;
     try {
         for (let i=localStorage.length-1;i>=0;i--) {
@@ -4970,8 +5018,8 @@ function oaSettingsClearCatalogCache() {
         showToast('Не удалось очистить кэш');
     }
 }
-function oaSettingsReload() {
-    if (!confirm('Перезагрузить OnikaAnime и получить актуальную версию сайта?')) return;
+async function oaSettingsReload() {
+    if (!await oaShowConfirmDialog({ title: 'Проверить обновления', message: 'Перезагрузить OnikaAnime и получить актуальную версию сайта?', confirmText: 'Перезагрузить' })) return;
     location.reload();
 }
 async function oaSettingsChangeNickname() {
@@ -5062,7 +5110,7 @@ async function oaSettingsResetPassword() {
         if (error) throw error;
         const email = data?.user?.email;
         if (!email) { showToast('У аккаунта не найден email'); return; }
-        if (!confirm('Отправить ссылку для смены пароля на ' + email + '?')) return;
+        if (!await oaShowConfirmDialog({ title: 'Восстановление пароля', message: 'Отправить ссылку для смены пароля на ' + email + '?', confirmText: 'Отправить' })) return;
         const redirectTo = location.origin + location.pathname;
         const {error:resetError} = await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
         if (resetError) throw resetError;
@@ -5104,7 +5152,7 @@ async function oaSettingsSubmitNewPassword(event) {
 }
 async function oaSettingsSignOut() {
     if (!MY_ID) { showToast('Вы уже вышли из аккаунта'); return; }
-    if (!confirm('Выйти из аккаунта на этом устройстве?')) return;
+    if (!await oaShowConfirmDialog({ title: 'Выйти из аккаунта?', message: 'Завершить текущую сессию на этом устройстве?', confirmText: 'Выйти', danger: true })) return;
     await signOut();
 }
 async function oaInstallApp() {
