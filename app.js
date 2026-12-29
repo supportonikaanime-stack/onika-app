@@ -5050,7 +5050,9 @@ function oaShowConfirmDialog({title,message,confirmText='Подтвердить'
         const accept = document.getElementById('oa-confirm-accept');
         const cancel = document.getElementById('oa-confirm-cancel');
         if (!modal || !heading || !body || !accept || !cancel) {
-            resolve(window.confirm(message || 'Подтвердить действие?'));
+            console.error('OnikaAnime confirm modal is missing');
+            showToast('Не удалось открыть окно подтверждения. Обновите страницу.');
+            resolve(false);
             return;
         }
         const previousFocus = document.activeElement;
@@ -5729,7 +5731,13 @@ async function oaDeleteAnimeComment(button) {
     const commentId = Number(button?.dataset.deleteComment);
     const account = MY_ID;
     if (!Number.isSafeInteger(commentId) || commentId < 1 || !account || !supabaseClient) return;
-    if (!window.confirm('Удалить свой отзыв?')) return;
+    if (!await oaShowConfirmDialog({
+        title: 'Удалить отзыв?',
+        message: 'Отзыв будет удалён без возможности восстановления.',
+        confirmText: 'Удалить',
+        cancelText: 'Оставить',
+        danger: true
+    })) return;
     button.disabled = true;
     try {
         const {data,error} = await supabaseClient.from('anime_comments').delete()
