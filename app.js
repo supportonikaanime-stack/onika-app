@@ -103,26 +103,58 @@ function cachePreviewItem(item) {
     return key;
 }
 
-// Очередь тостов
+// Единая система компактных всплывающих уведомлений OnikaAnime.
 const toastQueue = [];
-let toastActive = 0;
-const TOAST_MAX = 3;
+let toastActive = false;
+let toastTimer = null;
+let toastExitTimer = null;
 
-function showToast(msg) {
-    if (toastActive >= TOAST_MAX) { toastQueue.push(msg); return; }
-    toastActive++;
-    const t = document.createElement('div');
-    t.textContent = msg;
-    t.style.cssText = `position:fixed;bottom:80px;left:50%;transform:translate(-50%,0);background:linear-gradient(135deg,#5b5bff,#7d7dff);color:#fff;padding:12px 22px;border-radius:24px;font-weight:700;font-size:14px;z-index:99999;box-shadow:0 8px 30px rgba(91,91,255,0.5);text-align:center;max-width:85vw;animation:toastIn 0.4s cubic-bezier(0.22,1,0.36,1);`;
-    document.body.appendChild(t);
-    setTimeout(() => {
-        t.style.animation = 'toastOut 0.3s ease forwards';
-        setTimeout(() => {
-            t.remove();
-            toastActive--;
-            if (toastQueue.length) showToast(toastQueue.shift());
-        }, 300);
-    }, 2200);
+function showToast(message) {
+    const msg = String(message ?? '').trim();
+    if (!msg) return;
+    if (toastActive) {
+        // Не накапливаем длинную очередь одинаковых уведомлений.
+        if (toastQueue[toastQueue.length - 1] !== msg) toastQueue.push(msg);
+        if (toastQueue.length > 4) toastQueue.shift();
+        return;
+    }
+
+    const lower = msg.toLocaleLowerCase('ru');
+    let type = 'info';
+    if (/ошиб|не удалось|неверн|не成功|недоступ|проблем/.test(lower)) type = 'error';
+    else if (/удален|удалено|сохран|добавлен|успеш|готово|подтвержден|добро пожаловать|скопирован|обновлен|отправлен/.test(lower)) type = 'success';
+    else if (/вниман|проверь|слишком|сначала|ожида|загрузка|обработк/.test(lower)) type = 'warning';
+
+    const icons = {
+        success: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>',
+        error: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+        warning: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01"/><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/></svg>',
+        info: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v5m0-9h.01"/><circle cx="12" cy="12" r="9"/></svg>'
+    };
+
+    const toast = document.createElement('div');
+    toast.className = 'oa-toast oa-toast--' + type;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+    toast.innerHTML = '<span class="oa-toast__icon">' + icons[type] + '</span><span class="oa-toast__message"></span><span class="oa-toast__progress" aria-hidden="true"></span>';
+    toast.querySelector('.oa-toast__message').textContent = msg;
+    document.body.appendChild(toast);
+    toastActive = true;
+
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+    const dismiss = () => {
+        if (!toast.isConnected) return;
+        toast.classList.remove('is-visible');
+        toast.classList.add('is-leaving');
+        toastExitTimer = setTimeout(() => {
+            toast.remove();
+            toastActive = false;
+            toastTimer = toastExitTimer = null;
+            const next = toastQueue.shift();
+            if (next) showToast(next);
+        }, 260);
+    };
+    toastTimer = setTimeout(dismiss, 3000);
 }
 
 function hidePreloader() {
