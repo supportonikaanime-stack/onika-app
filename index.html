@@ -1388,6 +1388,61 @@
 }
 @media (max-width:560px) and (orientation:landscape) { .oa-layer { --edge:10px; } .oa-control-row { gap:5px; } }
 @media (prefers-reduced-motion:reduce) { .oa-layer,#screen-watch :is(.oa-icon,.oa-play) { transition:none; } }
+
+/* OnikaAnime Player: cinematic glass controls and restrained motion */
+#screen-watch #watch-player-container.oa-stage { background:radial-gradient(ellipse at 50% 45%,#171526 0%,#08080d 68%,#020204 100%); }
+#screen-watch .oa-player-heading { padding-top:clamp(15px,4cqh,38px); padding-bottom:clamp(35px,10cqh,92px); background:linear-gradient(180deg,rgba(5,5,12,.88),rgba(8,7,15,.42) 58%,transparent); }
+#screen-watch .oa-title-block { padding:clamp(8px,1.8cqh,15px) clamp(10px,2cqw,22px); border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(13,12,22,.48); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 10px 30px #0003,inset 0 1px #ffffff0d; }
+#watch-title { letter-spacing:-.025em; }
+.oa-meta { color:#d5cdec; }
+.oa-voice { border:1px solid #b9a2ff55; background:linear-gradient(135deg,#7958d7,#4835a5); }
+#screen-watch .oa-icon,#screen-watch .oa-play { border:1px solid rgba(255,255,255,.2); background:rgba(19,18,29,.66); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 7px 22px #0005,inset 0 1px #ffffff14; }
+#screen-watch :is(.oa-icon,.oa-play):hover { background:rgba(91,70,145,.8); border-color:#b9a2ff80; }
+#screen-watch .oa-play { background:linear-gradient(145deg,rgba(105,79,177,.86),rgba(45,37,78,.88)); border-color:#c8b3ff66; box-shadow:0 12px 36px #0007,0 0 32px #8664dc30,inset 0 1px #ffffff2a; }
+#screen-watch .oa-transport { gap:clamp(16px,4cqw,54px); }
+#screen-watch .oa-transport .oa-icon { background:rgba(17,16,25,.62); }
+#screen-watch .oa-controls { padding-top:clamp(26px,8cqh,76px); background:linear-gradient(0deg,rgba(3,3,8,.96),rgba(5,5,12,.72) 58%,transparent); }
+#screen-watch .oa-control-row { padding:clamp(5px,1.4cqh,12px); border:1px solid rgba(255,255,255,.12); border-radius:18px; background:rgba(15,14,23,.64); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 10px 34px #0005,inset 0 1px #ffffff0d; }
+#screen-watch .oa-clock { font-weight:700; letter-spacing:.02em; }
+#screen-watch .oa-seek::-webkit-slider-runnable-track { background:linear-gradient(90deg,#a58aff var(--progress,0%),#ffffff55 var(--progress,0%)); box-shadow:0 0 12px #9673e833; }
+#screen-watch .oa-seek::-moz-range-track { background:linear-gradient(90deg,#a58aff var(--progress,0%),#ffffff55 var(--progress,0%)); }
+#screen-watch .oa-seek::-webkit-slider-thumb { background:#fff; box-shadow:0 0 0 4px #a88aff35,0 1px 9px #0009; }
+#screen-watch .oa-seek::-moz-range-thumb { background:#fff; box-shadow:0 0 0 4px #a88aff35,0 1px 9px #0009; }
+#screen-watch .oa-badge { background:linear-gradient(135deg,#8b6be9,#5140c4); border:1px solid #d6c5ff77; box-shadow:0 3px 12px #0008; }
+#screen-watch .oa-panel { border:1px solid #b39aff44; background:linear-gradient(150deg,rgba(31,27,45,.97),rgba(12,12,19,.97)); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); box-shadow:0 20px 60px #000a,0 0 32px #8062c522; animation:oaPlayerPanelIn .2s cubic-bezier(.2,.8,.2,1) both; }
+#screen-watch .oa-panel h2 { color:#eee7ff; letter-spacing:-.02em; }
+#screen-watch .oa-settings label { padding:5px 2px; }
+#screen-watch .oa-drawer-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+#screen-watch .oa-drawer-list button { min-width:0; min-height:42px; border:1px solid #ffffff1b; border-radius:12px; background:#ffffff08; color:#d9d3e8; font-weight:700; }
+#screen-watch .oa-drawer-list button[aria-current=true] { border-color:#b49aff; background:linear-gradient(135deg,#6246a9,#35264f); color:#fff; box-shadow:0 0 0 2px #a88aff25,0 6px 18px #0005; }
+#screen-watch .oa-drawer-list button.oa-episode-done { border-color:#74c9a54d; color:#a8e7c7; }
+#screen-watch .oa-subtitle-panel { width:min(270px,78%); }
+#screen-watch #watch-subtitles { display:grid; gap:5px; }
+#screen-watch #watch-subtitles button { min-height:39px; padding:8px 11px; border:1px solid transparent; border-radius:10px; background:#ffffff08; color:#ddd6ed; text-align:left; }
+#screen-watch #watch-subtitles button[aria-pressed=true] { border-color:#a88aff80; background:linear-gradient(110deg,#5b438e99,#35264f99); color:#fff; }
+#screen-watch .oa-cc-glyph { font-size:clamp(10px,2.7cqh,17px); font-weight:900; letter-spacing:-.06em; }
+#screen-watch .oa-playback-error { position:absolute; z-index:5; left:50%; top:50%; translate:-50% -50%; width:min(460px,calc(100% - 32px)); padding:clamp(16px,4cqh,26px); border:1px solid #ff929255; border-radius:20px; background:rgba(22,15,23,.95); color:#fff; text-align:center; box-shadow:0 20px 60px #000b; backdrop-filter:blur(18px); animation:oaPlayerPanelIn .22s ease both; }
+#screen-watch .oa-playback-error h2 { margin:0 0 8px; font-size:clamp(16px,3.8cqh,24px); }
+#screen-watch .oa-playback-error p { margin:7px 0; color:#d2cbd8; font-size:clamp(11px,2.8cqh,15px); line-height:1.45; }
+#screen-watch .oa-playback-error-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
+#screen-watch .oa-playback-error-actions button { min-height:40px; padding:8px 14px; border:1px solid #a88aff66; border-radius:11px; background:linear-gradient(135deg,#6548b5,#39275c); color:#fff; font-weight:750; }
+#watch-status.oa-status-loading::before { content:''; display:inline-block; width:1em; height:1em; margin-right:.55em; vertical-align:-.16em; border:2px solid #ffffff55; border-top-color:#c5aaff; border-radius:50%; animation:oaPlayerSpin .75s linear infinite; }
+.oa-stage:not(.oa-has-frame) .oa-brand strong { animation:oaBrandPulse 2.2s ease-in-out infinite; }
+.oa-stage.oa-idle .oa-layer { opacity:0; }
+@keyframes oaPlayerPanelIn { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes oaPlayerSpin { to { transform:rotate(360deg); } }
+@keyframes oaBrandPulse { 0%,100% { opacity:.72; filter:drop-shadow(0 0 0 #8070ff00); } 50% { opacity:1; filter:drop-shadow(0 0 22px #8070ff66); } }
+@media(max-width:560px) and (orientation:landscape) {
+ #screen-watch .oa-player-heading { padding:9px 10px 34px; }
+ #screen-watch .oa-title-block { padding:6px 9px; border-radius:12px; }
+ #watch-title { font-size:clamp(13px,3.5cqh,22px); }
+ #screen-watch .oa-control-row { padding:4px 6px; border-radius:14px; }
+ #screen-watch .oa-icon { --control:clamp(28px,8.2cqh,46px); }
+ #screen-watch .oa-drawer-list { grid-template-columns:repeat(6,minmax(0,1fr)); }
+}
+@media(prefers-reduced-motion:reduce) {
+ #screen-watch .oa-panel,#screen-watch .oa-playback-error,.oa-stage:not(.oa-has-frame) .oa-brand strong,#watch-status.oa-status-loading::before { animation:none!important; }
+}
 </style>
 
 <style id="oa-final-compact-overrides">
@@ -3069,6 +3124,8 @@ body.oa-detail-lightbox-open { overflow:hidden; }
                     <button class="oa-icon" data-control="episodes" type="button" aria-label="Серии" id="watch-episodes" aria-controls="watch-drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/></svg><span class="oa-badge oa-episode-badge" aria-hidden="true"></span></button>
                     <button class="oa-icon" data-control="pip" type="button" aria-label="Картинка в картинке" ><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4" width="18.4" height="16" rx="2"/><rect x="12" y="12" width="6" height="4.5" fill="currentColor" stroke="none"/></svg></button>
                     <button class="oa-icon" data-control="quality" type="button" aria-label="Качество видео" aria-controls="watch-quality-panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span class="oa-badge oa-quality-badge" aria-hidden="true"></span></button>
+                    <button class="oa-icon" data-control="subtitles" type="button" aria-label="Субтитры" aria-controls="watch-subtitle-panel" aria-expanded="false" hidden><span class="oa-cc-glyph">CC</span></button>
+                    <button class="oa-icon" data-control="fullscreen" type="button" aria-label="На весь экран"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
                     <button class="oa-icon" data-control="mute" type="button" aria-label="Выключить звук" ><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M3 9h4l5-4v14l-5-4H3z"/><path class="oa-glyph-sound" d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="oa-glyph-muted" d="m16 10 4 4m0-4-4 4"/></svg></button>
                     <button class="oa-icon" data-control="menu" type="button" aria-label="Настройки" aria-controls="watch-settings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-.7 2.4-2 .9-2.4-.6-2 3.4 1.7 1.8v2.2L3 15l2 3.4 2.4-.6 2 .9L10 21h4l.7-2.3 2-.9 2.4.6 2-3.4-1.7-1.9v-2.2L21 9l-2-3.4-2.4.6-2-.9L14 3z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
@@ -3095,6 +3152,10 @@ body.oa-detail-lightbox-open { overflow:hidden; }
             </section>
             <section class="oa-panel oa-quality-panel" id="watch-quality-panel" aria-label="Качество видео" hidden>
                 <div id="watch-quality" role="group" aria-label="Доступное качество"></div>
+            </section>
+            <section class="oa-panel oa-subtitle-panel" id="watch-subtitle-panel" aria-label="Субтитры" hidden>
+                <h2>Субтитры</h2>
+                <div id="watch-subtitles" role="group" aria-label="Доступные субтитры"></div>
             </section>
             <section id="watch-drawer" class="oa-panel oa-drawer" aria-label="Серии" hidden></section>
             <section class="oa-end-card" hidden role="region" aria-label="Серия завершена" aria-live="polite">
