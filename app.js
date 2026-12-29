@@ -4299,7 +4299,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         drawer.replaceChildren();
         if (!openDrawer) return;
         const heading = document.createElement('h2');
-        heading.textContent = 'Серии';
+        heading.textContent = `Серии · ${episodeList.length}`;
         const list = document.createElement('div');
         list.className = 'oa-drawer-list';
         drawer.append(heading,list);
@@ -4324,6 +4324,7 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         const nextView = openDrawer === view ? '' : view;
         toggleMenu(false);
         toggleQuality(false);
+        toggleSubtitles(false);
         setDrawer(nextView);
         reveal();
     }
