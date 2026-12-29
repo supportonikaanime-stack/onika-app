@@ -5629,11 +5629,14 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                     <button type="button" id="desc-btn" onclick="toggleDescription()" aria-controls="desc-text" aria-expanded="false" hidden>Читать дальше</button>
                 </div>
                 ${nextEpisodeHtml}
-                <section id="oa-detail-trailer" class="oa-detail-section oa-detail-trailer-section" aria-labelledby="oa-detail-trailer-title" hidden>
-                    <h3 id="oa-detail-trailer-title">Трейлер</h3>
-                    <div class="oa-detail-trailer-content"></div>
+                <section class="oa-detail-section oa-detail-frames-section">
+                    <h3>Кадры</h3>
+                    <section id="oa-detail-trailer" class="oa-detail-trailer-section" aria-labelledby="oa-detail-trailer-title" hidden>
+                        <h3 id="oa-detail-trailer-title">Трейлер</h3>
+                        <div class="oa-detail-trailer-content"></div>
+                    </section>
+                    ${frames.length ? `<div class="oa-detail-frames">${screenshotsHtml}</div>` : ''}
                 </section>
-                ${frames.length ? `<section class="oa-detail-section"><h3>Кадры</h3><div class="oa-detail-frames">${screenshotsHtml}</div></section>` : ''}
                 <section id="oa-detail-info" class="oa-detail-section oa-detail-info-section" aria-labelledby="oa-detail-info-title" hidden>
                     <h3 id="oa-detail-info-title">Информация об аниме</h3>
                     <div class="oa-detail-info-grid"></div>
