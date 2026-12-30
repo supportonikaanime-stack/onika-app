@@ -5695,6 +5695,24 @@ body.oa-detail-lightbox-open { overflow:hidden; }
   border-color:rgba(240,110,153,.28)!important;
   background:rgba(105,35,65,.14)!important;
 }
+@media (min-width: 900px) {
+  #screen-catalog #catalog-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    padding: 8px 24px 0 !important;
+  }
+  #screen-catalog #catalog-grid .catalog-card {
+    aspect-ratio: 2 / 3 !important;
+    max-height: 270px !important;
+    border-radius: 13px !important;
+  }
+  #screen-catalog #catalog-grid .catalog-card-title {
+    min-height: 40px !important;
+    max-height: 46px !important;
+    padding: 14px 8px 7px !important;
+    font-size: 11px !important;
+  }
+}
 #screen-catalog #catalog-grid{
   grid-template-columns:repeat(3,minmax(0,1fr))!important;
   gap:11px!important;
