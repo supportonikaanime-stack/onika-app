@@ -1,62 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
-<title id="title">OnikaAnime Premium medal</title>
+<title id="title">OnikaAnime Premium crescent</title>
 <defs>
-  <radialGradient id="core" cx="48%" cy="38%" r="68%">
-    <stop stop-color="#54247d"/><stop offset=".58" stop-color="#211039"/><stop offset="1" stop-color="#090611"/>
+  <linearGradient id="moon" x1="18%" y1="8%" x2="82%" y2="94%">
+    <stop stop-color="#ead7ff"/>
+    <stop offset=".18" stop-color="#9d61ef"/>
+    <stop offset=".48" stop-color="#54218f"/>
+    <stop offset=".78" stop-color="#28104e"/>
+    <stop offset="1" stop-color="#130923"/>
+  </linearGradient>
+  <linearGradient id="edge" x1="10%" y1="0%" x2="90%" y2="100%">
+    <stop stop-color="#f6caff"/>
+    <stop offset=".35" stop-color="#b66aff"/>
+    <stop offset=".72" stop-color="#7133c7"/>
+    <stop offset="1" stop-color="#32105f"/>
+  </linearGradient>
+  <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#f0c4ff"/>
+    <stop offset=".42" stop-color="#a44dff"/>
+    <stop offset="1" stop-color="#54209a"/>
+  </linearGradient>
+  <radialGradient id="shine" cx="30%" cy="20%" r="75%">
+    <stop stop-color="#fff" stop-opacity=".85"/>
+    <stop offset=".28" stop-color="#e6baff" stop-opacity=".38"/>
+    <stop offset="1" stop-color="#a34aff" stop-opacity="0"/>
   </radialGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-    <stop stop-color="#fff5b9"/><stop offset=".28" stop-color="#ffd56c"/><stop offset=".62" stop-color="#d88a2d"/><stop offset="1" stop-color="#8f4b24"/>
-  </linearGradient>
-  <linearGradient id="goldLight" x1="0" y1="0" x2="0" y2="1">
-    <stop stop-color="#fff8d2"/><stop offset="1" stop-color="#e7a43c"/>
-  </linearGradient>
-  <linearGradient id="silverFox" x1=".15" y1="0" x2=".85" y2="1">
-    <stop stop-color="#fffaff"/><stop offset=".48" stop-color="#e7d6ff"/><stop offset="1" stop-color="#9d71d6"/>
-  </linearGradient>
-  <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
-    <stop stop-color="#f8c5ff"/><stop offset=".45" stop-color="#a44dff"/><stop offset="1" stop-color="#4b1a9c"/>
-  </linearGradient>
-  <filter id="aura" x="-60%" y="-60%" width="220%" height="220%">
-    <feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="2.1" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
 </defs>
-
-<!-- enamel medallion and double rim -->
-<circle cx="48" cy="48" r="44" fill="#10091b" stroke="#6b32a5" stroke-width="2"/>
-<circle cx="48" cy="48" r="40.5" fill="url(#core)" stroke="#d99aff" stroke-width="1.8" filter="url(#aura)"/>
-<circle cx="48" cy="48" r="36.5" fill="none" stroke="#8c56c7" stroke-width=".8" opacity=".8"/>
-
-<!-- laurel branches -->
-<g fill="url(#gold)" stroke="#7d451e" stroke-width=".65" stroke-linejoin="round">
-  <path d="M17 67C8 55 10 39 20 27l3 2C14 42 14 55 21 65z"/>
-  <path d="M79 67c9-12 7-28-3-40l-3 2c9 13 9 26 2 36z"/>
-  <path d="M16 57l-9-5 10-1 5 7zM14 46l-8-8 11 2 3 8zM18 35l-4-10 10 6 0 8zM23 70l-7-2 8-5 4 5z"/>
-  <path d="M80 57l9-5-10-1-5 7zM82 46l8-8-11 2-3 8zM78 35l4-10-10 6 0 8zM73 70l7-2-8-5-4 5z"/>
-</g>
-
-<!-- crown -->
-<path d="M31 23l-5-12 12 7 10-12 10 12 12-7-5 12-5 7H36z"
-      fill="url(#goldLight)" stroke="#7b421f" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M31 23h34l-3 8H34z" fill="url(#gold)" stroke="#fff0b0" stroke-width="1"/>
-<path d="M48 13l5 7-5 6-5-6z" fill="url(#gem)" stroke="#fff0ce" stroke-width="1"/>
-<circle cx="27" cy="13" r="2" fill="#fff1b4"/><circle cx="69" cy="13" r="2" fill="#fff1b4"/>
-
-<!-- fox silhouette -->
-<path d="M27 39c-5-7-12-9-17-5 5 1 7 5 7 10-1 7-5 12-10 16 8 1 14-1 19-6 7 9 20 13 31 8 7-3 11-9 12-16 7 0 12 4 17 9-1-11-8-20-18-23-8-3-16 0-22 5-6-4-12-3-19 2z"
-      fill="url(#silverFox)" stroke="#35154f" stroke-width="2" stroke-linejoin="round"/>
-<path d="M28 39l-2-17 15 13M55 34l13-14-1 22" fill="#d9c0ff" stroke="#4c2474" stroke-width="2" stroke-linejoin="round"/>
-<path d="M31 38l7-9 2 13M56 35l8-9-2 14" fill="#fff4ff" opacity=".9"/>
-<path d="M39 43c6-8 16-8 23-2l-5 13c-7 6-17 4-23-2z" fill="#321448"/>
-<path d="M46 43c5-3 10-2 14 1l-7 7-8-2z" fill="#f8edff"/>
-<path d="M59 49c7-1 13 2 17 7-8 6-18 6-25 1" fill="#c7a6ee" stroke="#4a236c" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M59 51l10 4-11 1" fill="#fff0ff"/>
-<circle cx="55" cy="39" r="2.2" fill="#271039"/>
-<circle cx="55.5" cy="38.4" r=".7" fill="#fff"/>
-<path d="M35 57c7 5 16 7 25 3" fill="none" stroke="#fff4ff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
-
-<!-- jewel at the base -->
-<path d="M48 68l10 9-10 13-10-13z" fill="url(#gem)" stroke="#ffe0ff" stroke-width="1.5"/>
-<path d="M48 71l5 6-5 7-5-7z" fill="#f5d9ff" opacity=".9"/>
-<path d="M48 71v13" stroke="#fff" stroke-width=".8" opacity=".7"/>
-<path d="M20 73l2-4 2 4 4 2-4 2-2 4-2-4-4-2zM72 73l2-4 2 4 4 2-4 2-2 4-2-4-4-2z" fill="#f2b5ff" stroke="#7b3b9c" stroke-width=".7"/>
+<!-- A freestanding crescent: no disc, medallion or background plate. -->
+<path d="M66.8 8.5C43.7 12.7 27 32.7 27 55.8c0 18.5 11.8 30.1 27.1 32.4C31.5 94.7 8.5 76.9 8.5 52.1 8.5 25.8 29.8 4.5 56.1 4.5c3.8 0 7.4 1.4 10.7 4z"
+      fill="url(#moon)" stroke="url(#edge)" stroke-width="2.4" stroke-linejoin="round" filter="url(#glow)"/>
+<path d="M61.7 9.8C43.8 16 31.4 33.2 31.4 52.8c0 14.2 6.7 25.2 17.4 31.3C27.1 80.7 13 64.9 13 46.5 13 25.7 29.8 8.8 50.6 8.8c3.8 0 7.5.3 11.1 1z"
+      fill="url(#shine)" opacity=".8"/>
+<path d="M17 66.5c5.4 12.8 16.9 21.3 30.5 23.2" fill="none" stroke="#d8a2ff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+<!-- Fine orbit accent, kept within the icon silhouette. -->
+<path d="M7.5 69.5C26 84.2 60.7 83.4 82.4 57.1" fill="none" stroke="url(#orbit)" stroke-width="3.1" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M12.1 72.3C31.4 84.1 59.8 79.6 77.3 59.9" fill="none" stroke="#e8c1ff" stroke-width=".8" stroke-linecap="round" opacity=".9"/>
+<!-- small star -->
+<path d="M78 11.5l2.5 7.2 7.2 2.5-7.2 2.5-2.5 7.2-2.5-7.2-7.2-2.5 7.2-2.5z"
+      fill="#dcb0ff" stroke="#8e4de0" stroke-width="1" filter="url(#glow)"/>
+<circle cx="78" cy="21.2" r="1.6" fill="#fff"/>
 </svg>
