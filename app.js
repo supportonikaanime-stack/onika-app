@@ -1187,7 +1187,7 @@ async function oaGetPremiumUserIds(userIds) {
 
 function oaPremiumIdentityMarkup(isPremium, compact = false) {
     if (!isPremium) return '';
-    return `<span class="oa-premium-identity${compact ? ' is-compact' : ''}" title="OnikaAnime Premium" aria-label="OnikaAnime Premium"><img src="./premium-medal.svg?v=3" alt="" width="24" height="24" loading="lazy"><span>Premium</span></span>`;
+    return `<span class="oa-premium-identity${compact ? ' is-compact' : ''}" title="OnikaAnime Premium" aria-label="OnikaAnime Premium"><img src="./premium-medal.svg?v=4" alt="" width="24" height="24" loading="lazy"><span>Premium</span></span>`;
 }
 
 function oaSetMyPremium(isPremium) {
@@ -1199,7 +1199,7 @@ function oaSetMyPremium(isPremium) {
     badge.className = 'oa-premium-identity';
     badge.title = 'OnikaAnime Premium';
     badge.setAttribute('aria-label', 'OnikaAnime Premium');
-    badge.innerHTML = '<img src="./premium-medal.svg?v=3" alt="" width="24" height="24"><span>Premium</span>';
+    badge.innerHTML = '<img src="./premium-medal.svg?v=4" alt="" width="24" height="24"><span>Premium</span>';
     const name = heading.querySelector('#tg-name-text');
     heading.insertBefore(badge, name || heading.firstChild);
 }
