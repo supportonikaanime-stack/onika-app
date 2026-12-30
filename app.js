@@ -7845,10 +7845,9 @@ function initHeroSlider() {
         const synopsisHTML = synopsisText ? `<p class="hero-synopsis">${escapeHTML(synopsisText)}${synopsisText.length >= 180 ? '…' : ''}</p>` : '';
         const bannerUrl = safeUrl(anime.banner);
         const posterUrl = safeUrl(anime.poster) || PLACEHOLDER_POSTER;
-        const heroBackground = bannerUrl && bannerUrl !== posterUrl
-            ? `url('${bannerUrl}'), url('${posterUrl}')`
-            : `url('${posterUrl}')`;
-        sliderHTML += `<div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}"><div class="hero-bg-poster" id="hero-bg-poster-${index}" style="background-image: ${heroBackground}; background-position: center top;"></div><div class="hero-gradient"></div><div class="hero-content"><span class="hero-kicker">В ФОКУСЕ</span><h1 class="hero-title">${escapeHTML(anime.title)}</h1><div class="hero-meta">${metaParts.map((item, metaIndex) => `<span class="hero-meta-item ${metaIndex === 0 && anime.score !== '?' ? 'hero-meta-rating' : ''}">${item}</span>`).join('<span class="hero-meta-separator">·</span>')}${oaAgeBadge(anime)}</div>${synopsisHTML}<div class="hero-actions"><button class="btn-primary" onclick="openAnimeDetail('${escapeHTML(anime.id)}', 'home')">▶ Смотреть</button><button class="btn-icon-heart" aria-label="Добавить в список" onclick="openStatusModal('${escapeHTML(anime.id)}', this)"><svg><use href="#oa-bookmark"></use></svg></button></div></div></div>`;
+        const heroImageUrl = bannerUrl && bannerUrl !== posterUrl ? bannerUrl : posterUrl;
+        const heroBackground = `url('${heroImageUrl}')`;
+        sliderHTML += `<div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}"><div class="hero-bg-poster" id="hero-bg-poster-${index}" style="--oa-hero-image: ${heroBackground}; background-image: ${heroBackground}; background-position: center top;"></div><div class="hero-gradient"></div><div class="hero-content"><span class="hero-kicker">В ФОКУСЕ</span><h1 class="hero-title">${escapeHTML(anime.title)}</h1><div class="hero-meta">${metaParts.map((item, metaIndex) => `<span class="hero-meta-item ${metaIndex === 0 && anime.score !== '?' ? 'hero-meta-rating' : ''}">${item}</span>`).join('<span class="hero-meta-separator">·</span>')}${oaAgeBadge(anime)}</div>${synopsisHTML}<div class="hero-actions"><button class="btn-primary" onclick="openAnimeDetail('${escapeHTML(anime.id)}', 'home')">▶ Смотреть</button><button class="btn-icon-heart" aria-label="Добавить в список" onclick="openStatusModal('${escapeHTML(anime.id)}', this)"><svg><use href="#oa-bookmark"></use></svg></button></div></div></div>`;
     });
     slider.innerHTML = sliderHTML;
     initDesktopHeroControls();
