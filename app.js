@@ -7099,21 +7099,21 @@ async function loadTopUsers() {
                 : '';
             const titleColor = title && /^#[0-9a-f]{3,8}$/i.test(String(title.color || '')) ? title.color : '#b5b5fd';
             const titleChip = title
-                ? `<span style="display:inline-flex;align-items:center;margin-top:4px;padding:2px 6px;border-radius:999px;border:1px solid ${escapeHTML(titleColor)}55;background:${escapeHTML(titleColor)}14;color:${escapeHTML(titleColor)};font-size:10px;line-height:1.2;max-width:100%;">${escapeHTML(title.name || 'Титул')}</span>`
+                ? `<span class="oa-leader-title" style="--oa-leader-title-color:${escapeHTML(titleColor)}">${escapeHTML(title.name || 'Титул')}</span>`
                 : '';
-            const titleHtml = badgeHtml || titleChip ? `<span style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px;">${badgeHtml}${titleChip}</span>` : '';
             const streak = Math.max(0, Number(user.days_streak) || 0);
-            return `<div style="margin-top:4px;">
-                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px;color:#c7c7d1;">
-                    <span style="padding:2px 5px;border-radius:6px;background:rgba(92, 92, 246,.16);color:#b5b5fd;font-weight:700;">Ур. ${level}</span>
+            return `<div class="oa-leader-details">
+                <div class="oa-leader-stats">
+                    <span class="oa-leader-level">Ур. ${level}</span>
                     <span>${level === 999 ? 'Макс. уровень' : `${currentXp} / 100 XP`}</span>
-                    <span style="color:#888;">🏆 ${achievements} ${achievements === 1 ? 'достижение' : 'достижений'}</span>
-                    <span style="color:#ffb86b;">🔥 ${streak} дн.</span>
                 </div>
-                <div aria-label="Прогресс до следующего уровня" style="height:3px;margin-top:4px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden;">
-                    <div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#5c5cf6,#8484fc);border-radius:6px;"></div>
+                <div class="oa-leader-progress" aria-label="Прогресс до следующего уровня">
+                    <div style="width:${progress}%;"></div>
                 </div>
-                ${titleHtml}
+                <div class="oa-leader-metrics">
+                    <span>🏆 ${achievements} ${achievements === 1 ? 'достижение' : 'достижений'}</span>
+                    <span>🔥 ${streak} дн.</span>
+                </div>
             </div>`;
         };
 
@@ -7123,10 +7123,20 @@ async function loadTopUsers() {
             const avatarUrl = user.avatar_url ? safeUrl(user.avatar_url) : '';
             const nameChar = user.name && user.name[0] ? escapeHTML(user.name[0].toUpperCase()) : '?';
             const avatarHtml = avatarUrl ? `<img src="${escapeHTML(avatarUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;">` : nameChar;
-            const rankHtml = `<span aria-label="Место ${rank}" style="width:34px;text-align:center;flex-shrink:0;color:${rank === 1 ? '#ffd778' : '#aaa'};font-size:12px;font-weight:800;">#${rank}</span>`;
+            const rankHtml = `<span class="oa-leader-rank" aria-label="Место ${rank}">${rank === 1 ? '<span aria-hidden="true">♛</span>' : ''}<strong>#${rank}</strong></span>`;
+            const title = user.active_title ? titlesMap.get(String(user.active_title)) : null;
+            const badge = user.active_badge ? badgesMap.get(String(user.active_badge)) : null;
+            const badgeUrl = badge ? safeUrl(badge.image_url) : '';
+            const badgeHtml = badgeUrl
+                ? `<img class="oa-leader-badge" src="${escapeHTML(badgeUrl)}" alt="" title="${escapeHTML(badge.name || 'Значок')}" loading="lazy">`
+                : '';
+            const titleColor = title && /^#[0-9a-f]{3,8}$/i.test(String(title.color || '')) ? title.color : '#b5b5fd';
+            const titleChip = title
+                ? `<span class="oa-leader-title" style="--oa-leader-title-color:${escapeHTML(titleColor)}">${escapeHTML(title.name || 'Титул')}</span>`
+                : '';
             return `<div data-user-id="${escapeHTML(String(user.id))}" data-rank="${rank}" class="oa-leaderboard-row${isSelf ? ' is-self' : ''}" onclick="openUserFromTop('${escapeHTML(String(user.id))}')" style="display:flex;align-items:center;gap:8px;background:#14141f;border-radius:11px;padding:8px 9px;border:1px solid rgba(255,255,255,.06);cursor:pointer;">
                 ${rankHtml}<div class="friend-avatar" style="width:36px;height:36px;font-size:14px;flex-shrink:0;">${avatarHtml}</div>
-                <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:5px;min-width:0;"><h3 style="color:${rank === 1 ? '#ffd778' : (isSelf ? '#c7bcff' : 'var(--text)')};font-size:13px;margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(user.name || 'Игрок')}</h3></div>${renderUserDetails(user)}</div>
+                <div class="oa-leader-main"><div class="oa-leader-name-line"><h3 style="color:${rank === 1 ? '#ffd778' : (isSelf ? '#c7bcff' : 'var(--text)')};">${escapeHTML(user.name || 'Игрок')}</h3>${badgeHtml}${titleChip}</div>${renderUserDetails(user)}</div>
             </div>`;
         }).join('');
         [...container.children].forEach((row, index) => {
