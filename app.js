@@ -6318,8 +6318,16 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 aria-pressed="${value === Number(userRating)}"><span aria-hidden="true">★</span></button>`;
         }).join('');
 
-        const commentPremiumIds = await oaGetPremiumUserIds(comments.map(comment => comment.user_id));
-        comments = comments.map(comment => ({ ...comment, is_premium: commentPremiumIds.has(String(comment.user_id || '')) }));
+        const commentUserIds = comments.map(comment => comment.user_id);
+        const [commentPremiumIds, commentIdentityData] = await Promise.all([
+            oaGetPremiumUserIds(commentUserIds),
+            oaLoadCommentIdentityData(commentUserIds)
+        ]);
+        comments = comments.map(comment => ({
+            ...comment,
+            is_premium: commentPremiumIds.has(String(comment.user_id || '')),
+            identity: commentIdentityData.get(String(comment.user_id || '')) || null
+        }));
         const commentsHtml = oaRenderDetailComments(comments,'newest',account);
 
         container.innerHTML = `
