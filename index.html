@@ -4034,6 +4034,19 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 .oa-premium-identity.is-compact img{width:17px;height:17px;flex-basis:17px}
 #tg-name>.oa-premium-identity{font-size:11px}
 #tg-name>#tg-name-text{display:inline-block}
+/* Keep the Premium emblem compact inside the large profile-name heading. */
+#screen-profile #tg-name>.oa-premium-identity{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;height:32px!important;min-height:32px!important;max-height:32px!important;
+  gap:5px!important;padding:3px 10px 3px 4px!important;margin:0 8px 0 0!important;
+  font-size:12px!important;line-height:1!important;box-sizing:border-box!important;
+  vertical-align:middle!important;
+}
+#screen-profile #tg-name>.oa-premium-identity img{
+  display:block!important;width:23px!important;height:23px!important;
+  min-width:23px!important;max-width:23px!important;min-height:23px!important;max-height:23px!important;
+  flex:0 0 23px!important;object-fit:contain!important;margin:0!important;
+}
 @keyframes oaPremiumShine{
   0%,72%{transform:translateX(-160%) rotate(18deg)}
   88%,100%{transform:translateX(560%) rotate(18deg)}
