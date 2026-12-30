@@ -3259,7 +3259,7 @@ async function startWatching(anime) {
             };
             const results = await Promise.allSettled(queries.map(async query => {
                 const response = await oaApiFetch(`${BACKEND_URL}/api/animevost/search?query=${encodeURIComponent(query)}`, {
-                    headers:{Accept:'application/json'}, signal:AbortSignal.timeout(4500)
+                    headers:{Accept:'application/json'}, signal:AbortSignal.timeout(12000)
                 });
                 if (!response.ok) throw new Error(`AnimeVost HTTP ${response.status}`);
                 return response.json();
