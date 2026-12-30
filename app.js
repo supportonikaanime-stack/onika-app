@@ -3220,7 +3220,8 @@ function oaReleaseLooksLikeMovie(release) {
     const explicit = oaContentKind(release);
     if (explicit) return explicit === 'movie';
     const title = releaseTitleCandidates(release).join(' ').toLowerCase();
-    return /(?:^|[\s\[(])(?:movie|film|фильм|полнометражн\w*)(?:$|[\s\])])/i.test(title);
+    if (/(?:^|[\s\[(])(?:movie|film|фильм|полнометражн\w*)(?:$|[\s\])])/i.test(title)) return true;
+    return null;
 }
 
 function oaSelectedAnimeIsMovie(anime) {
