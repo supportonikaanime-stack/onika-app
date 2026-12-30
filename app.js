@@ -3258,7 +3258,7 @@ async function startWatching(anime) {
                 ));
             };
             const results = await Promise.allSettled(queries.map(async query => {
-                const response = await oaApiFetch(`${BACKEND_URL}/api/animevost/search?query=${encodeURIComponent(query)}`, {
+                const response = await oaApiFetch(`https://onika-api-edge.support-onikaanime.workers.dev/api/animevost/search?query=${encodeURIComponent(query)}`, {
                     headers:{Accept:'application/json'}, signal:AbortSignal.timeout(12000)
                 });
                 if (!response.ok) throw new Error(`AnimeVost HTTP ${response.status}`);
@@ -3458,7 +3458,7 @@ async function loadAniLibertyRelease(release) {
 
 
 async function animeVostRequest(path, signal) {
-    const response = await oaApiFetch(new URL(path, BACKEND_URL), {signal, headers:{Accept:'application/json'}});
+    const response = await oaApiFetch(new URL(path, 'https://onika-api-edge.support-onikaanime.workers.dev'), {signal, headers:{Accept:'application/json'}});
     const text = await response.text();
     let data;
     try { data = JSON.parse(text); } catch { throw new Error(`AnimeVost вернул не JSON (HTTP ${response.status}).`); }
