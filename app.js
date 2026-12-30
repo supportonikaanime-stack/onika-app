@@ -3281,7 +3281,7 @@ async function startWatching(anime) {
             return [...found.values()];
         })();
         const settledSearches = await Promise.allSettled(attempts.map(async attempt => {
-            const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(6500));
+            const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(4000));
             return {attempt, data};
         }));
         if (request !== oaRecentRequest) return;
