@@ -4101,6 +4101,40 @@ body.oa-detail-lightbox-open { overflow:hidden; }
   }
 }
 </style>
+<style id="oa-comment-identity-layout">
+/* Anime comment identity: half-size Premium pill, then nickname and equipped badge, title below. */
+#oa-detail-comments-list .oa-detail-comment .oa-comment-name-line{
+  display:flex;align-items:center;flex-wrap:nowrap;gap:6px;min-width:0;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-detail-comment-name{
+  display:inline-flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-detail-comment-name>span:last-child{
+  min-width:0;overflow-wrap:anywhere;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-premium-identity{
+  display:inline-flex;align-items:center;gap:2.7px;
+  min-height:13.08px;padding:1.54px 4.62px 1.54px 2.69px;margin:0;
+  border-width:.5px;border-radius:999px;font-size:4.62px;line-height:1;
+  flex:0 0 auto;white-space:nowrap;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-premium-moon{
+  display:block;width:8.66px;height:8.66px;flex:0 0 8.66px;
+  filter:drop-shadow(0 0 1.4px rgba(190,133,255,.3));
+}
+#oa-detail-comments-list .oa-detail-comment .oa-comment-user-badge{
+  display:block;width:16px;height:16px;flex:0 0 16px;object-fit:contain;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-comment-identity>.oa-comment-user-title,
+#oa-detail-comments-list .oa-detail-comment .oa-comment-identity>.oa-comment-user-title.animated-title{
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-height:13.08px;max-width:100%;width:max-content;padding:1.54px 4.62px;
+  border:1px solid var(--oa-comment-title-color,#a98bea);border-radius:999px;
+  color:var(--oa-comment-title-color,#cbb6ff);font-size:4.62px;font-weight:750;
+  line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(35,22,57,.16);
+}
+</style>
 
 </head>
 <body>
