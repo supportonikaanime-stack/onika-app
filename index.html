@@ -6964,6 +6964,30 @@ body.oa-modal-open{overflow:hidden}
 @media (max-width: 899px) {
   .oa-desktop-hero-controls, .oa-desktop-carousel-controls { display: none !important; }
 }
+
+
+<style id="oa-catalog-desktop-six-columns-fix">
+/* Final desktop override: later legacy media queries must not reset the catalog to 3 columns. */
+@media (min-width: 900px) {
+  #screen-catalog #catalog-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: 1500px !important;
+    margin: 0 auto !important;
+    padding: 8px 24px 0 !important;
+    box-sizing: border-box !important;
+  }
+  #screen-catalog #catalog-grid .catalog-card {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 270px !important;
+    aspect-ratio: 2 / 3 !important;
+    border-radius: 13px !important;
+  }
+}
+</style>
 </style>
 </body>
 </html>
