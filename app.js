@@ -3369,7 +3369,7 @@ function renderPlayerSelection() {
         loading.className = 'oa-al-loading';
         loading.textContent = 'Ищем доступные релизы…';
         container.appendChild(loading);
-    } else if (currentAniLibertyReleases.length) {
+    } else if (currentAniLibertyReleases.length || currentAnimeVostReleases.length) {
         container.append(oaFlowCard('▶', 'OnikaPlayer', 'Встроенный плеер', () => switchTab('voice')));
     } else {
         const empty = document.createElement('div');
@@ -3437,12 +3437,20 @@ async function animeVostRequest(path, signal) {
 function normalizeAnimeVostPlaylist(payload) {
     const rows = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
     return rows.map((row,index) => {
-        const hd = typeof row?.hd === 'string' ? row.hd.replace(/^http:\\/\\//i,'https://') : '';
-        const std = typeof row?.std === 'string' ? row.std.replace(/^http:\\/\\//i,'https://') : '';
+        const normalizeMediaUrl = value => {
+            if (typeof value !== 'string' || !value.trim()) return '';
+            try {
+                const url = new URL(value.trim().replace(/^http:\/\//i,'https://'));
+                if (url.protocol !== 'https:' || !/^(?:[a-z0-9-]+\.)*animetop\.info$/i.test(url.hostname) || url.username || url.password || url.port) return '';
+                return url.href;
+            } catch { return ''; }
+        };
+        const hd = normalizeMediaUrl(row?.hd);
+        const std = normalizeMediaUrl(row?.std);
         const episode = {ordinal: index + 1, title: playerText(row?.name, `Серия ${index+1}`)};
         if (hd) episode.mp4_720 = hd;
         if (std) episode.mp4_480 = std;
-        const match = String(row?.name || '').match(/(?:серия|episode|ep\\.?|#)\\s*(\\d+)/i);
+        const match = String(row?.name || '').match(/(?:серия|episode|ep\.?|#)\s*(\d+)/i);
         if (match) episode.ordinal = Number(match[1]);
         return episode;
     }).filter(episode => episode.mp4_720 || episode.mp4_480)
@@ -4268,15 +4276,23 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
     oaResumeRequestController = controller;
     const timer = setTimeout(() => controller.abort(new DOMException('Calendar request timed out', 'TimeoutError')), 45000);
     try {
-        const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
+        const isAnimeVost = String(row.releaseKey).startsWith('animevost:');
+        let release, episodes;
+        if (isAnimeVost) {
+            const id = String(row.releaseKey).slice('animevost:'.length);
+            release = {id:'animevost:' + id, name:row.title, source:'animevost'};
+            episodes = await loadAnimeVostEpisodes({id}, controller.signal);
+        } else {
+            const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
+            release = data?.data ?? data;
+            episodes = getAniLibertyEpisodes(release);
+        }
         if (!stillHere() || oldPlayer !== oaActivePlayer) return;
-        const release = data?.data ?? data;
         // A server sync may have refreshed this episode while the release was loading.
         // Re-read the newest local row immediately before handing progress to the player.
         const progressKey = oaProgressSyncKey(row);
         const latestRow = progressKey ? oaProgress()[progressKey] : null;
         const resumeRow = latestRow && Number(latestRow.updated) > Number(row.updated) ? latestRow : row;
-        const episodes = getAniLibertyEpisodes(release);
         const index = episodes.findIndex((episode,i) => String(oaOrdinal(episode,i)) === String(resumeRow.ordinal));
         if (index < 0) throw new Error('Серия отсутствует');
         const streams = getAniLibertyStreams(episodes[index]);
@@ -4284,6 +4300,8 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
         currentAnimeForPlayer = {id:resumeRow.animeId, shikimoriId:resumeRow.shikimoriId, title_ru:resumeRow.title, poster:resumeRow.poster, kind:resumeRow.kind, status:resumeRow.status, episodes:resumeRow.total};
         currentAniLibertyRelease = release;
         currentAniLibertyEpisodes = episodes;
+        oaCurrentReleaseLoader = isAnimeVost ? loadAnimeVostRelease : loadAniLibertyRelease;
+        oaSelectedVoiceLabel = isAnimeVost ? 'AnimeVost' : 'AniLibria';
         const epsTitle = document.getElementById('eps-title');
         if (epsTitle) epsTitle.textContent = `${resumeRow.title} — серии`;
         openAniLibertyPlayer(streams, resumeRow.ordinal, episodes[index], backTab === 'home', {backTab, saved:resumeRow});
