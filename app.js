@@ -3634,6 +3634,7 @@ function oaRenderContinueHome() {
             card.addEventListener('click', () => resumeOaHistory(row, card, 'home'));
             return card;
         }));
+        initDesktopCarouselControls();
     } catch (error) {
         oaDebug('continue_render_failed',{name:error?.name,message:error?.message});
         list.hidden = true;
@@ -7606,7 +7607,12 @@ function initDesktopCarouselControls() {
     ['continue-list', 'seasonal-list', 'popular-list', 'announced-list'].forEach((listId) => {
         const list = document.getElementById(listId);
         const section = list?.closest('.content-section');
-        if (!list || !section || section.querySelector('.oa-desktop-carousel-controls')) return;
+        if (!list || !section) return;
+        if (listId === 'continue-list' && !list.children.length) return;
+        if (section.querySelector('.oa-desktop-carousel-controls')) {
+            section.__oaUpdateCarouselArrows?.();
+            return;
+        }
         const controls = document.createElement('div');
         controls.className = 'oa-desktop-carousel-controls';
         controls.setAttribute('aria-label', listId === 'continue-list' ? 'Перелистывание продолжения просмотра' : 'Перелистывание аниме');
@@ -7632,6 +7638,7 @@ function initDesktopCarouselControls() {
             prevButton.setAttribute('aria-hidden', String(atStart));
             nextButton.setAttribute('aria-hidden', String(atEnd));
         };
+        section.__oaUpdateCarouselArrows = updateArrowVisibility;
         const scrollCarousel = (direction) => {
             const distance = Math.max(420, list.clientWidth * 0.72) * direction;
             if (typeof list.scrollBy === 'function') {
