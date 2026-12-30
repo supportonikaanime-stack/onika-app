@@ -3020,7 +3020,7 @@ function renderVoiceSelection() {
             const seasons = getAniLibertyReleaseSeasonNumbers(release);
             const mismatch = Boolean(provider.label === 'AniLibria' && season && seasons.length && !seasons.includes(season));
             const count = provider.label === 'AnimeVost' ? (Number(release.episodes_count) || null) : getAniLibertyReleaseEpisodeCount(release);
-            const detail = [releases.length > 1 ? getAniLibertyReleaseTitle(release) : 'Русская озвучка', mismatch ? 'Другой сезон' : count ? `Серий: ${count}` : ''].filter(Boolean).join(' · ');
+            const detail = ['Русская озвучка', count ? `Серий: ${count}` : ''].filter(Boolean).join(' · ');
             return oaFlowCard(provider.icon || '♫',provider.label,detail,() => provider.open(release),mismatch);
         });
     });
@@ -3275,7 +3275,14 @@ async function startWatching(anime) {
                     const id = Number(item?.id);
                     const title = playerText(item?.title, '').trim();
                     if (!Number.isSafeInteger(id) || id <= 0 || !title || !matchesAnimeVostTitle(title)) continue;
-                    if (!found.has(id)) found.set(id, {id, name:title, title, year:item.year ?? null, source:'animevost'});
+                    // AnimeVost titles without an explicit season marker are season 1.
+                    // Keep only the season represented by the currently selected Shikimori entry.
+                    const requestedSeason = seasonInfo.number || 1;
+                    const releaseSeason = seasonNumberFromText(title) || 1;
+                    if (releaseSeason !== requestedSeason) continue;
+                    const episodeRange = title.match(/\[(?:\d+\s*[-–]\s*)?(\d+)\s+из\s+(\d+)\]/i);
+                    const episodesCount = episodeRange ? Number(episodeRange[2]) : null;
+                    if (!found.has(id)) found.set(id, {id, name:title, title, episodes_count:episodesCount, year:item.year ?? null, source:'animevost'});
                 }
             });
             return [...found.values()];
