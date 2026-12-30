@@ -3268,34 +3268,38 @@ async function startWatching(anime) {
                 return [];
             }
         })();
+        const settledSearches = await Promise.allSettled(attempts.map(async attempt => {
+            const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(6500));
+            return {attempt, data};
+        }));
+        if (request !== oaRecentRequest) return;
         const unique = new Map();
-        for (const attempt of attempts) {
+        settledSearches.forEach((result,index) => {
+            const attempt = attempts[index];
             const diagnostic = { ...attempt, count: 0, rawText: '', error: '' };
             currentAniLibertySearchDiagnostics.attempts.push(diagnostic);
-            try {
-                const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query));
-                if (request !== oaRecentRequest) return;
-                let rawText = ''; try { rawText = JSON.stringify(data, null, 2) || 'null'; } catch (_) { rawText = String(data); }
-                diagnostic.rawText = rawText.slice(0,18000) + (rawText.length>18000 ? '\n… (ответ обрезан в диагностике)' : '');
-                const releases = getAniLibertyReleaseList(data).filter(item => item && typeof item === 'object');
-                diagnostic.count = releases.length;
-                for (const release of releases) {
-                    const key = getAniLibertyReleaseKey(release);
-                    if (key == null) continue;
-                    const mapKey = String(key);
-                    if (unique.has(mapKey)) {
-                        const existing = unique.get(mapKey);
-                        if (!existing.__oaSearchSources.includes(attempt.label)) existing.__oaSearchSources.push(attempt.label);
-                    } else {
-                        unique.set(mapKey, { ...release, __oaSearchSources: [attempt.label] });
-                    }
-                }
-            } catch (error) {
-                if (request !== oaRecentRequest) return;
-                diagnostic.error = String(error?.message || error);
+            if (result.status !== 'fulfilled') {
+                diagnostic.error = String(result.reason?.message || result.reason || 'Ошибка запроса');
                 diagnostic.rawText = `Ошибка запроса: ${diagnostic.error}`;
+                return;
             }
-        }
+            const data = result.value.data;
+            let rawText = ''; try { rawText = JSON.stringify(data, null, 2) || 'null'; } catch (_) { rawText = String(data); }
+            diagnostic.rawText = rawText.slice(0,18000) + (rawText.length>18000 ? '\n… (ответ обрезан в диагностике)' : '');
+            const releases = getAniLibertyReleaseList(data).filter(item => item && typeof item === 'object');
+            diagnostic.count = releases.length;
+            for (const release of releases) {
+                const key = getAniLibertyReleaseKey(release);
+                if (key == null) continue;
+                const mapKey = String(key);
+                if (unique.has(mapKey)) {
+                    const existing = unique.get(mapKey);
+                    if (!existing.__oaSearchSources.includes(attempt.label)) existing.__oaSearchSources.push(attempt.label);
+                } else {
+                    unique.set(mapKey, { ...release, __oaSearchSources: [attempt.label] });
+                }
+            }
+        });
         const allSearchCandidates = [...unique.values()];
         currentAniLibertyReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
         currentAnimeVostReleases = await animeVostSearch;
