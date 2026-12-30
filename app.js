@@ -621,7 +621,7 @@ async function oaAniListRequest(query, variables, signal) {
 }
 async function oaFindAniListMedia(anime) {
     const shikiId = String(anime?.shikimoriId || anime?.rawId || anime?.id || '').replace(/^shikimori_/, '');
-    if (!/^[1-9]\\d*$/.test(shikiId)) return null;
+    if (!/^[1-9]\d*$/.test(shikiId)) return null;
     if (ANILIST_MEDIA_CACHE.has(shikiId)) return ANILIST_MEDIA_CACHE.get(shikiId);
     if (ANILIST_MEDIA_REQUESTS.has(shikiId)) return ANILIST_MEDIA_REQUESTS.get(shikiId);
 
@@ -660,7 +660,7 @@ async function oaFindAniListMedia(anime) {
             const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(value => value.length >= 2))].slice(0, 12);
             const wanted = new Set(titles.map(oaAniListTitleKey).filter(Boolean));
             const yearSource = source?.year || source?.aired_on || source?.aired?.from || source?.aired?.string || '';
-            const yearMatch = String(yearSource).match(/(?:19|20)\\d{2}/);
+            const yearMatch = String(yearSource).match(/(?:19|20)\d{2}/);
             const year = yearMatch ? Number(yearMatch[0]) : null;
             const candidates = new Map();
 
