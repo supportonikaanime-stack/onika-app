@@ -4435,7 +4435,10 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     const episodeButton = byId('watch-episodes');
     byId('watch-title').textContent = title;
     const voiceBadge = find('.oa-voice');
-    if (voiceBadge) voiceBadge.textContent = oaSelectedVoiceLabel || selectedVoice || 'Озвучка';
+    const activeVoiceLabel = release?.source === 'animevost' || String(release?.alias || '').startsWith('animevost_')
+        ? 'AnimeVost'
+        : (selectedVoice === 'AnimeVost' ? 'AnimeVost' : 'AniLiberty');
+    if (voiceBadge) voiceBadge.textContent = activeVoiceLabel;
     byId('watch-episode-label').textContent = `${ordinal} серия`;
     find('.oa-episode-badge').textContent = ordinal;
     const poster = episode?.preview?.src ?? (typeof episode?.preview === 'string' ? episode.preview : '') ?? '';
