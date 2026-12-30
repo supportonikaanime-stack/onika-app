@@ -7037,10 +7037,23 @@ body.oa-modal-open{overflow:hidden}
 @media (max-width: 600px) {
   #screen-home #heroSection .hero-bg-poster,
   #screen-home #heroSection .hero-slide.active .hero-bg-poster {
-    /* One continuous image on mobile: no separate banner strip over a poster. */
-    background-size: cover, 0 0 !important;
-    background-position: center center, center center !important;
+    /* Show the complete wide banner; use the same image as a soft full-bleed backdrop. */
+    isolation: isolate !important;
+    background-image: var(--oa-hero-image) !important;
+    background-size: contain !important;
+    background-position: center center !important;
     background-repeat: no-repeat !important;
+  }
+  #screen-home #heroSection .hero-bg-poster::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: -18px !important;
+    z-index: -1 !important;
+    background-image: var(--oa-hero-image) !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    filter: blur(16px) brightness(.48) !important;
+    transform: scale(1.06) !important;
   }
 }
 </style>
