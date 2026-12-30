@@ -7026,13 +7026,19 @@ body.oa-modal-open{overflow:hidden}
 </style>
 
 <style id="oa-anilist-banner-framing">
-/* AniList supplies wide banners only. Keep the Shikimori poster as the sole poster source. */
+/* AniList supplies wide banners only. Shikimori posters are never enlarged into hero banners. */
 #screen-home #heroSection .hero-bg-poster,
 #screen-home #heroSection .hero-slide.active .hero-bg-poster {
   background-size: cover !important;
-  background-position: center center !important;
+  background-position: center 44% !important;
   animation: none !important;
   transform: none !important;
+}
+@media (max-width: 600px) {
+  #screen-home #heroSection .hero-bg-poster,
+  #screen-home #heroSection .hero-slide.active .hero-bg-poster {
+    background-position: center 44% !important;
+  }
 }
 </style>
 </body>
