@@ -4007,32 +4007,47 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 </style>
 
 <style id="oa-premium-identity-style">
-/* Premium is a quiet identity detail, not a large medal or pill. */
+/* Glass capsule: 85% transparent interior, delicate crescent mark. */
 .oa-premium-identity{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  vertical-align:middle;white-space:nowrap;flex:0 0 auto;
-  margin:0;color:#c69aff;font-size:14px;font-weight:650;
-  line-height:1.2;letter-spacing:.005em;
-  background:none;border:0;border-radius:0;padding:0;
-  box-shadow:none;text-shadow:0 0 10px rgba(173,112,255,.16);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  flex:0 0 auto;white-space:nowrap;vertical-align:middle;box-sizing:border-box;
+  min-height:34px;padding:4px 12px 4px 7px;margin:0 8px 0 0;
+  border:1px solid rgba(190,143,255,.48);border-radius:999px;
+  color:#d5b5ff;font-size:13px;font-weight:750;line-height:1;letter-spacing:.005em;
+  background:linear-gradient(135deg,rgba(86,49,133,.15),rgba(36,20,62,.15));
+  box-shadow:0 0 12px rgba(151,91,226,.13),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  position:relative;isolation:isolate;overflow:hidden;
 }
-.oa-premium-identity svg{
-  display:block;width:16px;height:16px;flex:0 0 16px;
-  overflow:visible;color:#c69aff;
+.oa-premium-identity::after{
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.055),transparent 42%,rgba(168,112,255,.035));
+  z-index:-1;
+}
+.oa-premium-moon{
+  display:block;width:25px;height:25px;flex:0 0 25px;overflow:visible;
+  filter:drop-shadow(0 0 4px rgba(174,112,255,.42));
 }
 .oa-premium-identity>span{display:inline-block}
 .oa-premium-identity.is-compact{
-  gap:3px;font-size:10px;margin-right:4px;
+  min-height:22px;gap:3px;padding:2px 6px 2px 4px;margin-right:4px;
+  font-size:10px;border-radius:999px;
 }
-.oa-premium-identity.is-compact svg{width:12px;height:12px;flex-basis:12px}
+.oa-premium-identity.is-compact .oa-premium-moon{
+  width:16px;height:16px;flex-basis:16px;
+}
+#tg-name>.oa-premium-identity{font-size:12px}
 #tg-name>#tg-name-text{display:inline-block}
-#screen-profile .oa-premium-profile-line{
-  display:flex;align-items:center;justify-content:center;
-  gap:5px;margin:-2px 0 12px;font-size:14px;
-}
 @media(max-width:480px){
-  #screen-profile .oa-premium-profile-line{font-size:13px;margin:-3px 0 11px}
-  #screen-profile .oa-premium-profile-line svg{width:15px;height:15px;flex-basis:15px}
+  #screen-profile #tg-name>.oa-premium-identity{
+    min-height:32px;padding:3px 9px 3px 6px;gap:5px;margin-right:7px;font-size:12px;
+  }
+  #screen-profile #tg-name>.oa-premium-identity .oa-premium-moon{
+    width:23px;height:23px;flex-basis:23px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .oa-premium-identity{scroll-behavior:auto}
 }
 </style>
 
