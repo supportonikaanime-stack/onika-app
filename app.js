@@ -405,6 +405,16 @@ document.addEventListener('keydown', event => {
 function oaUseSession(session) {
     const account = session?.user?.id || null;
     oaDebug('auth_session_applied',{signedIn:Boolean(account),hasAccessToken:typeof session?.access_token==='string'});
+
+    // Keep the home-header guest action in sync with the authoritative Supabase session.
+    // Do this before the duplicate-session guard so repeated auth events also repair the UI.
+    const guestLoginButton = document.getElementById('oa-guest-login');
+    if (guestLoginButton) {
+        guestLoginButton.hidden = Boolean(account);
+        guestLoginButton.setAttribute('aria-hidden', String(Boolean(account)));
+        guestLoginButton.tabIndex = account ? -1 : 0;
+    }
+
     if (account === MY_ID) return;
     oaResumeRequestController?.abort();
     oaResumeRequestController = null;
