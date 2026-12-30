@@ -1,34 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-labelledby="title desc">
 <title id="title">OnikaAnime Premium lightning</title>
-<desc id="desc">A finely outlined violet lightning bolt with a subtle orbital sweep and two small stars. Transparent background.</desc>
+<desc id="desc">A delicate hollow violet lightning bolt drawn with fine gradient outlines, with a few subtle star accents. The background is fully transparent.</desc>
 <defs>
-  <linearGradient id="boltFill" x1="10" y1="3" x2="29" y2="37" gradientUnits="userSpaceOnUse">
-    <stop stop-color="#fff0ff"/>
-    <stop offset=".22" stop-color="#e0b5ff"/>
-    <stop offset=".52" stop-color="#b16bfa"/>
-    <stop offset=".82" stop-color="#7938c8"/>
-    <stop offset="1" stop-color="#54218f"/>
+  <linearGradient id="boltStroke" x1="8" y1="3" x2="31" y2="37" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#f8eaff"/>
+    <stop offset=".34" stop-color="#d1a0ff"/>
+    <stop offset=".7" stop-color="#a66be9"/>
+    <stop offset="1" stop-color="#7540bb"/>
   </linearGradient>
-  <linearGradient id="boltEdge" x1="7" y1="5" x2="32" y2="35" gradientUnits="userSpaceOnUse">
-    <stop stop-color="#fff7ff"/>
-    <stop offset=".45" stop-color="#d8a4ff"/>
-    <stop offset="1" stop-color="#8b4ed6"/>
+  <linearGradient id="fineAccent" x1="4" y1="7" x2="35" y2="33" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#f4ddff"/>
+    <stop offset="1" stop-color="#9c65d5"/>
   </linearGradient>
-  <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
-    <feGaussianBlur stdDeviation="1.25" result="blur"/>
+  <filter id="lineGlow" x="-70%" y="-70%" width="240%" height="240%">
+    <feGaussianBlur stdDeviation=".65" result="blur"/>
     <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
 </defs>
-<!-- A clean, sharp bolt with a slim bevel line. -->
-<path d="M24.8 2.8 8.1 21.3h10.1l-2.9 15.9 17-21H22.1l2.7-13.4Z"
- fill="url(#boltFill)" stroke="url(#boltEdge)" stroke-width="1.15" stroke-linejoin="round" filter="url(#softGlow)"/>
-<path d="m22.5 7.1-10.8 12h9.1l-2.1 11.1" fill="none" stroke="#fff4ff" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-<path d="m25.4 18.2-5.3 6.5" fill="none" stroke="#6b32ad" stroke-width=".7" stroke-linecap="round" opacity=".65"/>
-<!-- Thin orbital curve, intentionally kept light so the bolt stays dominant. -->
-<path d="M5.2 27.8c4.2 5.2 13.1 6.8 22.1 3.2" fill="none" stroke="#a968eb" stroke-width=".85" stroke-linecap="round" opacity=".7"/>
-<path d="M5.2 27.8c4.2 5.2 13.1 6.8 22.1 3.2" fill="none" stroke="#f0d7ff" stroke-width=".35" stroke-linecap="round" opacity=".8"/>
-<!-- Two small four-point stars. -->
-<path d="m6.8 5.1.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="#f1d8ff" filter="url(#softGlow)"/>
-<path d="m33 26.1.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="#dcb4ff"/>
-<circle cx="31.8" cy="7.5" r=".75" fill="#fff" opacity=".9"/>
+
+<!-- Hollow bolt: no fill, only a fine continuous contour. -->
+<path d="M25.3 3.2 9.1 21.1h10.2l-3.1 15.7 16.7-20.7H22.2l3.1-12.9Z"
+      fill="none" stroke="url(#boltStroke)" stroke-width="1.25"
+      stroke-linecap="round" stroke-linejoin="round" filter="url(#lineGlow)"/>
+<!-- Delicate inner glint, not a filled facet. -->
+<path d="m22.8 7.4-10.2 11.4h8.1l-1.9 9.8"
+      fill="none" stroke="#f6e8ff" stroke-width=".58"
+      stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+
+<!-- Fine orbital accents. -->
+<path d="M4.8 28.1c4.5 4.7 12.4 6.1 20.2 3.5"
+      fill="none" stroke="url(#fineAccent)" stroke-width=".48"
+      stroke-linecap="round" opacity=".78"/>
+<path d="M29.1 8.3c1.7 1.1 2.8 2.7 3.2 4.5"
+      fill="none" stroke="#d8b5f5" stroke-width=".42"
+      stroke-linecap="round" opacity=".7"/>
+
+<!-- Tiny, lightly drawn stars. -->
+<path d="m6.8 5.2.75 2.1 2.1.75-2.1.75-.75 2.1-.75-2.1-2.1-.75 2.1-.75z"
+      fill="none" stroke="#e9ceff" stroke-width=".58" stroke-linejoin="round"/>
+<path d="m34 26.4.55 1.55 1.55.55-1.55.55-.55 1.55-.55-1.55-1.55-.55 1.55-.55z"
+      fill="none" stroke="#c99aff" stroke-width=".52" stroke-linejoin="round"/>
+<circle cx="31.2" cy="5.8" r=".55" fill="#f4e8ff"/>
 </svg>
