@@ -6059,12 +6059,10 @@ function oaRenderDetailComments(rows, mode = 'newest', account = null) {
                         <div class="oa-comment-name-line">${premiumHtml}${titleInNameLine}<span class="oa-detail-comment-name"><span>${escapeHTML(comment.user_name || 'Пользователь')}</span></span>${badgeHtml}</div>
                         ${titleBelowPremium}
                     </div>
-                    <div class="oa-comment-date-actions">
-                        <time>${escapeHTML(date)}</time>
-                        ${own ? `<button type="button" class="oa-detail-comment-delete" data-delete-comment="${Number(comment.id)}" aria-label="Удалить отзыв" title="Удалить отзыв">×</button>` : ''}
-                    </div>
+                    ${own ? `<button type="button" class="oa-detail-comment-delete" data-delete-comment="${Number(comment.id)}" aria-label="Удалить отзыв" title="Удалить отзыв">×</button>` : ''}
                 </header>
                 <p>${escapeHTML(oaCensorCommentText(comment.text || '').text)}</p>
+                <footer class="oa-comment-footer"><time>${escapeHTML(date)}</time></footer>
             </div>
         </article>`;
     }).join('');
