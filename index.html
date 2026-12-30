@@ -6840,5 +6840,75 @@ body.oa-modal-open{overflow:hidden}
   #screen-home #heroSection .hero-content { width: min(72%, 620px) !important; padding: 32px !important; }
 }
 </style>
+
+<style id="oa-desktop-carousel-arrows">
+@media (min-width: 900px) {
+  #screen-home #heroSection { position: relative !important; }
+  .oa-desktop-arrow {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid rgba(220,214,255,.32);
+    border-radius: 50%;
+    color: #f5f2ff;
+    background: rgba(15,13,28,.76);
+    box-shadow: 0 5px 18px rgba(0,0,0,.32);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .oa-desktop-arrow svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .oa-desktop-arrow:hover {
+    background: rgba(91,75,190,.94);
+    border-color: rgba(190,178,255,.75);
+    transform: scale(1.07);
+  }
+  .oa-desktop-arrow:focus-visible {
+    outline: 2px solid #c1b6ff;
+    outline-offset: 3px;
+  }
+  .oa-desktop-hero-controls {
+    position: absolute;
+    z-index: 30;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+  .oa-desktop-hero-controls .oa-desktop-arrow { pointer-events: auto; }
+  .oa-desktop-carousel-controls {
+    position: absolute;
+    z-index: 10;
+    top: 58%;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 3px;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+  .oa-desktop-carousel-controls .oa-desktop-arrow { pointer-events: auto; }
+  .oa-desktop-carousel-controls .oa-desktop-arrow-prev { opacity: .88; }
+  .oa-desktop-carousel-controls .oa-desktop-arrow-next { margin-right: 1px; }
+  #screen-home .content-section:has(.oa-desktop-carousel-controls) { position: relative; }
+}
+@media (max-width: 899px) {
+  .oa-desktop-hero-controls, .oa-desktop-carousel-controls { display: none !important; }
+}
+</style>
 </body>
 </html>
