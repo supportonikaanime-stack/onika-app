@@ -2387,7 +2387,7 @@ async function searchFriend() {
     }
 }
 
-async function sendFriendRequest(friendId) {
+async function sendFriendRequest(friendId, options = {}) {
     if (!supabaseClient) { showToast('Нет соединения'); return; }
     if (!oaRequireAccount()) return;
     const account = MY_ID;
@@ -2399,12 +2399,14 @@ async function sendFriendRequest(friendId) {
         if (error) throw error;
 
         if (result === 'request_sent') {
-            document.getElementById('search-result-container')?.replaceChildren();
-            const searchInput = document.getElementById('friend-search-input');
-            if (searchInput) searchInput.value = '';
+            if (!options.fromProfile) {
+                document.getElementById('search-result-container')?.replaceChildren();
+                const searchInput = document.getElementById('friend-search-input');
+                if (searchInput) searchInput.value = '';
+                const reqTab = document.querySelector('.my-list-tabs .my-list-tab:nth-child(2)');
+                if (reqTab) switchFriendsTab('requests', reqTab);
+            }
             showToast('Заявка отправлена!');
-            const reqTab = document.querySelector('.my-list-tabs .my-list-tab:nth-child(2)');
-            if (reqTab) switchFriendsTab('requests', reqTab);
             return true;
         }
         if (result === 'accepted') {
@@ -2680,7 +2682,7 @@ async function openFriendProfile(id, name = '') {
                         btn.disabled = true;
                         btn.classList.add('is-sending');
                         btn.setAttribute('aria-label', 'Отправляем заявку');
-                        const sent = await sendFriendRequest(friend.id);
+                        const sent = await sendFriendRequest(friend.id, { fromProfile: true });
                         btn.classList.remove('is-sending');
                         if (sent) {
                             btn.classList.add('is-pending');
