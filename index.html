@@ -7037,7 +7037,11 @@ body.oa-modal-open{overflow:hidden}
 @media (max-width: 600px) {
   #screen-home #heroSection .hero-bg-poster,
   #screen-home #heroSection .hero-slide.active .hero-bg-poster {
-    background-position: center 44% !important;
+    /* Keep the complete AniList wide image visible on narrow screens.
+       The second layer (Shikimori poster) fills the remaining hero area. */
+    background-size: 100% auto, cover !important;
+    background-position: center center, center center !important;
+    background-repeat: no-repeat !important;
   }
 }
 </style>
