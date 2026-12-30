@@ -7590,6 +7590,7 @@ async function loadHomePage() {
     fill(seasonalList, seasonalItems, 'Не удалось загрузить', 'seasonal');
     fill(popularList, popularItems, 'Не удалось загрузить', 'popular');
     fill(upcomingList, upcomingItems, 'Пока нет анонсов', 'announced');
+    initDesktopCarouselControls();
 
     loadTopUsers();
 
@@ -7598,6 +7599,59 @@ async function loadHomePage() {
         sec.classList.remove('fade-in-section');
         obs.observe(sec);
     });
+}
+
+
+function initDesktopCarouselControls() {
+    if (!window.matchMedia('(min-width: 900px)').matches) return;
+    ['seasonal-list', 'popular-list', 'announced-list'].forEach((listId) => {
+        const list = document.getElementById(listId);
+        const section = list?.closest('.content-section');
+        if (!list || !section || section.querySelector('.oa-desktop-carousel-controls')) return;
+        const controls = document.createElement('div');
+        controls.className = 'oa-desktop-carousel-controls';
+        controls.setAttribute('aria-label', 'Перелистывание аниме');
+        controls.innerHTML = `
+            <button type="button" class="oa-desktop-arrow oa-desktop-arrow-prev" aria-label="Предыдущие аниме">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="oa-desktop-arrow oa-desktop-arrow-next" aria-label="Следующие аниме">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>`;
+        controls.querySelector('.oa-desktop-arrow-prev').addEventListener('click', () => {
+            list.scrollBy({ left: -Math.max(420, list.clientWidth * 0.72), behavior: 'smooth' });
+        });
+        controls.querySelector('.oa-desktop-arrow-next').addEventListener('click', () => {
+            list.scrollBy({ left: Math.max(420, list.clientWidth * 0.72), behavior: 'smooth' });
+        });
+        section.append(controls);
+    });
+}
+
+function initDesktopHeroControls() {
+    if (!window.matchMedia('(min-width: 900px)').matches) return;
+    const hero = document.getElementById('heroSection');
+    if (!hero || hero.querySelector('.oa-desktop-hero-controls')) return;
+    const controls = document.createElement('div');
+    controls.className = 'oa-desktop-hero-controls';
+    controls.innerHTML = `
+        <button type="button" class="oa-desktop-arrow oa-desktop-hero-prev" aria-label="Предыдущий баннер">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="oa-desktop-arrow oa-desktop-hero-next" aria-label="Следующий баннер">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>`;
+    controls.querySelector('.oa-desktop-hero-prev').addEventListener('click', () => {
+        if (!heroData?.length) return;
+        currentSlide = (currentSlide - 1 + heroData.length) % heroData.length;
+        goToSlide(currentSlide);
+        startSlideShow();
+    });
+    controls.querySelector('.oa-desktop-hero-next').addEventListener('click', () => {
+        nextSlide();
+        startSlideShow();
+    });
+    hero.append(controls);
 }
 
 function initHeroSlider() {
@@ -7618,6 +7672,7 @@ function initHeroSlider() {
         sliderHTML += `<div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}"><div class="hero-bg-poster" id="hero-bg-poster-${index}" style="background-image: ${heroBackground}; background-position: center top;"></div><div class="hero-gradient"></div><div class="hero-content"><span class="hero-kicker">В ФОКУСЕ</span><h1 class="hero-title">${escapeHTML(anime.title)}</h1><div class="hero-meta">${metaParts.map((item, metaIndex) => `<span class="hero-meta-item ${metaIndex === 0 && anime.score !== '?' ? 'hero-meta-rating' : ''}">${item}</span>`).join('<span class="hero-meta-separator">·</span>')}${oaAgeBadge(anime)}</div>${synopsisHTML}<div class="hero-actions"><button class="btn-primary" onclick="openAnimeDetail('${escapeHTML(anime.id)}', 'home')">▶ Смотреть</button><button class="btn-icon-heart" aria-label="Добавить в список" onclick="openStatusModal('${escapeHTML(anime.id)}', this)"><svg><use href="#oa-bookmark"></use></svg></button></div></div></div>`;
     });
     slider.innerHTML = sliderHTML;
+    initDesktopHeroControls();
     if (progressBar) progressBar.replaceChildren();
     const notificationSlot = document.getElementById('homeNotificationSlot');
     if (notificationSlot) notificationSlot.innerHTML = `<button type="button" id="heroNotificationButton" class="hero-notification-button" aria-label="Уведомления" onclick="openHeroNotifications(event)"><svg aria-hidden="true"><use href="#oa-bell"></use></svg><span id="heroNotificationCount" class="hero-notification-count"></span></button>`;
