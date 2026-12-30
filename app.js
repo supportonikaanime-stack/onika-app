@@ -622,63 +622,82 @@ async function oaAniListRequest(query, variables, signal) {
 async function oaFindAniListMedia(anime) {
     const shikiId = String(anime?.shikimoriId || anime?.rawId || anime?.id || '').replace(/^shikimori_/, '');
     if (!/^[1-9]\d*$/.test(shikiId)) { oaDebug('anilist_skip_invalid_shikimori_id',{id:shikiId}); return null; }
-    if (ANILIST_MEDIA_CACHE.has(shikiId)) {
-        const cached=ANILIST_MEDIA_CACHE.get(shikiId);
-        oaDebug('anilist_cache_hit',{shikimoriId:shikiId,found:Boolean(cached),hasPoster:Boolean(cached?.poster_url),hasBanner:Boolean(cached?.banner_url)});
-        return cached;
-    }
+    if (ANILIST_MEDIA_CACHE.has(shikiId)) return ANILIST_MEDIA_CACHE.get(shikiId);
     if (ANILIST_MEDIA_REQUESTS.has(shikiId)) return ANILIST_MEDIA_REQUESTS.get(shikiId);
-    oaDebug('anilist_lookup_start',{shikimoriId:shikiId,title:anime?.title_raw||anime?.title_ru||anime?.title||'',malId:anime?.mal_id||anime?.myanimelist_id||anime?.myAnimeListId||anime?.idMal||anime?.malId||null});
+
     const task = (async () => {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 9000);
+        const timer = setTimeout(() => controller.abort(), 12000);
         const query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } }';
-        const searchQuery = 'query ($search: String) { Page(page: 1, perPage: 10) { media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } } }';
+        const searchQuery = 'query ($search: String) { Page(page: 1, perPage: 20) { media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } } }';
         try {
+            let source = anime || {};
+            let malId = Number(source?.mal_id || source?.myanimelist_id || source?.myAnimeListId || source?.idMal || source?.malId);
+            // Home/API payloads may omit MAL ID. Resolve it from the canonical Shikimori record.
+            if (!(Number.isSafeInteger(malId) && malId > 0)) {
+                try {
+                    const details = await API_Shikimori.request('/animes/' + encodeURIComponent(shikiId), controller.signal);
+                    if (details && typeof details === 'object') {
+                        source = { ...details, ...source,
+                            mal_id: details.mal_id || details.myanimelist_id || source.mal_id || null,
+                            synonyms: [...new Set([...(details.synonyms || []), ...(source.synonyms || [])])]
+                        };
+                        malId = Number(source.mal_id || source.myanimelist_id || source.myAnimeListId || source.idMal || source.malId);
+                    }
+                } catch (error) {
+                    oaDebug('anilist_shikimori_detail_failed',{shikimoriId:shikiId,name:error?.name,message:error?.message});
+                }
+            }
+
             let media = null;
-            const malId = Number(anime?.mal_id || anime?.myanimelist_id || anime?.myAnimeListId || anime?.idMal || anime?.malId);
             if (Number.isSafeInteger(malId) && malId > 0) {
                 try {
                     media = await oaAniListRequest(query, { idMal: malId }, controller.signal);
-                    oaDebug('anilist_mal_lookup_result',{shikimoriId:shikiId,malId,found:Boolean(media)});
                 } catch (error) {
                     oaDebug('anilist_mal_lookup_error',{shikimoriId:shikiId,malId,name:error?.name,message:error?.message});
                 }
-            } else {
-                oaDebug('anilist_mal_id_missing',{shikimoriId:shikiId});
             }
-            if (!media) {
+
+            // A valid AniList match without a banner is not a successful banner match.
+            if (!media?.bannerImage) {
                 const titles = [...new Set([
-                    anime?.title_raw, anime?.name, anime?.english, anime?.title_ru,
-                    anime?.russian, anime?.title, ...(Array.isArray(anime?.synonyms) ? anime.synonyms : [])
+                    source?.title_raw, source?.name, source?.english, source?.title_ru,
+                    source?.russian, source?.title, ...(Array.isArray(source?.synonyms) ? source.synonyms : [])
                 ].map(value => String(value || '').trim()).filter(Boolean))];
                 const wanted = new Set(titles.map(oaAniListTitleKey).filter(Boolean));
-                const year = Number(String(anime?.year || anime?.aired_on || '').slice(0, 4));
-                const candidates = [];
-                for (const title of titles.slice(0, 4)) {
-                    const response = await oaAniListRequest(searchQuery, { search: title }, controller.signal);
-                    const beforeCount=candidates.length;
-                    for (const candidate of (Array.isArray(response) ? response : [])) {
-                        const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native]
-                            .map(oaAniListTitleKey).filter(Boolean);
-                        if (names.some(name => wanted.has(name)) && !candidates.some(item => item.id === candidate.id)) candidates.push(candidate);
+                const year = Number(String(source?.year || source?.aired_on || source?.aired?.from || '').slice(0, 4));
+                const candidates = new Map();
+                for (const title of titles.slice(0, 8)) {
+                    if (controller.signal.aborted) break;
+                    try {
+                        const response = await oaAniListRequest(searchQuery, { search: title }, controller.signal);
+                        for (const candidate of (Array.isArray(response) ? response : [])) {
+                            const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native]
+                                .map(oaAniListTitleKey).filter(Boolean);
+                            if (names.some(name => wanted.has(name))) candidates.set(candidate.id, candidate);
+                        }
+                    } catch (error) {
+                        oaDebug('anilist_title_search_error',{shikimoriId:shikiId,query:title,name:error?.name,message:error?.message});
                     }
-                    oaDebug('anilist_title_search_result',{shikimoriId:shikiId,query:title,resultCount:Array.isArray(response)?response.length:0,newExactMatches:candidates.length-beforeCount,year});
-                    const yearMatches = candidates.filter(candidate => !Number.isInteger(year) || !candidate.startDate?.year || candidate.startDate.year === year);
-                    if (yearMatches.length) { media = yearMatches[0]; break; }
                 }
-                if (!media && candidates.length) media = candidates[0];
+                const ranked = [...candidates.values()].sort((a,b) => {
+                    const aYear = Number.isInteger(year) && a.startDate?.year === year ? 1 : 0;
+                    const bYear = Number.isInteger(year) && b.startDate?.year === year ? 1 : 0;
+                    return Number(Boolean(b.bannerImage)) - Number(Boolean(a.bannerImage)) || bYear - aYear;
+                });
+                media = ranked.find(item => item.bannerImage) || media || ranked[0] || null;
             }
             if (!media) {
                 oaDebug('anilist_no_match',{shikimoriId:shikiId});
-                ANILIST_MEDIA_CACHE.set(shikiId, null); return null;
+                ANILIST_MEDIA_CACHE.set(shikiId, null);
+                return null;
             }
             const result = {
                 banner_url: String(media.bannerImage || ''),
                 description: oaAniListDescription(media.description),
                 anilist_id: media.id || null
             };
-            oaDebug('anilist_media_selected',{shikimoriId:shikiId,anilistId:result.anilist_id,hasPoster:Boolean(result.poster_url),hasBanner:Boolean(result.banner_url)});
+            oaDebug('anilist_media_selected',{shikimoriId:shikiId,anilistId:result.anilist_id,hasBanner:Boolean(result.banner_url)});
             ANILIST_MEDIA_CACHE.set(shikiId, result);
             return result;
         } catch (error) {
