@@ -7603,7 +7603,6 @@ async function loadHomePage() {
 
 
 function initDesktopCarouselControls() {
-    if (!window.matchMedia('(min-width: 900px)').matches) return;
     ['seasonal-list', 'popular-list', 'announced-list'].forEach((listId) => {
         const list = document.getElementById(listId);
         const section = list?.closest('.content-section');
@@ -7629,7 +7628,6 @@ function initDesktopCarouselControls() {
 }
 
 function initDesktopHeroControls() {
-    if (!window.matchMedia('(min-width: 900px)').matches) return;
     const hero = document.getElementById('heroSection');
     if (!hero || hero.querySelector('.oa-desktop-hero-controls')) return;
     const controls = document.createElement('div');
