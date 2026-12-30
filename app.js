@@ -727,7 +727,7 @@ async function oaFindKitsuBanner(anime, shikiId) {
         anime?.title_jp, anime?.title_japanese, anime?.title_original,
         ...(Array.isArray(anime?.synonyms) ? anime.synonyms : [])
     ];
-    const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(value => value.length >= 2))].slice(0, 7);
+    const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(value => value.length >= 2))].slice(0, 4);
     if (!titles.length) return null;
     const normalize = value => oaAniListTitleKey(value);
     const yearText = String(anime?.year || anime?.aired_on || anime?.aired?.from || '');
@@ -785,6 +785,7 @@ async function oaFindKitsuBanner(anime, shikiId) {
         )[0];
         if (!best) {
             oaDebug('kitsu_no_banner_match',{shikimoriId:shikiId,titles:titles.length});
+            ANILIST_MEDIA_CACHE.set(cacheKey, null);
             return null;
         }
         const result = { banner_url:best.cover, description:best.description || '', kitsu_id:best.id, image_source:'kitsu' };
