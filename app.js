@@ -7550,6 +7550,21 @@ async function loadHomePage() {
     }
 
     const heroItems = { status: 'fulfilled', value: Array.isArray(home.hero) ? home.hero : [] };
+    // The compact /api/home payload can omit descriptions. Enrich only hero
+    // entries that need it from the same Shikimori API proxy used by the catalog.
+    heroItems.value = await Promise.all(heroItems.value.map(async anime => {
+        if (String(anime?.description || anime?.synopsis || '').trim()) return anime;
+        const id = String(anime?.id || '').replace(/^shikimori_/, '');
+        if (!/^[1-9]\\d*$/.test(id)) return anime;
+        try {
+            const details = await API_Shikimori.request(`/animes/${encodeURIComponent(id)}`);
+            const description = String(details?.description || '').trim();
+            return description ? { ...anime, description } : anime;
+        } catch (error) {
+            console.warn('Hero description unavailable:', id, error);
+            return anime;
+        }
+    }));
     const seasonalItems = { status: 'fulfilled', value: Array.isArray(home.seasonal) ? home.seasonal : [] };
     const popularItems = { status: 'fulfilled', value: Array.isArray(home.popular) ? home.popular : [] };
     const upcomingItems = { status: 'fulfilled', value: Array.isArray(home.upcoming) ? home.upcoming : [] };
