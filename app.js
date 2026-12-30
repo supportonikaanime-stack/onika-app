@@ -5618,7 +5618,7 @@ async function loadCatalog(reset = false, keepPage = false) {
     if (lm) lm.style.display = 'none';
 
     try {
-        const items = await API.getCatalog(catalogPage, 30, currentFilters, ctrl.signal);
+        const items = await API.getCatalog(catalogPage, window.matchMedia('(min-width: 900px)').matches ? 42 : 30, currentFilters, ctrl.signal);
         await applyCustomAnimeImagesBatch(items);
         if (myVersion !== catalogRequestVersion) return;
         if (reset) grid.innerHTML = '';
