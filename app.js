@@ -632,8 +632,8 @@ async function oaFindAniListMedia(anime) {
     const task = (async () => {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 9000);
-        const query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } startDate { year } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
-        const searchQuery = 'query ($search: String) { Page(page: 1, perPage: 10) { media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } coverImage { extraLarge large } bannerImage description(asHtml: false) } } }';
+        const query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } }';
+        const searchQuery = 'query ($search: String) { Page(page: 1, perPage: 10) { media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } } }';
         try {
             let media = null;
             const malId = Number(anime?.mal_id || anime?.myanimelist_id || anime?.myAnimeListId || anime?.idMal || anime?.malId);
@@ -674,7 +674,6 @@ async function oaFindAniListMedia(anime) {
                 ANILIST_MEDIA_CACHE.set(shikiId, null); return null;
             }
             const result = {
-                poster_url: '',
                 banner_url: String(media.bannerImage || ''),
                 description: oaAniListDescription(media.description),
                 anilist_id: media.id || null
@@ -748,13 +747,13 @@ function applyCustomAnimeImages(anime) {
 }
 async function applyCustomAnimeImagesBatch(items) {
     const list = (items || []).filter(Boolean);
-    await loadCustomAnimeImages(list.map(x => x?.shikimoriId || x?.rawId || x?.id));
+    // Shikimori remains the only poster source. AniList is queried only for wide banners.
     await processWithLimit(list, 4, async anime => {
         const media = await oaFindAniListMedia(anime);
         if (!media) return;
         const id = String(anime.shikimoriId || anime.rawId || String(anime.id || '').replace(/^shikimori_/, ''));
         if (media.banner_url) {
-            CUSTOM_ANIME_IMAGES.set(id, { poster_url: '', banner_url: media.banner_url });
+            CUSTOM_ANIME_IMAGES.set(id, { banner_url: media.banner_url });
             applyCustomAnimeImages(anime);
             oaDebug('anilist_banner_applied',{shikimoriId:id,hasBanner:true});
         } else {
