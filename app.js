@@ -2254,11 +2254,12 @@ async function loadFriends() {
             listContainer.innerHTML = '<div style="padding: 20px; color: #888; text-align: center;">Ошибка загрузки друзей</div>';
             return;
         }
+        const premiumIds = await oaGetPremiumUserIds(accUsers.map(friend => friend.id));
         let html = '';
         accUsers.forEach(friend => {
             const nameChar = friend.name && friend.name[0] ? escapeHTML(friend.name[0].toUpperCase()) : '?';
             const avatarUrl = friend.avatar_url ? safeUrl(friend.avatar_url) : '';
-            html += `<div class="friend-card oa-friend-card" data-id="${escapeHTML(String(friend.id))}" onclick="openFriendProfileFromCard(this)"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(friend.name)}</h3><p>ID: ${escapeHTML(friend.public_id || '...')} • Ур. ${Math.floor((friend.xp || 0) / 100) + 1}</p></div><span class="oa-friend-chevron" aria-hidden="true">›</span></div>`;
+            html += `<div class="friend-card oa-friend-card" data-id="${escapeHTML(String(friend.id))}" onclick="openFriendProfileFromCard(this)"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${oaPremiumIdentityMarkup(premiumIds.has(String(friend.id)), true)}<span>${escapeHTML(friend.name)}</span></h3><p>ID: ${escapeHTML(friend.public_id || '...')} • Ур. ${Math.floor((friend.xp || 0) / 100) + 1}</p></div><span class="oa-friend-chevron" aria-hidden="true">›</span></div>`;
         });
         listContainer.innerHTML = html;
     } catch (e) {
@@ -2285,10 +2286,11 @@ async function loadFriendRequests() {
             const inIds = incoming.map(f => f.user_id);
             const { data: inUsers } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).in('id', inIds);
             if (inUsers && inUsers.length > 0) {
+                const inPremiumIds = await oaGetPremiumUserIds(inUsers.map(user => user.id));
                 inUsers.forEach(u => {
                     const nameChar = u.name && u.name[0] ? escapeHTML(u.name[0].toUpperCase()) : '?';
                     const avatarUrl = u.avatar_url ? safeUrl(u.avatar_url) : '';
-                    html += `<div class="friend-card oa-friend-card oa-friend-incoming"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(u.name)}</h3><p>ID: ${escapeHTML(u.public_id || '...')}</p></div><div style="display: flex; gap: 8px; margin-left: auto;"><button data-action="accept-friend" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-action is-accept" aria-label="Принять заявку"><svg style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;"><use href="#oa-check"></use></svg></button><button data-action="reject-friend" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-action is-reject" aria-label="Отклонить заявку"><svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#oa-close"></use></svg></button></div></div>`;
+                    html += `<div class="friend-card oa-friend-card oa-friend-incoming"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${oaPremiumIdentityMarkup(inPremiumIds.has(String(u.id)), true)}<span>${escapeHTML(u.name)}</span></h3><p>ID: ${escapeHTML(u.public_id || '...')}</p></div><div style="display: flex; gap: 8px; margin-left: auto;"><button data-action="accept-friend" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-action is-accept" aria-label="Принять заявку"><svg style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;"><use href="#oa-check"></use></svg></button><button data-action="reject-friend" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-action is-reject" aria-label="Отклонить заявку"><svg style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;"><use href="#oa-close"></use></svg></button></div></div>`;
                 });
             }
         }
@@ -2297,10 +2299,11 @@ async function loadFriendRequests() {
             const outIds = outgoing.map(f => f.friend_id);
             const { data: outUsers } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).in('id', outIds);
             if (outUsers && outUsers.length > 0) {
+                const outPremiumIds = await oaGetPremiumUserIds(outUsers.map(user => user.id));
                 outUsers.forEach(u => {
                     const nameChar = u.name && u.name[0] ? escapeHTML(u.name[0].toUpperCase()) : '?';
                     const avatarUrl = u.avatar_url ? safeUrl(u.avatar_url) : '';
-                    html += `<div class="friend-card oa-friend-card oa-friend-outgoing"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(u.name)}</h3><p>ID: ${escapeHTML(u.public_id || '...')}</p></div><div style="margin-left: auto; display: flex; align-items: center; gap: 10px;"><span style="font-size: 12px; color: #888;">Ожидает...</span><button data-action="cancel-request" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-cancel">Отменить</button></div></div>`;
+                    html += `<div class="friend-card oa-friend-card oa-friend-outgoing"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}" onerror="this.style.display='none'; this.parentElement.innerHTML='${nameChar}';">` : nameChar}</div><div class="friend-info"><h3>${oaPremiumIdentityMarkup(outPremiumIds.has(String(u.id)), true)}<span>${escapeHTML(u.name)}</span></h3><p>ID: ${escapeHTML(u.public_id || '...')}</p></div><div style="margin-left: auto; display: flex; align-items: center; gap: 10px;"><span style="font-size: 12px; color: #888;">Ожидает...</span><button data-action="cancel-request" data-id="${escapeHTML(String(u.id))}" class="ripple-btn oa-friend-cancel">Отменить</button></div></div>`;
                 });
             }
         }
@@ -2351,9 +2354,10 @@ async function searchFriend() {
             resultContainer.innerHTML = '<div style="color: #ff4444; text-align: center; font-size: 14px; padding: 10px;">Игрок с таким ID не найден</div>';
             return;
         }
+        const userPremiumIds = await oaGetPremiumUserIds([userData.id]);
         const nameChar = userData.name && userData.name[0] ? escapeHTML(userData.name[0].toUpperCase()) : '?';
         const avatarUrl = userData.avatar_url ? safeUrl(userData.avatar_url) : '';
-        resultContainer.innerHTML = `<div class="friend-card" style="margin: 0; background: rgba(91,91,255,0.1); border-color: #5b5bff;"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}">` : nameChar}</div><div class="friend-info"><h3>${escapeHTML(userData.name)}</h3><p>ID: ${escapeHTML(userData.public_id || '...')}</p></div><button onclick="sendFriendRequest('${escapeHTML(String(userData.id))}')" style="background: #5b5bff; color: #fff; border: none; padding: 8px 15px; border-radius: 10px; font-weight: bold; margin-left: auto; cursor: pointer;">Заявка</button></div>`;
+        resultContainer.innerHTML = `<div class="friend-card" style="margin: 0; background: rgba(91,91,255,0.1); border-color: #5b5bff;"><div class="friend-avatar">${avatarUrl ? `<img src="${avatarUrl}">` : nameChar}</div><div class="friend-info"><h3>${oaPremiumIdentityMarkup(userPremiumIds.has(String(userData.id)), true)}<span>${escapeHTML(userData.name)}</span></h3><p>ID: ${escapeHTML(userData.public_id || '...')}</p></div><button onclick="sendFriendRequest('${escapeHTML(String(userData.id))}')" style="background: #5b5bff; color: #fff; border: none; padding: 8px 15px; border-radius: 10px; font-weight: bold; margin-left: auto; cursor: pointer;">Заявка</button></div>`;
     } catch {
         resultContainer.innerHTML = '<div style="color: #ff4444; text-align: center; font-size: 14px; padding: 10px;">Ошибка поиска</div>';
     }
@@ -2467,6 +2471,8 @@ async function openFriendProfile(id, name = '') {
     try {
         const { data: friend, error } = await supabaseClient.from('users').select(OA_PUBLIC_USER_FIELDS).eq('id', id).single();
         if (error || !friend) throw new Error('Не найден');
+        const friendPremiumIds = await oaGetPremiumUserIds([friend.id]);
+        const friendIsPremium = friendPremiumIds.has(String(friend.id));
 
         let friendshipStatus = 'none';
         if (MY_ID && MY_ID !== id) {
@@ -2538,7 +2544,7 @@ async function openFriendProfile(id, name = '') {
 
                 <div class="profile-identity" style="padding:55px 20px 20px;text-align:center;position:relative;z-index:5;">
                     <h1 style="font-size:28px;font-weight:900;color:#fff;margin:0 0 8px;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
-                        ${escapeHTML(friend.name || 'Пользователь')}${friendBadgeHtml}
+                        ${oaPremiumIdentityMarkup(friendIsPremium)}<span>${escapeHTML(friend.name || 'Пользователь')}</span>${friendBadgeHtml}
                     </h1>
                     ${friendTitleHtml ? `<div style="margin-bottom:15px;">${friendTitleHtml}</div>` : ''}
                     <div class="id-container" style="background:transparent;border:1px solid rgba(255,255,255,.15);padding:10px 20px;border-radius:16px;display:inline-flex;align-items:center;gap:10px;margin:0 auto;">
@@ -5983,7 +5989,7 @@ function oaRenderDetailComments(rows, mode = 'newest', account = null) {
         return `<article class="oa-detail-comment" data-comment-row="${Number(comment.id)}" ${userId ? `data-comment-user-id="${escapeHTML(userId)}" role="link" tabindex="0" aria-label="Открыть профиль пользователя ${escapeHTML(comment.user_name || 'Пользователь')}"` : ''}>
             <div class="oa-detail-comment-avatar">${avatar ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove()">` : initial}</div>
             <div class="oa-detail-comment-content">
-                <header><span class="oa-detail-comment-name">${escapeHTML(comment.user_name || 'Пользователь')}</span><time>${escapeHTML(date)}</time></header>
+                <header><span class="oa-detail-comment-name">${oaPremiumIdentityMarkup(!!comment.is_premium, true)}<span>${escapeHTML(comment.user_name || 'Пользователь')}</span></span><time>${escapeHTML(date)}</time></header>
                 <p>${escapeHTML(oaCensorCommentText(comment.text || '').text)}</p>
                 ${own ? `<button type="button" class="oa-detail-comment-delete" data-delete-comment="${Number(comment.id)}">Удалить отзыв</button>` : ''}
             </div>
@@ -6245,6 +6251,8 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
                 aria-pressed="${value === Number(userRating)}"><span aria-hidden="true">★</span></button>`;
         }).join('');
 
+        const commentPremiumIds = await oaGetPremiumUserIds(comments.map(comment => comment.user_id));
+        comments = comments.map(comment => ({ ...comment, is_premium: commentPremiumIds.has(String(comment.user_id || '')) }));
         const commentsHtml = oaRenderDetailComments(comments,'newest',account);
 
         container.innerHTML = `
