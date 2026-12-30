@@ -6537,19 +6537,19 @@ body.oa-modal-open{overflow:hidden}
 }
 </style>
 <style id="oa-home-hero-shorter-mobile">
-/* Homepage hero: trim the upper image area and keep the lower featured content. */
+/* Compact mobile hero: cap its actual height instead of scaling with tall viewports. */
 @media (max-width: 600px) {
   #screen-home #heroSection{
-    height:52vh!important;
-    min-height:370px!important;
-    max-height:500px!important;
+    height:clamp(340px, 46svh, 430px)!important;
+    min-height:0!important;
+    max-height:430px!important;
     overflow:hidden!important;
   }
   #screen-home #heroSection .hero-bg-poster{
-    background-position:center 42%!important;
+    background-position:center 58%!important;
   }
   #screen-home #heroSection .hero-content{
-    padding:14px 16px 24px!important;
+    padding:12px 16px 20px!important;
   }
 }
 </style>
