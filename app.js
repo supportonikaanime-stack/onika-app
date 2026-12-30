@@ -1175,6 +1175,34 @@ function resetCatalogFilters() {
 function openUserFromTop(id) { previousScreen = 'home'; openFriendProfile(id); }
 function openUserFromComments(id) { if (!oaRequireAccount()) return; previousScreen = 'detail'; openFriendProfile(id); }
 
+async function oaGetPremiumUserIds(userIds) {
+    const ids = [...new Set((userIds || []).filter(Boolean).map(String))];
+    if (!supabaseClient || !ids.length) return new Set();
+    try {
+        const { data, error } = await supabaseClient.from('user_premium').select('user_id').eq('is_active', true).in('user_id', ids);
+        if (error) throw error;
+        return new Set((data || []).map(row => String(row.user_id)));
+    } catch (error) { console.warn('Premium status unavailable:', error); return new Set(); }
+}
+
+function oaPremiumIdentityMarkup(isPremium, compact = false) {
+    if (!isPremium) return '';
+    return `<span class="oa-premium-identity${compact ? ' is-compact' : ''}" title="OnikaAnime Premium" aria-label="OnikaAnime Premium"><img src="./premium-medal.svg" alt="" width="24" height="24" loading="lazy"><span>Premium</span></span>`;
+}
+
+function oaSetMyPremium(isPremium) {
+    const heading = document.getElementById('tg-name');
+    if (!heading) return;
+    heading.querySelector('.oa-premium-identity')?.remove();
+    if (!isPremium) return;
+    const badge = document.createElement('span');
+    badge.className = 'oa-premium-identity';
+    badge.title = 'OnikaAnime Premium';
+    badge.setAttribute('aria-label', 'OnikaAnime Premium');
+    badge.innerHTML = '<img src="./premium-medal.svg" alt="" width="24" height="24"><span>Premium</span>';
+    const name = heading.querySelector('#tg-name-text');
+    heading.insertBefore(badge, name || heading.firstChild);
+}
 function applyTitleToElement(titleEl, titleData) {
     if (!titleEl) return;
     if (!titleData) { titleEl.style.display = 'none'; return; }
@@ -1261,7 +1289,9 @@ async function loadProfileData() {
                 if (!dbUser.active_banner) { ACTIVE_BANNER_URL = ''; stats.active_banner_url = ''; }
 
                 setElText('my-tg-id', MY_PUBLIC_ID || '...');
-                setElText('tg-name', dbUser.name || MY_NAME);
+                setElText('tg-name-text', dbUser.name || MY_NAME);
+                const myPremiumIds = await oaGetPremiumUserIds([account]);
+                oaSetMyPremium(myPremiumIds.has(String(account)));
 
                 const avEl = document.getElementById('tg-avatar');
                 if (avEl) {
@@ -5393,7 +5423,11 @@ async function oaSettingsSubmitNickname(event) {
         if (metadataError) console.warn('Не удалось обновить nickname в метаданных авторизации:', metadataError);
 
         const profileName = document.getElementById('tg-name');
-        if (profileName) profileName.textContent = updatedUser.name;
+        if (profileName) {
+            const nameText = profileName.querySelector('#tg-name-text');
+            if (nameText) nameText.textContent = updatedUser.name;
+            else profileName.textContent = updatedUser.name;
+        }
         oaSettingsInit();
         await loadProfileData();
         if (account !== MY_ID) return;
