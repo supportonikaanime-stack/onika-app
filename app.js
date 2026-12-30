@@ -3255,7 +3255,7 @@ async function startWatching(anime) {
             if (!queries.length || !animeVostTitles.length) return [];
             const found = new Map();
             const normalizeAnimeVostNames = value => String(value || '').split(/[\\/|]/)
-                .map(part => normalizeAniTitle(part.replace(/\\[[^\\]]*\\]/g, '')))
+                .map(part => normalizeAniTitle(part.replace(/\[[^\]]*\]/g, '')))
                 .filter(Boolean);
             const matchesAnimeVostTitle = title => {
                 const candidates = normalizeAnimeVostNames(title);
@@ -3294,6 +3294,19 @@ async function startWatching(anime) {
             });
             return [...found.values()];
         })();
+
+        // Process AnimeVost independently: its result must remain available even if AniLiberty fails.
+        void animeVostSearch.then(releases => {
+            if (request !== oaRecentRequest) return;
+            currentAnimeVostReleases = releases;
+        }).catch(error => {
+            oaDebug('animevost_search_error',{message:String(error?.message || error)});
+        }).finally(() => {
+            if (request !== oaRecentRequest) return;
+            isAnimeVostSearchLoading = false;
+            renderPlayerSelection();
+            if (document.getElementById('screen-voice')?.classList.contains('active')) renderVoiceSelection();
+        });
         const settledSearches = await Promise.allSettled(attempts.map(async attempt => {
             const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(4000));
             return {attempt, data};
@@ -3332,26 +3345,17 @@ async function startWatching(anime) {
         if (request !== oaRecentRequest) return;
         currentAniLibertySearchDiagnostics.totalCandidates = allSearchCandidates.length;
         currentAniLibertySearchDiagnostics.rejectedCandidates = allSearchCandidates.length - currentAniLibertyReleases.length;
-        if (!currentAniLibertyReleases.length && !currentAnimeVostReleases.length && currentAniLibertySearchDiagnostics.attempts.some(attempt => attempt.error)) throw new Error('Не удалось завершить поиск');
+        // AniLiberty failure must not abort the independent AnimeVost lookup.
         selectedPlayerId = 'hls';
         isAniLibertySearchLoading = false;
         renderPlayerSelection();
-        // Add AnimeVost results later; never block the primary AniLiberty player screen on this provider.
-        void animeVostSearch.then(releases => {
-            if (request !== oaRecentRequest) return;
-            currentAnimeVostReleases = releases;
-        }).catch(error => {
-            oaDebug('animevost_search_error',{message:String(error?.message || error)});
-        }).finally(() => {
-            if (request !== oaRecentRequest) return;
-            isAnimeVostSearchLoading = false;
-            renderPlayerSelection();
-            if (document.getElementById('screen-voice')?.classList.contains('active')) renderVoiceSelection();
-        });
+
     } catch (error) {
         if (request !== oaRecentRequest) return;
         isAniLibertySearchLoading = false;
-        if (list) list.innerHTML = `<div class="oa-al-error">${escapeHTML(String(error.message || error))}</div>`;
+        oaDebug('aniliberty_search_error',{message:String(error?.message || error)});
+        // Keep the screen in loading state while AnimeVost is still being checked.
+        renderPlayerSelection();
     }
 }
 
