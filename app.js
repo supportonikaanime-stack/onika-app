@@ -674,7 +674,7 @@ async function oaFindAniListMedia(anime) {
                 ANILIST_MEDIA_CACHE.set(shikiId, null); return null;
             }
             const result = {
-                poster_url: String(media.coverImage?.extraLarge || media.coverImage?.large || ''),
+                poster_url: '',
                 banner_url: String(media.bannerImage || ''),
                 description: oaAniListDescription(media.description),
                 anilist_id: media.id || null
@@ -742,13 +742,7 @@ function applyCustomAnimeImages(anime) {
     const id = String(anime.shikimoriId || anime.rawId || String(anime.id || '').replace(/^shikimori_/, ''));
     const custom = CUSTOM_ANIME_IMAGES.get(id);
     if (!custom) return anime;
-    if (custom.poster_url) {
-        anime.poster = custom.poster_url;
-        anime.images = anime.images || { jpg: {}, webp: {} };
-        anime.images.jpg = { ...(anime.images.jpg || {}), image_url: custom.poster_url };
-        anime.images.webp = { ...(anime.images.webp || {}), image_url: custom.poster_url };
-        anime.posterCandidates = [custom.poster_url, ...(anime.posterCandidates || []).filter(x => x !== custom.poster_url)];
-    }
+    // Постеры всегда остаются из Shikimori. Внешний источник меняет только баннер.
     if (custom.banner_url) { anime.banner = custom.banner_url; anime.banner_url = custom.banner_url; }
     return anime;
 }
@@ -759,13 +753,14 @@ async function applyCustomAnimeImagesBatch(items) {
         const media = await oaFindAniListMedia(anime);
         if (!media) return;
         const id = String(anime.shikimoriId || anime.rawId || String(anime.id || '').replace(/^shikimori_/, ''));
-        if (media.poster_url || media.banner_url) {
-            CUSTOM_ANIME_IMAGES.set(id, { poster_url: media.poster_url, banner_url: media.banner_url });
+        if (media.banner_url) {
+            CUSTOM_ANIME_IMAGES.set(id, { poster_url: '', banner_url: media.banner_url });
             applyCustomAnimeImages(anime);
-            oaDebug('anilist_images_applied',{shikimoriId:id,hasPoster:Boolean(media.poster_url),hasBanner:Boolean(media.banner_url)});
+            oaDebug('anilist_banner_applied',{shikimoriId:id,hasBanner:true});
         } else {
-            oaDebug('anilist_media_without_images',{shikimoriId:id,anilistId:media.anilist_id||null});
+            oaDebug('anilist_banner_missing',{shikimoriId:id,anilistId:media.anilist_id||null});
         }
+
         if ((!anime.description || /^описание отсутствует\.?$/i.test(String(anime.description).trim())) && media.description) anime.description = media.description;
     });
     return list;
