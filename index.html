@@ -2583,6 +2583,69 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 .oa-calendar-card:focus-visible,.oa-community-card:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
 @media(min-width:560px){.oa-calendar-list{grid-template-columns:repeat(3,minmax(0,1fr))}.oa-calendar-poster{height:150px}.oa-community-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.oa-community-card{align-items:flex-start;flex-direction:column}.oa-community-arrow{align-self:flex-end}}
 @media(prefers-reduced-motion:reduce){.oa-community-card{transition:none}}
+/* Match the compact leaderboard reference: one aligned identity row, then stats. */
+#screen-home .oa-leaderboard-list>div:first-child{
+  grid-template-columns:58px 112px minmax(0,1fr)!important;
+  gap:12px!important;min-height:0!important;padding:12px 14px!important;
+  border-color:rgba(166,112,255,.7)!important;
+  background:radial-gradient(ellipse at 5% 50%,rgba(120,58,200,.22),transparent 58%),linear-gradient(115deg,#21142f,#11111d 72%)!important;
+  box-shadow:0 0 18px rgba(139,72,232,.15),inset 0 1px rgba(255,255,255,.05)!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank{
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;width:58px!important;height:76px!important;
+  border:1px solid rgba(255,205,100,.32);border-radius:15px;
+  background:linear-gradient(160deg,rgba(255,198,75,.18),rgba(74,49,32,.24));
+  color:#ffd778!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank span{font-size:22px;line-height:1}
+#screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank strong{font-size:16px;line-height:1.1}
+#screen-home .oa-leaderboard-list>div:first-child>.friend-avatar{
+  width:96px!important;height:96px!important;min-width:96px!important;
+  border-radius:50%!important;border:2px solid #a56aff!important;
+  box-shadow:0 0 0 4px rgba(155,91,255,.12),0 0 20px rgba(151,70,255,.24)!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child>.oa-leader-main{
+  min-width:0!important;width:100%!important;padding-left:12px;
+  border-left:1px solid rgba(183,151,255,.25);
+}
+#screen-home .oa-leader-name-line{
+  display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;
+}
+#screen-home .oa-leader-name-line h3{
+  min-width:0;max-width:100%;margin:0!important;color:#ffe08b!important;
+  font-size:17px!important;font-weight:850!important;line-height:1.2!important;
+  letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#screen-home .oa-leader-badge{width:20px;height:20px;flex:0 0 20px;object-fit:contain}
+#screen-home .oa-leader-title{
+  display:inline-flex;align-items:center;max-width:100%;padding:4px 9px;
+  border:1px solid color-mix(in srgb,var(--oa-leader-title-color) 65%,transparent);
+  border-radius:999px;background:color-mix(in srgb,var(--oa-leader-title-color) 12%,transparent);
+  color:var(--oa-leader-title-color);font-size:10px;font-weight:700;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#screen-home .oa-leader-details{margin-top:9px;min-width:0}
+#screen-home .oa-leader-stats{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#d0ccdf;font-size:12px;line-height:1.3}
+#screen-home .oa-leader-level{padding:3px 8px;border-radius:8px;background:rgba(111,83,222,.25);color:#c4b5ff;font-weight:800}
+#screen-home .oa-leader-progress{height:5px;margin-top:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+#screen-home .oa-leader-progress>div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#7358ff,#aa82ff)}
+#screen-home .oa-leader-metrics{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;color:#c4bfd2;font-size:12px}
+#screen-home .oa-leader-metrics span+span{padding-left:10px;border-left:1px solid rgba(255,255,255,.18);color:#ffc078}
+@media(max-width:520px){
+  #screen-home .oa-leaderboard-list>div:first-child{grid-template-columns:54px 84px minmax(0,1fr)!important;gap:9px!important;padding:12px!important}
+  #screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank{width:54px!important;height:70px!important}
+  #screen-home .oa-leaderboard-list>div:first-child>.friend-avatar{width:76px!important;height:76px!important;min-width:76px!important}
+  #screen-home .oa-leaderboard-list>div:first-child>.oa-leader-main{padding-left:9px}
+  #screen-home .oa-leader-name-line h3{font-size:15px!important}
+  #screen-home .oa-leader-title{font-size:9px}
+}
+@media(max-width:390px){
+  #screen-home .oa-leaderboard-list>div:first-child{grid-template-columns:44px 62px minmax(0,1fr)!important;gap:7px!important;padding:10px!important}
+  #screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank{width:44px!important;height:62px!important}
+  #screen-home .oa-leaderboard-list>div:first-child>.friend-avatar{width:56px!important;height:56px!important;min-width:56px!important}
+  #screen-home .oa-leaderboard-list>div:first-child>.oa-leader-main{padding-left:7px}
+}
 /* Leaderboard first place: a balanced compact podium card. */
 #screen-home .oa-leaderboard-list>div:first-child{
   display:grid!important;
@@ -5274,7 +5337,7 @@ body.oa-detail-lightbox-open { overflow:hidden; }
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
-    <script src="app.js?v=comment-card-compact-20261230-3" defer></script>
+    <script src="app.js?v=leaderboard-reference-match-20261230-4" defer></script>
     <script>
     /* Image loading performance layer: lazy-load non-critical images and eagerly decode the visible hero.
        This safely enhances existing image elements and does not replace poster/banner selection logic. */
