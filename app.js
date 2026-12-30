@@ -627,20 +627,28 @@ async function oaFindAniListMedia(anime) {
     const task = (async () => {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 9000);
-        const query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
-        const searchQuery = 'query ($search: String) { Media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
+        const query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } startDate { year } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
+        const searchQuery = 'query ($search: String) { Media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
         try {
             let media = null;
-            const malId = Number(anime?.mal_id || anime?.idMal || anime?.malId);
+            const malId = Number(anime?.mal_id || anime?.myanimelist_id || anime?.myAnimeListId || anime?.idMal || anime?.malId);
             if (Number.isSafeInteger(malId) && malId > 0) media = await oaAniListRequest(query, { idMal: malId }, controller.signal);
             if (!media) {
-                const title = String(anime?.title_raw || anime?.name || anime?.title_ru || anime?.title || '').trim();
-                if (title) {
+                const titles = [...new Set([
+                    anime?.title_raw, anime?.name, anime?.english, anime?.title_ru,
+                    anime?.russian, anime?.title, ...(Array.isArray(anime?.synonyms) ? anime.synonyms : [])
+                ].map(value => String(value || '').trim()).filter(Boolean))];
+                const wanted = new Set(titles.map(oaAniListTitleKey).filter(Boolean));
+                const year = Number(String(anime?.year || anime?.aired_on || '').slice(0, 4));
+                const candidates = [];
+                for (const title of titles.slice(0, 4)) {
                     const candidate = await oaAniListRequest(searchQuery, { search: title }, controller.signal);
-                    const wanted = oaAniListTitleKey(title);
-                    const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native].map(oaAniListTitleKey).filter(Boolean);
-                    if (candidate && names.includes(wanted)) media = candidate;
+                    const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native]
+                        .map(oaAniListTitleKey).filter(Boolean);
+                    if (candidate && names.some(name => wanted.has(name))) candidates.push(candidate);
                 }
+                media = candidates.find(candidate => !Number.isInteger(year) || !candidate.startDate?.year || candidate.startDate.year === year)
+                    || candidates[0] || null;
             }
             if (!media) { ANILIST_MEDIA_CACHE.set(shikiId, null); return null; }
             const result = {
@@ -781,7 +789,7 @@ const API_Shikimori = {
             const row = await this._fetchJson(`${BACKEND_URL}/api/anime/${sid}`, signal);
             return {
                 id: row.shikimori_id,
-                mal_id: row.mal_id ?? row.malId ?? null,
+                mal_id: row.mal_id ?? row.myanimelist_id ?? row.myAnimeListId ?? row.malId ?? null,
                 name: row.title_en,
                 russian: row.title_ru,
                 description: row.description,
@@ -815,7 +823,8 @@ const API_Shikimori = {
         const metadata = await this.listMetadata(ids, signal);
         return eligible.map(row => {
             const extra = metadata.get(String(row.id));
-            return extra ? { ...row, poster: extra.poster || row.poster, contentRating: oaShikiRating(extra) || oaShikiRating(row),
+            return extra ? { ...row, mal_id: extra.mal_id ?? extra.myanimelist_id ?? row.mal_id ?? row.myanimelist_id ?? null,
+                poster: extra.poster || row.poster, contentRating: oaShikiRating(extra) || oaShikiRating(row),
                 genres: extra.genres?.length ? extra.genres : row.genres } : row;
         }).filter(oaShikiListed);
     },
@@ -923,7 +932,8 @@ function normalizeAnime(shiki, _unused = null, screenshots = []) {
     const ratingVotes = getAnimeRatingVotes(shiki);
     return {
         id: `shikimori_${rawId}`, rawId, shikimoriId: rawId,
-        mal_id: shiki.mal_id || null, idMal: shiki.mal_id || null,
+        mal_id: shiki.mal_id || shiki.myanimelist_id || shiki.myAnimeListId || null,
+        idMal: shiki.mal_id || shiki.myanimelist_id || shiki.myAnimeListId || null,
         title_ru: titleRu, title_raw: titleRaw, title: titleRu, year,
         premiereDate: shiki.aired_on || shiki.aired?.from || shiki.start_date || null,
         trailerUrl: shiki.trailer?.url || shiki.trailer_url || null,
