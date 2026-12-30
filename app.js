@@ -2653,8 +2653,11 @@ async function openFriendProfile(id, name = '') {
                     // ничего
                 } else if (friendshipStatus === 'pending_out') {
                     const btn = document.createElement('div');
-                    btn.style.cssText = 'position: absolute; bottom: 0; right: 0; background: #2ecc71; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #14141f; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.5); cursor: default;';
-                    btn.innerHTML = '<svg style="width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-check"></use></svg>';
+                    btn.className = 'oa-friend-request-btn is-pending';
+                    btn.setAttribute('role', 'status');
+                    btn.setAttribute('aria-label', 'Заявка в друзья уже отправлена');
+                    btn.title = 'Заявка отправлена';
+                    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
                     avatarWrap.appendChild(btn);
                 } else if (friendshipStatus === 'pending_in') {
                     const btn = document.createElement('button');
