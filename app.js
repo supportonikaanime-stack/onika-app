@@ -7603,13 +7603,13 @@ async function loadHomePage() {
 
 
 function initDesktopCarouselControls() {
-    ['seasonal-list', 'popular-list', 'announced-list'].forEach((listId) => {
+    ['continue-list', 'seasonal-list', 'popular-list', 'announced-list'].forEach((listId) => {
         const list = document.getElementById(listId);
         const section = list?.closest('.content-section');
         if (!list || !section || section.querySelector('.oa-desktop-carousel-controls')) return;
         const controls = document.createElement('div');
         controls.className = 'oa-desktop-carousel-controls';
-        controls.setAttribute('aria-label', 'Перелистывание аниме');
+        controls.setAttribute('aria-label', listId === 'continue-list' ? 'Перелистывание продолжения просмотра' : 'Перелистывание аниме');
         controls.innerHTML = `
             <button type="button" class="oa-desktop-arrow oa-desktop-arrow-prev" aria-label="Предыдущие аниме">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
