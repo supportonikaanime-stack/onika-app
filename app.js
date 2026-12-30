@@ -2796,6 +2796,7 @@ let currentAnimeVostReleases = [];
 let oaCurrentReleaseLoader = loadAniLibertyRelease;
 let oaSelectedVoiceLabel = 'AniLibria';
 let isAniLibertySearchLoading = false;
+let isAnimeVostSearchLoading = false;
 let currentAniLibertySearchDiagnostics = { anime: null, seasonNumber: null, attempts: [] };
 let oaRecentRequest = 0;
 let oaResumeRequestController = null;
@@ -3009,7 +3010,7 @@ const OA_VOICE_PROVIDERS = [
 function renderVoiceSelection() {
     const container = document.getElementById('voice-list');
     if (!container) return;
-    if (isAniLibertySearchLoading) {
+    if (isAniLibertySearchLoading || isAnimeVostSearchLoading) {
         container.innerHTML = '<div class="oa-al-loading">Ищем доступные озвучки…</div>';
         return;
     }
@@ -3199,6 +3200,7 @@ async function startWatching(anime) {
     currentAnimeForPlayer = anime; currentAniLibertyRelease = null; currentAniLibertyEpisodes = []; currentAniLibertyReleases = []; currentAnimeVostReleases = [];
     oaCurrentReleaseLoader = loadAniLibertyRelease; oaSelectedVoiceLabel = 'AniLibria';
     isAniLibertySearchLoading = true;
+    isAnimeVostSearchLoading = true;
     selectedVoice = 'AniLiberty';
     const heading = document.getElementById('player-title');
     const list = document.getElementById('player-list');
@@ -3207,9 +3209,14 @@ async function startWatching(anime) {
     renderPlayerSelection();
     switchTab('player');
     try {
-        const englishTitle = (await getAnimeEnglishTitle(anime)).trim();
+        // Use titles already present in the selected catalog card. Do not block player opening
+        // on an additional Shikimori details request; it could add several seconds.
+        const englishTitle = [
+            anime.title_english, anime.english_title, anime.titleEnglish,
+            anime.titles?.english, anime.titles?.en
+        ].map(value => playerText(value, '').trim()).find(Boolean) || '';
         if (request !== oaRecentRequest) return;
-        const russianTitle = playerText(anime.title_ru || anime.russian || '', '').trim();
+        const russianTitle = playerText(anime.title_ru || anime.russian || anime.title || '', '').trim();
         const year = getAnimeReleaseYear(anime);
         const seasonInfo = getAnimeSeasonInfo({ ...anime, title_english: englishTitle || anime.title_english });
         const animeSummary = {
@@ -3333,6 +3340,11 @@ async function startWatching(anime) {
         void animeVostSearch.then(releases => {
             if (request !== oaRecentRequest) return;
             currentAnimeVostReleases = releases;
+        }).catch(error => {
+            oaDebug('animevost_search_error',{message:String(error?.message || error)});
+        }).finally(() => {
+            if (request !== oaRecentRequest) return;
+            isAnimeVostSearchLoading = false;
             renderPlayerSelection();
             if (document.getElementById('screen-voice')?.classList.contains('active')) renderVoiceSelection();
         });
@@ -3403,13 +3415,13 @@ function renderPlayerSelection() {
     container.replaceChildren();
     if (!currentAnimeForPlayer) return;
 
-    if (isAniLibertySearchLoading) {
+    if (currentAniLibertyReleases.length || currentAnimeVostReleases.length) {
+        container.append(oaFlowCard('▶', 'OnikaPlayer', 'Встроенный плеер', () => switchTab('voice')));
+    } else if (isAniLibertySearchLoading || isAnimeVostSearchLoading) {
         const loading = document.createElement('div');
         loading.className = 'oa-al-loading';
         loading.textContent = 'Ищем доступные релизы…';
         container.appendChild(loading);
-    } else if (currentAniLibertyReleases.length || currentAnimeVostReleases.length) {
-        container.append(oaFlowCard('▶', 'OnikaPlayer', 'Встроенный плеер', () => switchTab('voice')));
     } else {
         const empty = document.createElement('div');
         empty.className = 'oa-al-empty';
