@@ -6844,6 +6844,9 @@ body.oa-modal-open{overflow:hidden}
 <style id="oa-desktop-carousel-arrows">
 @media (min-width: 900px) {
   #screen-home #heroSection { position: relative !important; }
+  #screen-home #section-seasonal,
+  #screen-home #section-popular,
+  #screen-home #section-announced { position: relative !important; }
   .oa-desktop-arrow {
     display: grid;
     place-items: center;
@@ -6878,9 +6881,12 @@ body.oa-modal-open{overflow:hidden}
     outline: 2px solid #c1b6ff;
     outline-offset: 3px;
   }
-  .oa-desktop-hero-controls {
-    position: absolute;
-    z-index: 30;
+  #screen-home #heroSection > .oa-desktop-hero-controls {
+    position: absolute !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 999 !important;
     inset: 0;
     display: flex;
     align-items: center;
@@ -6889,9 +6895,12 @@ body.oa-modal-open{overflow:hidden}
     pointer-events: none;
   }
   .oa-desktop-hero-controls .oa-desktop-arrow { pointer-events: auto; }
-  .oa-desktop-carousel-controls {
-    position: absolute;
-    z-index: 10;
+  #screen-home .content-section > .oa-desktop-carousel-controls {
+    position: absolute !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 999 !important;
     top: 58%;
     left: 0;
     right: 0;
@@ -6904,7 +6913,8 @@ body.oa-modal-open{overflow:hidden}
   .oa-desktop-carousel-controls .oa-desktop-arrow { pointer-events: auto; }
   .oa-desktop-carousel-controls .oa-desktop-arrow-prev { opacity: .88; }
   .oa-desktop-carousel-controls .oa-desktop-arrow-next { margin-right: 1px; }
-  #screen-home .content-section:has(.oa-desktop-carousel-controls) { position: relative; }
+  #screen-home .content-section > .oa-desktop-carousel-controls { pointer-events: none; }
+  #screen-home .content-section > .oa-desktop-carousel-controls .oa-desktop-arrow { pointer-events: auto; }
 }
 @media (max-width: 899px) {
   .oa-desktop-hero-controls, .oa-desktop-carousel-controls { display: none !important; }
