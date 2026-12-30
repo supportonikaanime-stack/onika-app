@@ -1187,21 +1187,23 @@ async function oaGetPremiumUserIds(userIds) {
 
 function oaPremiumIdentityMarkup(isPremium, compact = false) {
     if (!isPremium) return '';
-    return `<span class="oa-premium-identity${compact ? ' is-compact' : ''}" title="OnikaAnime Premium" aria-label="OnikaAnime Premium"><img src="./premium-medal.svg?v=4" alt="" width="24" height="24" loading="lazy"><span>Premium</span></span>`;
+    return `<span class="oa-premium-identity${compact ? ' is-compact' : ''}" title="OnikaAnime Premium" aria-label="OnikaAnime Premium"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.2 6.1 10l3.9-5 3.9 5L17 7.2l-1.6 7.1H4.6L3 7.2Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.3h10" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="3" cy="6.4" r="1.15" fill="currentColor"/><circle cx="10" cy="4" r="1.15" fill="currentColor"/><circle cx="17" cy="6.4" r="1.15" fill="currentColor"/></svg><span>Premium</span></span>`;
 }
 
 function oaSetMyPremium(isPremium) {
     const heading = document.getElementById('tg-name');
     if (!heading) return;
+    document.querySelector('#screen-profile .oa-premium-profile-line')?.remove();
     heading.querySelector('.oa-premium-identity')?.remove();
     if (!isPremium) return;
-    const badge = document.createElement('span');
-    badge.className = 'oa-premium-identity';
-    badge.title = 'OnikaAnime Premium';
-    badge.setAttribute('aria-label', 'OnikaAnime Premium');
-    badge.innerHTML = '<img src="./premium-medal.svg?v=4" alt="" width="24" height="24"><span>Premium</span>';
-    const name = heading.querySelector('#tg-name-text');
-    heading.insertBefore(badge, name || heading.firstChild);
+    const line = document.createElement('div');
+    line.className = 'oa-premium-identity oa-premium-profile-line';
+    line.title = 'OnikaAnime Premium';
+    line.setAttribute('aria-label', 'OnikaAnime Premium');
+    line.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.2 6.1 10l3.9-5 3.9 5L17 7.2l-1.6 7.1H4.6L3 7.2Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.3h10" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/><circle cx="3" cy="6.4" r="1.15" fill="currentColor"/><circle cx="10" cy="4" r="1.15" fill="currentColor"/><circle cx="17" cy="6.4" r="1.15" fill="currentColor"/></svg><span>Premium</span>';
+    const titleContainer = document.getElementById('user-title-container');
+    if (titleContainer?.parentNode) titleContainer.insertAdjacentElement('afterend', line);
+    else heading.insertAdjacentElement('afterend', line);
 }
 function applyTitleToElement(titleEl, titleData) {
     if (!titleEl) return;
