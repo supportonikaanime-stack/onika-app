@@ -3191,6 +3191,54 @@ function getAniLibertyReleaseEpisodeCount(release) {
     return null;
 }
 
+// Classify only explicit movie/series metadata. Episode count is not a type signal:
+// one-episode OVA/specials must not be discarded as films.
+function oaContentKind(value) {
+    const movieTokens = new Set(['movie','film','фильм','полнометражный','feature film','theatrical']);
+    const seriesTokens = new Set(['tv','tv_series','series',' сериал','сериал','ova','ona','special','music']);
+    const found = new Set();
+    const seen = new Set();
+    const typeKeys = /^(kind|type|format|media_type|content_type|anime_kind|release_type|type_name)$/i;
+    function visit(node, key = '', depth = 0) {
+        if (node == null || depth > 5) return;
+        if (typeof node === 'string') {
+            if (!typeKeys.test(key) && !/^(kind|type|format|media_type|content_type|anime_kind|release_type|type_name)$/i.test(key)) return;
+            const token = node.trim().toLowerCase().replace(/[-_]+/g,' ');
+            if (movieTokens.has(token) || /\b(movie|film)\b|фильм|полнометраж/i.test(token)) found.add('movie');
+            else if (seriesTokens.has(token) || /\b(tv|series|ova|ona|special)\b|сериал/i.test(token)) found.add('series');
+            return;
+        }
+        if (typeof node !== 'object' || seen.has(node)) return;
+        seen.add(node);
+        for (const [childKey, child] of Object.entries(node)) visit(child, childKey, depth + 1);
+    }
+    visit(value);
+    return found.size === 1 ? [...found][0] : null;
+}
+
+function oaReleaseLooksLikeMovie(release) {
+    const explicit = oaContentKind(release);
+    if (explicit) return explicit === 'movie';
+    const title = releaseTitleCandidates(release).join(' ').toLowerCase();
+    return /(?:^|[\s\[(])(?:movie|film|фильм|полнометражн\w*)(?:$|[\s\])])/i.test(title);
+}
+
+function oaSelectedAnimeIsMovie(anime) {
+    const kind = oaContentKind(anime);
+    if (kind) return kind === 'movie';
+    const text = [anime?.kind, anime?.type, anime?.type_name, anime?.media_type].filter(Boolean).join(' ').toLowerCase();
+    return /movie|film|фильм|полнометраж/i.test(text);
+}
+
+function oaFilterReleasesByContentKind(releases, anime) {
+    const selectedIsMovie = oaSelectedAnimeIsMovie(anime);
+    return releases.filter(release => {
+        const releaseIsMovie = oaReleaseLooksLikeMovie(release);
+        // Keep unknown releases rather than accidentally hiding valid sources.
+        return releaseIsMovie == null || releaseIsMovie === selectedIsMovie;
+    });
+}
+
 function filterExactTitleReleasesForSeason(releases, seasonNumber) {
     if (!seasonNumber) return releases;
     const exact = [], unmarked = [];
@@ -3298,7 +3346,7 @@ async function startWatching(anime) {
                     if (releaseSeason !== requestedSeason) continue;
                     const episodeRange = title.match(/\[(?:\d+\s*[-–]\s*)?(\d+)\s+из\s+(\d+)\]/i);
                     const episodesCount = episodeRange ? Number(episodeRange[2]) : null;
-                    if (!found.has(id)) found.set(id, {id, name:title, title, episodes_count:episodesCount, year:item.year ?? null, source:'animevost'});
+                    if (!found.has(id)) found.set(id, {...item, id, name:title, title, episodes_count:episodesCount, year:item.year ?? null, source:'animevost'});
                 }
             });
             return [...found.values()];
@@ -3307,7 +3355,7 @@ async function startWatching(anime) {
         // Process AnimeVost independently: its result must remain available even if AniLiberty fails.
         void animeVostSearch.then(releases => {
             if (request !== oaRecentRequest) return;
-            currentAnimeVostReleases = releases;
+            currentAnimeVostReleases = oaFilterReleasesByContentKind(releases, anime);
         }).catch(error => {
             oaDebug('animevost_search_error',{message:String(error?.message || error)});
         }).finally(() => {
@@ -3349,7 +3397,10 @@ async function startWatching(anime) {
             }
         });
         const allSearchCandidates = [...unique.values()];
-        currentAniLibertyReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
+        currentAniLibertyReleases = oaFilterReleasesByContentKind(
+            allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary)),
+            anime
+        );
         // AnimeVost resolves independently. Do not erase its results when AniLiberty finishes later.
         if (request !== oaRecentRequest) return;
         currentAniLibertySearchDiagnostics.totalCandidates = allSearchCandidates.length;
