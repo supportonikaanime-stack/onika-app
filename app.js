@@ -3244,29 +3244,41 @@ async function startWatching(anime) {
         const animeVostSearch = (async () => {
             const animeVostTitles = [animeSummary.title_ru, animeSummary.title_english, animeSummary.title, animeSummary.title_raw]
                 .map(normalizeAniTitle).filter(Boolean);
-            const query = russianTitle || englishTitle || animeSummary.title;
-            if (!query || !animeVostTitles.length) return [];
-            try {
+            const queries = [...new Set([russianTitle, englishTitle, animeSummary.title].map(x => String(x || '').trim()).filter(Boolean))].slice(0, 2);
+            if (!queries.length || !animeVostTitles.length) return [];
+            const found = new Map();
+            const normalizeAnimeVostNames = value => String(value || '').split(/[\\/|]/)
+                .map(part => normalizeAniTitle(part.replace(/\\[[^\\]]*\\]/g, '')))
+                .filter(Boolean);
+            const matchesAnimeVostTitle = title => {
+                const candidates = normalizeAnimeVostNames(title);
+                return candidates.some(candidate => animeVostTitles.some(expected =>
+                    candidate === expected ||
+                    (expected.length >= 8 && candidate.length >= 8 && (candidate.includes(expected) || expected.includes(candidate)))
+                ));
+            };
+            const results = await Promise.allSettled(queries.map(async query => {
                 const response = await oaApiFetch(`${BACKEND_URL}/api/animevost/search?query=${encodeURIComponent(query)}`, {
-                    headers:{Accept:'application/json'}, signal:AbortSignal.timeout(6000)
+                    headers:{Accept:'application/json'}, signal:AbortSignal.timeout(4500)
                 });
                 if (!response.ok) throw new Error(`AnimeVost HTTP ${response.status}`);
-                const payload = await response.json();
+                return response.json();
+            }));
+            results.forEach((result,index) => {
+                if (result.status !== 'fulfilled') {
+                    oaDebug('animevost_search_error',{query:queries[index],message:String(result.reason?.message || result.reason)});
+                    return;
+                }
+                const payload = result.value;
                 const items = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
-                const found = new Map();
                 for (const item of items.slice(0, 40)) {
                     const id = Number(item?.id);
                     const title = playerText(item?.title, '').trim();
-                    const normalized = normalizeAniTitle(title);
-                    if (!Number.isSafeInteger(id) || id <= 0 || !title || !animeVostTitles.some(expected =>
-                        normalized === expected || (normalized.length >= 12 && expected.length >= 12 && (normalized.includes(expected) || expected.includes(normalized))))) continue;
+                    if (!Number.isSafeInteger(id) || id <= 0 || !title || !matchesAnimeVostTitle(title)) continue;
                     if (!found.has(id)) found.set(id, {id, name:title, title, year:item.year ?? null, source:'animevost'});
                 }
-                return [...found.values()];
-            } catch (error) {
-                oaDebug('animevost_search_error',{message:String(error?.message || error)});
-                return [];
-            }
+            });
+            return [...found.values()];
         })();
         const settledSearches = await Promise.allSettled(attempts.map(async attempt => {
             const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(6500));
