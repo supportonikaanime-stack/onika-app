@@ -3018,15 +3018,19 @@ function renderVoiceSelection() {
             const mismatch = Boolean(provider.label === 'AniLibria' && season && seasons.length && !seasons.includes(season));
             const isMovie = ['movie', 'film'].includes(String(currentAnimeForPlayer?.kind || currentAnimeForPlayer?.type || '').toLowerCase());
             const count = provider.label === 'AnimeVost' ? (Number(release.episodes_count) || null) : getAniLibertyReleaseEpisodeCount(release);
-            const detail = isMovie
-                ? 'Русская озвучка · Фильм'
-                : ['Русская озвучка', count ? `Серий: ${count}` : ''].filter(Boolean).join(' · ');
-            const card = oaFlowCard(provider.icon || '♫',provider.label,detail,() => provider.open(release),mismatch);
-            if (provider.label === 'AniLibria' && releases.length > 1) {
-                const variant = getAniLibertyReleaseTitle(release);
-                if (variant && !/^релиз\s*\d*$/i.test(variant)) card.title = variant;
+            const variant = provider.label === 'AniLibria' && releases.length > 1
+                ? getAniLibertyReleaseTitle(release)
+                : '';
+            const hasDubVariant = variant && /дубляж|озвучк|voice|dub/i.test(variant);
+            const detailParts = isMovie
+                ? ['Русская озвучка', 'Фильм']
+                : ['Русская озвучка', count ? `Серий: ${count}` : ''];
+            if (hasDubVariant) detailParts.push(variant.slice(0, 72));
+            else if (provider.label === 'AniLibria' && releases.length > 1) {
+                detailParts.push(`Вариант ${releases.indexOf(release) + 1}`);
             }
-            return card;
+            const detail = detailParts.filter(Boolean).join(' · ');
+            return oaFlowCard(provider.icon || '♫',provider.label,detail,() => provider.open(release),mismatch);
         });
     });
     if (cards.length) container.replaceChildren(...cards);
