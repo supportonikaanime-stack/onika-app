@@ -5997,6 +5997,36 @@ async function oaLoadDetailTrailer(anime, container, request, signal) {
     }
 }
 
+async function oaLoadCommentIdentityData(userIds) {
+    const ids = [...new Set((userIds || []).map(id => String(id || '')).filter(id => /^[0-9a-f-]{36}$/i.test(id)))];
+    const result = new Map();
+    if (!supabaseClient || !ids.length) return result;
+    try {
+        const { data: users, error } = await supabaseClient.from('users')
+            .select('id,active_title,active_badge').in('id', ids);
+        if (error) throw error;
+        const titleIds = [...new Set((users || []).map(user => user.active_title).filter(Boolean).map(String))];
+        const badgeIds = [...new Set((users || []).map(user => user.active_badge).filter(Boolean).map(String))];
+        const [titlesResult, badgesResult] = await Promise.all([
+            titleIds.length ? supabaseClient.from('titles').select('id,name,color,is_animated,animation_key').in('id', titleIds) : Promise.resolve({data:[],error:null}),
+            badgeIds.length ? supabaseClient.from('badges').select('id,image_url').in('id', badgeIds) : Promise.resolve({data:[],error:null})
+        ]);
+        if (titlesResult.error) console.warn('Comment title lookup failed:', titlesResult.error);
+        if (badgesResult.error) console.warn('Comment badge lookup failed:', badgesResult.error);
+        const titles = new Map((titlesResult.data || []).map(title => [String(title.id), title]));
+        const badges = new Map((badgesResult.data || []).map(badge => [String(badge.id), safeUrl(badge.image_url || '')]));
+        for (const user of users || []) {
+            result.set(String(user.id), {
+                title: user.active_title ? titles.get(String(user.active_title)) || null : null,
+                badgeUrl: user.active_badge ? badges.get(String(user.active_badge)) || '' : ''
+            });
+        }
+    } catch (error) {
+        console.warn('Comment identity lookup failed:', error);
+    }
+    return result;
+}
+
 function oaRenderDetailComments(rows, mode = 'newest', account = null) {
     const sorted = [...rows].sort((a,b) => {
         const diff = (Date.parse(a.created_at || '') || 0) - (Date.parse(b.created_at || '') || 0);
