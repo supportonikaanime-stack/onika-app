@@ -7617,13 +7617,30 @@ function initDesktopCarouselControls() {
             <button type="button" class="oa-desktop-arrow oa-desktop-arrow-next" aria-label="Следующие аниме">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>`;
-        controls.querySelector('.oa-desktop-arrow-prev').addEventListener('click', () => {
+        const prevButton = controls.querySelector('.oa-desktop-arrow-prev');
+        const nextButton = controls.querySelector('.oa-desktop-arrow-next');
+        const updateArrowVisibility = () => {
+            const maxScroll = Math.max(0, list.scrollWidth - list.clientWidth);
+            const atStart = list.scrollLeft <= 3;
+            const atEnd = maxScroll - list.scrollLeft <= 3;
+            prevButton.hidden = atStart;
+            nextButton.hidden = atEnd;
+            prevButton.disabled = atStart;
+            nextButton.disabled = atEnd;
+            prevButton.setAttribute('aria-hidden', String(atStart));
+            nextButton.setAttribute('aria-hidden', String(atEnd));
+        };
+        prevButton.addEventListener('click', () => {
             list.scrollBy({ left: -Math.max(420, list.clientWidth * 0.72), behavior: 'smooth' });
         });
-        controls.querySelector('.oa-desktop-arrow-next').addEventListener('click', () => {
+        nextButton.addEventListener('click', () => {
             list.scrollBy({ left: Math.max(420, list.clientWidth * 0.72), behavior: 'smooth' });
         });
+        list.addEventListener('scroll', updateArrowVisibility, { passive: true });
+        window.addEventListener('resize', updateArrowVisibility);
         section.append(controls);
+        updateArrowVisibility();
+        window.setTimeout(updateArrowVisibility, 250);
     });
 }
 
