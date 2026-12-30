@@ -621,7 +621,7 @@ async function oaAniListRequest(query, variables, signal) {
 }
 async function oaFindAniListMedia(anime) {
     const shikiId = String(anime?.shikimoriId || anime?.rawId || anime?.id || '').replace(/^shikimori_/, '');
-    if (!/^[1-9]\\d*$/.test(shikiId)) { oaDebug('anilist_skip_invalid_shikimori_id',{id:shikiId}); return null; }
+    if (!/^[1-9]\d*$/.test(shikiId)) { oaDebug('anilist_skip_invalid_shikimori_id',{id:shikiId}); return null; }
     if (ANILIST_MEDIA_CACHE.has(shikiId)) return ANILIST_MEDIA_CACHE.get(shikiId);
     if (ANILIST_MEDIA_REQUESTS.has(shikiId)) return ANILIST_MEDIA_REQUESTS.get(shikiId);
 
