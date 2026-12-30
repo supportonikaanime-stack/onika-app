@@ -4143,6 +4143,27 @@ body.oa-detail-lightbox-open { overflow:hidden; }
   line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   background:rgba(35,22,57,.16);
 }
+/* Compact comment card: keep the delete control in the header and date below the text. */
+#oa-detail-comments-list .oa-detail-comment{
+  gap:9px!important;padding:10px!important;margin-bottom:8px!important;
+}
+#oa-detail-comments-list .oa-detail-comment-content header{
+  align-items:flex-start!important;gap:7px!important;margin-bottom:4px!important;
+}
+#oa-detail-comments-list .oa-detail-comment-content p{
+  margin:0!important;line-height:1.4!important;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-comment-footer{
+  display:flex;justify-content:flex-end;align-items:center;margin-top:4px;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-comment-footer time{
+  padding:0!important;color:#858297;font-size:9px;line-height:1.2;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-detail-comment-delete{
+  flex:0 0 22px!important;width:22px!important;height:22px!important;
+  min-height:22px!important;margin:0 0 0 auto!important;
+}
+#oa-detail-comments-list .oa-detail-comment .oa-comment-date-actions{display:none!important;}
 #oa-detail-comments-list .oa-detail-comment .oa-comment-date-actions{
   display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto;
 }
@@ -5187,7 +5208,7 @@ body.oa-detail-lightbox-open { overflow:hidden; }
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
-    <script src="app.js?v=comment-identity-layout-fix-20261230-2" defer></script>
+    <script src="app.js?v=comment-card-compact-20261230-3" defer></script>
     <script>
     /* Image loading performance layer: lazy-load non-critical images and eagerly decode the visible hero.
        This safely enhances existing image elements and does not replace poster/banner selection logic. */
