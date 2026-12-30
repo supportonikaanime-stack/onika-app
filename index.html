@@ -7038,11 +7038,21 @@ body.oa-modal-open{overflow:hidden}
 @media (max-width: 600px) {
   #screen-home #heroSection .hero-bg-poster,
   #screen-home #heroSection .hero-slide.active .hero-bg-poster {
-    /* Keep the actual inline image URL; fit the full banner without CSS-variable indirection. */
-    background-size: contain !important;
-    background-position: center center !important;
+    /* Mobile hero is a full-bleed cinematic backdrop, not a centered thumbnail strip. */
+    background-size: cover !important;
+    background-position: center 38% !important;
     background-repeat: no-repeat !important;
     background-color: #11121a !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  #screen-home #heroSection .hero-gradient {
+    background:
+      linear-gradient(to bottom,
+        rgba(8,8,14,.12) 0%,
+        rgba(8,8,14,.08) 28%,
+        rgba(8,8,14,.58) 58%,
+        rgba(8,8,14,.97) 100%) !important;
   }
 }
 </style>
