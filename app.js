@@ -2645,35 +2645,6 @@ async function openFriendProfile(id, name = '') {
 
         document.getElementById('friend-profile-banner')?.insertAdjacentHTML('afterbegin', '<button type="button" class="oa-public-profile-back" onclick="switchTab(previousScreen || \'friends\')" aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
 
-        if (id !== MY_ID) {
-            const avatarWrap = document.getElementById('friend-avatar-wrap');
-            if (avatarWrap) {
-                if (friendshipStatus === 'accepted') {
-                    // ничего
-                } else if (friendshipStatus === 'pending_out') {
-                    const btn = document.createElement('div');
-                    btn.className = 'oa-friend-request-btn is-pending';
-                    btn.setAttribute('role', 'status');
-                    btn.setAttribute('aria-label', 'Заявка в друзья уже отправлена');
-                    btn.title = 'Заявка отправлена';
-                    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
-                    avatarWrap.appendChild(btn);
-                } else if (friendshipStatus === 'pending_in') {
-                    const btn = document.createElement('button');
-                    btn.className = 'ripple-btn';
-                    btn.style.cssText = 'position: absolute; bottom: 0; right: 0; background: #ffd700; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #14141f; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.5); cursor: pointer;';
-                    btn.innerHTML = '<svg style="width: 16px; height: 16px; fill: none; stroke: #14141f; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-check"></use></svg>';
-                    btn.onclick = async (e) => {
-                        e.stopPropagation();
-                        btn.style.pointerEvents = 'none';
-                        btn.style.background = '#2ecc71';
-                        btn.innerHTML = '<svg style="width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-check"></use></svg>';
-                        await acceptFriend(friend.id);
-                    };
-                    avatarWrap.appendChild(btn);
-                }
-            }
-        }
 
         setTimeout(() => {
             renderEffectParticles(document.getElementById('friend-particle-container'), friendEffectClass);
