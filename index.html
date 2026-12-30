@@ -4007,55 +4007,33 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 </style>
 
 <style id="oa-premium-identity-style">
+/* Premium is a quiet identity detail, not a large medal or pill. */
 .oa-premium-identity{
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
   vertical-align:middle;white-space:nowrap;flex:0 0 auto;
-  margin:0 7px 0 0;padding:2px 8px 2px 3px;
-  border:1px solid rgba(205,151,255,.42);border-radius:999px;
-  color:#fff;font-size:.48em;font-weight:800;line-height:1.2;letter-spacing:.01em;
-  background:linear-gradient(135deg,rgba(100,48,171,.47),rgba(40,23,75,.48));
-  box-shadow:0 0 7px rgba(168,91,255,.18),inset 0 1px 0 rgba(255,255,255,.08);
-  position:relative;overflow:hidden;isolation:isolate;
+  margin:0;color:#c69aff;font-size:14px;font-weight:650;
+  line-height:1.2;letter-spacing:.005em;
+  background:none;border:0;border-radius:0;padding:0;
+  box-shadow:none;text-shadow:0 0 10px rgba(173,112,255,.16);
 }
-.oa-premium-identity img{
-  display:block;width:19px;height:19px;object-fit:contain;flex:0 0 19px;
-  border-radius:0!important;background:transparent!important;filter:drop-shadow(0 0 4px rgba(194,126,255,.62));
+.oa-premium-identity svg{
+  display:block;width:16px;height:16px;flex:0 0 16px;
+  overflow:visible;color:#c69aff;
 }
 .oa-premium-identity>span{display:inline-block}
-.oa-premium-identity::after{
-  content:"";position:absolute;z-index:-1;top:-50%;bottom:-50%;left:-45%;width:24%;
-  transform:translateX(-160%) rotate(18deg);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
-  animation:oaPremiumShine 5.5s ease-in-out infinite;
-}
 .oa-premium-identity.is-compact{
-  gap:2px;padding:1px 6px 1px 2px;font-size:10px;margin-right:4px;
+  gap:3px;font-size:10px;margin-right:4px;
 }
-.oa-premium-identity.is-compact img{width:17px;height:17px;flex-basis:17px}
-#tg-name>.oa-premium-identity{font-size:11px}
+.oa-premium-identity.is-compact svg{width:12px;height:12px;flex-basis:12px}
 #tg-name>#tg-name-text{display:inline-block}
-/* Keep the Premium emblem compact inside the large profile-name heading. */
-#screen-profile #tg-name>.oa-premium-identity{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  width:auto!important;height:32px!important;min-height:32px!important;max-height:32px!important;
-  gap:5px!important;padding:3px 10px 3px 4px!important;margin:0 8px 0 0!important;
-  font-size:12px!important;line-height:1!important;box-sizing:border-box!important;
-  vertical-align:middle!important;
-}
-#screen-profile #tg-name>.oa-premium-identity img{
-  display:block!important;width:23px!important;height:23px!important;
-  min-width:23px!important;max-width:23px!important;min-height:23px!important;max-height:23px!important;
-  flex:0 0 23px!important;object-fit:contain!important;margin:0!important;
-}
-@keyframes oaPremiumShine{
-  0%,72%{transform:translateX(-160%) rotate(18deg)}
-  88%,100%{transform:translateX(560%) rotate(18deg)}
+#screen-profile .oa-premium-profile-line{
+  display:flex;align-items:center;justify-content:center;
+  gap:5px;margin:-2px 0 12px;font-size:14px;
 }
 @media(max-width:480px){
-  #tg-name>.oa-premium-identity{font-size:10px;gap:3px;padding:2px 7px 2px 3px}
-  #tg-name>.oa-premium-identity img{width:17px;height:17px;flex-basis:17px}
+  #screen-profile .oa-premium-profile-line{font-size:13px;margin:-3px 0 11px}
+  #screen-profile .oa-premium-profile-line svg{width:15px;height:15px;flex-basis:15px}
 }
-@media(prefers-reduced-motion:reduce){.oa-premium-identity::after{animation:none}}
 </style>
 
 </head>
