@@ -3238,36 +3238,6 @@ async function startWatching(anime) {
         if (russianTitle) attempts.push({ label: 'русское название из карточки Shikimori', query: russianTitle });
         if (!attempts.length) throw new Error('В карточке аниме нет английского и русского названия для поиска.');
 
-        const unique = new Map();
-        for (const attempt of attempts) {
-            const diagnostic = { ...attempt, count: 0, rawText: '', error: '' };
-            currentAniLibertySearchDiagnostics.attempts.push(diagnostic);
-            try {
-                const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query));
-                if (request !== oaRecentRequest) return;
-                let rawText = ''; try { rawText = JSON.stringify(data, null, 2) || 'null'; } catch (_) { rawText = String(data); }
-                diagnostic.rawText = rawText.slice(0,18000) + (rawText.length>18000 ? '\n… (ответ обрезан в диагностике)' : '');
-                const releases = getAniLibertyReleaseList(data).filter(item => item && typeof item === 'object');
-                diagnostic.count = releases.length;
-                for (const release of releases) {
-                    const key = getAniLibertyReleaseKey(release);
-                    if (key == null) continue;
-                    const mapKey = String(key);
-                    if (unique.has(mapKey)) {
-                        const existing = unique.get(mapKey);
-                        if (!existing.__oaSearchSources.includes(attempt.label)) existing.__oaSearchSources.push(attempt.label);
-                    } else {
-                        unique.set(mapKey, { ...release, __oaSearchSources: [attempt.label] });
-                    }
-                }
-            } catch (error) {
-                if (request !== oaRecentRequest) return;
-                diagnostic.error = String(error?.message || error);
-                diagnostic.rawText = `Ошибка запроса: ${diagnostic.error}`;
-            }
-        }
-        const allSearchCandidates = [...unique.values()];
-        currentAniLibertyReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
         // AnimeVost has a separate catalog. Keep only exact title matches to avoid offering another season or anime.
         // AnimeVost search runs independently with one best title, so a slow upstream
         // cannot hold the whole player selection behind three sequential requests.
@@ -3306,7 +3276,7 @@ async function startWatching(anime) {
                 const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query));
                 if (request !== oaRecentRequest) return;
                 let rawText = ''; try { rawText = JSON.stringify(data, null, 2) || 'null'; } catch (_) { rawText = String(data); }
-                diagnostic.rawText = rawText.slice(0,18000) + (rawText.length>18000 ? '\\n… (ответ обрезан в диагностике)' : '');
+                diagnostic.rawText = rawText.slice(0,18000) + (rawText.length>18000 ? '\n… (ответ обрезан в диагностике)' : '');
                 const releases = getAniLibertyReleaseList(data).filter(item => item && typeof item === 'object');
                 diagnostic.count = releases.length;
                 for (const release of releases) {
