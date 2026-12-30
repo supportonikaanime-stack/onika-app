@@ -4434,6 +4434,8 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     const replayEpisodeButton = find('[data-control="replay-episode"]');
     const episodeButton = byId('watch-episodes');
     byId('watch-title').textContent = title;
+    const voiceBadge = find('.oa-voice');
+    if (voiceBadge) voiceBadge.textContent = oaSelectedVoiceLabel || selectedVoice || 'Озвучка';
     byId('watch-episode-label').textContent = `${ordinal} серия`;
     find('.oa-episode-badge').textContent = ordinal;
     const poster = episode?.preview?.src ?? (typeof episode?.preview === 'string' ? episode.preview : '') ?? '';
