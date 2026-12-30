@@ -6536,5 +6536,22 @@ body.oa-modal-open{overflow:hidden}
   backdrop-filter:blur(7px);
 }
 </style>
+<style id="oa-home-hero-shorter-mobile">
+/* Homepage hero: trim the upper image area and keep the lower featured content. */
+@media (max-width: 600px) {
+  #screen-home #heroSection{
+    height:52vh!important;
+    min-height:370px!important;
+    max-height:500px!important;
+    overflow:hidden!important;
+  }
+  #screen-home #heroSection .hero-bg-poster{
+    background-position:center 42%!important;
+  }
+  #screen-home #heroSection .hero-content{
+    padding:14px 16px 24px!important;
+  }
+}
+</style>
 </body>
 </html>
