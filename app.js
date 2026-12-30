@@ -3293,7 +3293,7 @@ async function startWatching(anime) {
         currentAnimeVostReleases = [...animeVostMap.values()];
         currentAniLibertySearchDiagnostics.totalCandidates = allSearchCandidates.length;
         currentAniLibertySearchDiagnostics.rejectedCandidates = allSearchCandidates.length - currentAniLibertyReleases.length;
-        if (!currentAniLibertyReleases.length && currentAniLibertySearchDiagnostics.attempts.some(attempt => attempt.error)) throw new Error('Не удалось завершить поиск');
+        if (!currentAniLibertyReleases.length && !currentAnimeVostReleases.length && currentAniLibertySearchDiagnostics.attempts.some(attempt => attempt.error)) throw new Error('Не удалось завершить поиск');
         selectedPlayerId = 'hls';
         isAniLibertySearchLoading = false;
         renderPlayerSelection();
@@ -3374,7 +3374,7 @@ function renderPlayerSelection() {
     } else {
         const empty = document.createElement('div');
         empty.className = 'oa-al-empty';
-        empty.textContent = 'Для этого аниме нет доступных релизов AniLiberty.';
+        empty.textContent = 'Для этого аниме не найдены доступные озвучки.';
         container.appendChild(empty);
     }
 
@@ -3472,7 +3472,7 @@ async function loadAnimeVostRelease(release) {
     const key = Number(release?.id);
     if (!Number.isSafeInteger(key) || key <= 0) { showToast('Не удалось определить релиз AnimeVost'); return; }
     const request = ++oaRecentRequest;
-    const syntheticRelease = {id:'animevost:' + key, name:playerText(release?.name || release?.title,'AnimeVost'), source:'animevost'};
+    const syntheticRelease = {id:'animevost_' + key, name:playerText(release?.name || release?.title,'AnimeVost'), source:'animevost'};
     currentAniLibertyRelease = syntheticRelease;
     currentAniLibertyEpisodes = [];
     oaEpisodeError = '';
@@ -4276,11 +4276,11 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
     oaResumeRequestController = controller;
     const timer = setTimeout(() => controller.abort(new DOMException('Calendar request timed out', 'TimeoutError')), 45000);
     try {
-        const isAnimeVost = String(row.releaseKey).startsWith('animevost:');
+        const isAnimeVost = String(row.releaseKey).startsWith('animevost_');
         let release, episodes;
         if (isAnimeVost) {
-            const id = String(row.releaseKey).slice('animevost:'.length);
-            release = {id:'animevost:' + id, name:row.title, source:'animevost'};
+            const id = String(row.releaseKey).slice('animevost_'.length);
+            release = {id:'animevost_' + id, name:row.title, source:'animevost'};
             episodes = await loadAnimeVostEpisodes({id}, controller.signal);
         } else {
             const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
