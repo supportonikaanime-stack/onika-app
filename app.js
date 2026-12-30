@@ -7621,8 +7621,10 @@ function initDesktopCarouselControls() {
         const nextButton = controls.querySelector('.oa-desktop-arrow-next');
         const updateArrowVisibility = () => {
             const maxScroll = Math.max(0, list.scrollWidth - list.clientWidth);
-            const atStart = list.scrollLeft <= 3;
-            const atEnd = maxScroll - list.scrollLeft <= 3;
+            const position = Math.max(0, list.scrollLeft);
+            // Allow for fractional layout pixels and the trailing "Ещё" button.
+            const atStart = position <= 8;
+            const atEnd = maxScroll <= 8 || maxScroll - position <= 48;
             prevButton.hidden = atStart;
             nextButton.hidden = atEnd;
             prevButton.disabled = atStart;
@@ -7630,13 +7632,23 @@ function initDesktopCarouselControls() {
             prevButton.setAttribute('aria-hidden', String(atStart));
             nextButton.setAttribute('aria-hidden', String(atEnd));
         };
-        prevButton.addEventListener('click', () => {
-            list.scrollBy({ left: -Math.max(420, list.clientWidth * 0.72), behavior: 'smooth' });
-        });
-        nextButton.addEventListener('click', () => {
-            list.scrollBy({ left: Math.max(420, list.clientWidth * 0.72), behavior: 'smooth' });
-        });
+        const scrollCarousel = (direction) => {
+            const distance = Math.max(420, list.clientWidth * 0.72) * direction;
+            if (typeof list.scrollBy === 'function') {
+                try { list.scrollBy({ left: distance, behavior: 'smooth' }); }
+                catch (_) { list.scrollLeft += distance; }
+            } else {
+                list.scrollLeft += distance;
+            }
+            updateArrowVisibility();
+            window.setTimeout(updateArrowVisibility, 180);
+            window.setTimeout(updateArrowVisibility, 500);
+            window.setTimeout(updateArrowVisibility, 900);
+        };
+        prevButton.addEventListener('click', () => scrollCarousel(-1));
+        nextButton.addEventListener('click', () => scrollCarousel(1));
         list.addEventListener('scroll', updateArrowVisibility, { passive: true });
+        list.addEventListener('scrollend', updateArrowVisibility);
         window.addEventListener('resize', updateArrowVisibility);
         section.append(controls);
         updateArrowVisibility();
