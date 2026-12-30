@@ -589,14 +589,85 @@ async function oaApiFetch(input, init = {}) {
 }
 const SHIKIMORI_API_URL = 'https://shikimori.io/api';
 
-// Images are fetched through the public API, not from the database in the browser.
+// Изображения AniList дополняют каталог Shikimori. Внутренние ID сайта
+// остаются Shikimori; AniList используется только как источник медиа.
 const CUSTOM_ANIME_IMAGES = new Map();
 const CUSTOM_ANIME_IMAGE_REQUESTS = new Map();
+const ANILIST_MEDIA_CACHE = new Map();
+const ANILIST_MEDIA_REQUESTS = new Map();
+
+function oaAniListTitleKey(value) {
+    return String(value || '').normalize('NFKC').toLowerCase()
+        .replace(/[’'":!?.,()[\]{}]/g, ' ')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+}
+function oaAniListDescription(value) {
+    return String(value || '').replace(/<br\s*\/?\s*>/gi, '\n')
+        .replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&').replace(/&quot;/gi, '"')
+        .replace(/&#39;/gi, "'").replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+        .replace(/[ \t]+\n/g, '\n').trim();
+}
+async function oaAniListRequest(query, variables, signal) {
+    const response = await fetch('https://graphql.anilist.co', {
+        method: 'POST', signal,
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ query, variables })
+    });
+    if (!response.ok) throw new Error('AniList HTTP ' + response.status);
+    const payload = await response.json();
+    if (payload?.errors?.length) throw new Error(payload.errors[0]?.message || 'AniList GraphQL error');
+    return payload?.data?.Media || null;
+}
+async function oaFindAniListMedia(anime) {
+    const shikiId = String(anime?.shikimoriId || anime?.rawId || anime?.id || '').replace(/^shikimori_/, '');
+    if (!/^[1-9]\d*$/.test(shikiId)) return null;
+    if (ANILIST_MEDIA_CACHE.has(shikiId)) return ANILIST_MEDIA_CACHE.get(shikiId);
+    if (ANILIST_MEDIA_REQUESTS.has(shikiId)) return ANILIST_MEDIA_REQUESTS.get(shikiId);
+    const task = (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        const query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
+        const searchQuery = 'query ($search: String) { Media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
+        try {
+            let media = null;
+            const malId = Number(anime?.mal_id || anime?.idMal || anime?.malId);
+            if (Number.isSafeInteger(malId) && malId > 0) media = await oaAniListRequest(query, { idMal: malId }, controller.signal);
+            if (!media) {
+                const title = String(anime?.title_raw || anime?.name || anime?.title_ru || anime?.title || '').trim();
+                if (title) {
+                    const candidate = await oaAniListRequest(searchQuery, { search: title }, controller.signal);
+                    const wanted = oaAniListTitleKey(title);
+                    const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native].map(oaAniListTitleKey).filter(Boolean);
+                    if (candidate && names.includes(wanted)) media = candidate;
+                }
+            }
+            if (!media) { ANILIST_MEDIA_CACHE.set(shikiId, null); return null; }
+            const result = {
+                poster_url: String(media.coverImage?.extraLarge || media.coverImage?.large || ''),
+                banner_url: String(media.bannerImage || ''),
+                description: oaAniListDescription(media.description),
+                anilist_id: media.id || null
+            };
+            ANILIST_MEDIA_CACHE.set(shikiId, result);
+            return result;
+        } catch (error) {
+            if (error?.name !== 'AbortError') console.warn('AniList media unavailable:', shikiId, error);
+            return null;
+        } finally {
+            clearTimeout(timer);
+            ANILIST_MEDIA_REQUESTS.delete(shikiId);
+        }
+    })();
+    ANILIST_MEDIA_REQUESTS.set(shikiId, task);
+    return task;
+}
+
+// Старый API изображений используется только как резервный источник.
 async function loadCustomAnimeImages(ids) {
     const requested = [...new Set((ids || []).map(value => Number(String(value).replace(/^shikimori_/, ''))))]
         .filter(id => Number.isSafeInteger(id) && id > 0);
     const missing = requested.filter(id => !CUSTOM_ANIME_IMAGES.has(String(id)) && !CUSTOM_ANIME_IMAGE_REQUESTS.has(String(id)));
-
     for (let offset = 0; offset < missing.length; offset += 80) {
         const batch = missing.slice(offset, offset + 80);
         let batchRequest;
@@ -606,13 +677,9 @@ async function loadCustomAnimeImages(ids) {
             url.searchParams.set('ids', batch.join(','));
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 4000);
-            const imageUrl = value => {
-                if (typeof value !== 'string' || !value.trim()) return '';
-                try { const image = new URL(value, url); return /^https?:$/.test(image.protocol) ? image.href : ''; } catch (_) { return ''; }
-            };
             try {
-                const response = await oaApiFetch(url, {signal:controller.signal});
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const response = await oaApiFetch(url, { signal: controller.signal });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
                 const body = await response.json();
                 const data = body?.data ?? body;
                 const rows = [data?.anime_imeges, data?.items, data?.animes, data?.results, data].find(Array.isArray);
@@ -622,24 +689,21 @@ async function loadCustomAnimeImages(ids) {
                     const id = String(row?.shikimori_id ?? row?.shikimoriId ?? row?.id ?? '').replace(/^shikimori_/, '');
                     if (!expected.has(id)) continue;
                     const images = row.anime_imeges ?? row;
-                    const poster_url = imageUrl(images.poster_url ?? images.poster);
-                    const banner_url = imageUrl(images.banner_url ?? images.banner);
-                    if (poster_url || banner_url) CUSTOM_ANIME_IMAGES.set(id, {poster_url,banner_url});
+                    const poster_url = typeof (images.poster_url ?? images.poster) === 'string' ? (images.poster_url ?? images.poster) : '';
+                    const banner_url = typeof (images.banner_url ?? images.banner) === 'string' ? (images.banner_url ?? images.banner) : '';
+                    if (poster_url || banner_url) CUSTOM_ANIME_IMAGES.set(id, { poster_url, banner_url });
                 }
-                for (const id of expected) if (!CUSTOM_ANIME_IMAGES.has(id)) CUSTOM_ANIME_IMAGES.set(id,null);
-            } catch (error) { console.warn('Изображения API:', error); }
-            finally {
+                for (const id of expected) if (!CUSTOM_ANIME_IMAGES.has(id)) CUSTOM_ANIME_IMAGES.set(id, null);
+            } catch (error) {
+                if (error?.name !== 'AbortError') console.warn('Резервные изображения API:', error);
+            } finally {
                 clearTimeout(timer);
-                for (const id of batch) {
-                    if (CUSTOM_ANIME_IMAGE_REQUESTS.get(String(id)) === batchRequest) CUSTOM_ANIME_IMAGE_REQUESTS.delete(String(id));
-                }
+                for (const id of batch) if (CUSTOM_ANIME_IMAGE_REQUESTS.get(String(id)) === batchRequest) CUSTOM_ANIME_IMAGE_REQUESTS.delete(String(id));
             }
         });
         for (const id of batch) CUSTOM_ANIME_IMAGE_REQUESTS.set(String(id), batchRequest);
     }
-
-    const pending = requested.map(id => CUSTOM_ANIME_IMAGE_REQUESTS.get(String(id))).filter(Boolean);
-    await Promise.all(pending);
+    await Promise.all(requested.map(id => CUSTOM_ANIME_IMAGE_REQUESTS.get(String(id))).filter(Boolean));
 }
 function applyCustomAnimeImages(anime) {
     if (!anime) return anime;
@@ -653,18 +717,24 @@ function applyCustomAnimeImages(anime) {
         anime.images.webp = { ...(anime.images.webp || {}), image_url: custom.poster_url };
         anime.posterCandidates = [custom.poster_url, ...(anime.posterCandidates || []).filter(x => x !== custom.poster_url)];
     }
-    if (custom.banner_url) {
-        // Keep poster and wide hero/banner image separate: consumers can select the right field.
-        anime.banner = custom.banner_url;
-        anime.banner_url = custom.banner_url;
-    }
+    if (custom.banner_url) { anime.banner = custom.banner_url; anime.banner_url = custom.banner_url; }
     return anime;
 }
 async function applyCustomAnimeImagesBatch(items) {
-    await loadCustomAnimeImages((items || []).map(x => x?.shikimoriId || x?.rawId || x?.id));
-    return (items || []).map(applyCustomAnimeImages);
+    const list = (items || []).filter(Boolean);
+    await loadCustomAnimeImages(list.map(x => x?.shikimoriId || x?.rawId || x?.id));
+    await processWithLimit(list, 4, async anime => {
+        const media = await oaFindAniListMedia(anime);
+        if (!media) return;
+        const id = String(anime.shikimoriId || anime.rawId || String(anime.id || '').replace(/^shikimori_/, ''));
+        if (media.poster_url || media.banner_url) {
+            CUSTOM_ANIME_IMAGES.set(id, { poster_url: media.poster_url, banner_url: media.banner_url });
+            applyCustomAnimeImages(anime);
+        }
+        if ((!anime.description || /^описание отсутствует\.?$/i.test(String(anime.description).trim())) && media.description) anime.description = media.description;
+    });
+    return list;
 }
-
 
 const OA_SHIKI_KINDS = new Set(['tv', 'movie', 'ona']);
 const OA_SHIKI_AGES = new Map([
@@ -7553,15 +7623,19 @@ async function loadHomePage() {
     // The compact /api/home payload can omit descriptions. Enrich only hero
     // entries that need it from the same Shikimori API proxy used by the catalog.
     heroItems.value = await Promise.all(heroItems.value.map(async anime => {
-        if (String(anime?.description || anime?.synopsis || '').trim()) return anime;
+        const hasDescription = value => {
+            const text = String(value || '').trim();
+            return !!text && !/^описание отсутствует\.?$/i.test(text);
+        };
+        if (hasDescription(anime?.description) || hasDescription(anime?.synopsis)) return anime;
         const id = String(anime?.id || '').replace(/^shikimori_/, '');
         if (!/^[1-9]\d*$/.test(id)) return anime;
         try {
-            const details = await API_Shikimori.request(`/animes/${encodeURIComponent(id)}`);
+            const details = await API_Shikimori.request('/animes/' + encodeURIComponent(id));
             const description = String(details?.description || '').trim();
-            return description ? { ...anime, description } : anime;
+            return hasDescription(description) ? { ...anime, description } : anime;
         } catch (error) {
-            console.warn('Hero description unavailable:', id, error);
+            console.warn('Hero Shikimori description unavailable:', id, error);
             return anime;
         }
     }));
