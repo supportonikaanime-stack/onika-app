@@ -6510,5 +6510,17 @@ body.oa-modal-open{overflow:hidden}
   box-shadow:0 0 11px rgba(139,72,232,.09),inset 0 1px rgba(255,255,255,.03)!important;
 }
 </style>
+<style id="oa-auth-header-hidden-fix">
+/* The header button has an explicit display style, so honor the hidden state set by Supabase auth. */
+#screen-home #oa-guest-login[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+#screen-home #oa-guest-login:not([hidden]){
+  visibility:visible;
+  pointer-events:auto;
+}
+</style>
 </body>
 </html>
