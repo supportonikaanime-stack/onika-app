@@ -5384,7 +5384,7 @@ body.oa-detail-lightbox-open { overflow:hidden; }
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
-    <script src="app.js?v=leaderboard-ultra-compact-20261230-5" defer></script>
+    <script src="app.js?v=leaderboard-avatar-rank-combo-20261230-6" defer></script>
     <script>
     /* Image loading performance layer: lazy-load non-critical images and eagerly decode the visible hero.
        This safely enhances existing image elements and does not replace poster/banner selection logic. */
@@ -6338,6 +6338,78 @@ body.oa-modal-open{overflow:hidden}
   #screen-home .oa-leader-name-line h3{font-size:11px!important}
   #screen-home .oa-leader-title{font-size:6.5px!important;padding:2px 4px!important}
   #screen-home .oa-leader-stats,#screen-home .oa-leader-metrics{font-size:8px!important}
+}
+</style>
+<style id="oa-leaderboard-avatar-rank-combo">
+/* First place: merge rank and avatar into one compact visual unit. */
+#screen-home .oa-leaderboard-list>div:first-child{
+  position:relative!important;display:grid!important;
+  grid-template-columns:48px minmax(0,1fr)!important;
+  align-items:center!important;column-gap:8px!important;
+  min-height:0!important;padding:8px 10px!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank{
+  position:absolute!important;z-index:4!important;
+  left:5px!important;top:50%!important;transform:translateY(-50%)!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:0!important;width:25px!important;height:31px!important;min-height:0!important;
+  padding:1px!important;border-radius:8px!important;
+  border:1px solid rgba(255,215,120,.7)!important;
+  background:linear-gradient(145deg,#49351c,#211b1b)!important;
+  box-shadow:0 2px 7px rgba(0,0,0,.4)!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank span{
+  display:block!important;font-size:10px!important;line-height:10px!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank strong{
+  display:block!important;font-size:9px!important;line-height:10px!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child>.friend-avatar{
+  grid-column:1!important;grid-row:1!important;
+  width:42px!important;height:42px!important;min-width:42px!important;
+  margin-left:5px!important;border-radius:12px!important;
+  border:1px solid rgba(184,151,255,.7)!important;
+  box-shadow:0 0 0 2px rgba(151,115,255,.1)!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child>.oa-leader-main{
+  grid-column:2!important;grid-row:1!important;
+  min-width:0!important;width:100%!important;
+  padding-left:8px!important;border-left:1px solid rgba(183,151,255,.16)!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-name-line{gap:3px 5px!important}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-name-line h3{
+  font-size:12px!important;line-height:1.15!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-badge{
+  width:14px!important;height:14px!important;flex-basis:14px!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-title{
+  padding:2px 5px!important;font-size:7px!important;line-height:1.1!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-details{margin-top:4px!important}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-stats{
+  gap:3px 6px!important;font-size:9px!important;line-height:1.15!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-level{padding:2px 5px!important}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-progress{
+  height:3px!important;margin-top:4px!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-metrics{
+  gap:5px!important;margin-top:5px!important;font-size:8px!important;
+}
+#screen-home .oa-leaderboard-list>div:first-child .oa-leader-metrics span+span{padding-left:5px!important}
+@media(max-width:390px){
+  #screen-home .oa-leaderboard-list>div:first-child{
+    grid-template-columns:42px minmax(0,1fr)!important;column-gap:6px!important;padding:7px 8px!important;
+  }
+  #screen-home .oa-leaderboard-list>div:first-child>.friend-avatar{
+    width:38px!important;height:38px!important;min-width:38px!important;margin-left:4px!important;
+  }
+  #screen-home .oa-leaderboard-list>div:first-child>.oa-leader-rank{
+    left:3px!important;width:23px!important;height:28px!important;
+  }
+  #screen-home .oa-leaderboard-list>div:first-child>.oa-leader-main{padding-left:6px!important}
 }
 </style>
 </body>
