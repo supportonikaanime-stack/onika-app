@@ -7028,6 +7028,10 @@ body.oa-modal-open{overflow:hidden}
 <style id="oa-kitsu-banner-framing">
 /* Kitsu supplies wide banners; Shikimori remains the poster source and fallback. */
 #screen-home #heroSection .hero-bg-poster,
+/* Low-resolution Kitsu banners receive a restrained 8% enlargement after image dimensions are known. */
+#screen-home #heroSection .hero-bg-poster.oa-hero-banner-small {
+  background-size: 108% 108% !important;
+}
 #screen-home #heroSection .hero-slide.active .hero-bg-poster {
   background-size: cover !important;
   background-position: center 44% !important;
