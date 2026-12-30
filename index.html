@@ -6652,11 +6652,11 @@ body.oa-modal-open{overflow:hidden}
  position:absolute!important;right:-3px!important;bottom:-2px!important;z-index:50!important;pointer-events:auto!important;touch-action:manipulation!important;
  display:grid!important;place-items:center!important;width:30px!important;height:30px!important;min-width:30px!important;
  padding:0!important;border:1.5px solid transparent!important;border-radius:50%!important;
- background:linear-gradient(145deg,rgba(26,13,28,.30),rgba(17,14,27,.30)) padding-box,linear-gradient(135deg,#800000 0%,#c33b56 28%,#8d5be8 58%,#800000 100%) border-box!important;
+ background:linear-gradient(145deg,rgba(31,27,58,.28),rgba(15,18,38,.28)) padding-box,linear-gradient(135deg,#7468ff 0%,#a78bfa 42%,#58b9f4 100%) border-box!important;
  color:#fff!important;cursor:pointer!important;overflow:hidden!important;
- box-shadow:0 4px 16px rgba(128,0,0,.24),0 0 0 2px rgba(8,7,15,.72),inset 0 1px rgba(255,255,255,.13)!important;
+ box-shadow:0 4px 16px rgba(111,95,255,.22),0 0 0 2px rgba(8,7,15,.72),inset 0 1px rgba(255,255,255,.13)!important;
  -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;isolation:isolate!important;
- animation:oaFriendRequestPulse 3s ease-in-out infinite,oaFriendRequestBorder 7s linear infinite!important;
+ animation:oaFriendRequestPulse 3s ease-in-out infinite!important;
  transition:transform .22s ease,filter .22s ease,box-shadow .22s ease!important;
 }
 #screen-friend-profile .oa-friend-request-btn::before,.oa-public-profile .oa-friend-request-btn::before{
@@ -6674,17 +6674,21 @@ body.oa-modal-open{overflow:hidden}
  filter:drop-shadow(0 1px 3px rgba(0,0,0,.55));
 }
 #screen-friend-profile .oa-friend-request-btn:active,.oa-public-profile .oa-friend-request-btn:active{transform:scale(.91)!important}
+#screen-friend-profile .oa-friend-request-btn.is-pending svg path,.oa-public-profile .oa-friend-request-btn.is-pending svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:oaFriendCheckDraw .55s .12s ease-out forwards}
 #screen-friend-profile .oa-friend-request-btn:focus-visible,.oa-public-profile .oa-friend-request-btn:focus-visible{outline:2px solid #e6b9ff!important;outline-offset:4px!important}
 #screen-friend-profile .oa-friend-request-btn.is-sending,.oa-public-profile .oa-friend-request-btn.is-sending{animation:oaFriendRequestPulse 1s ease-in-out infinite!important;opacity:.72!important;cursor:progress!important}
 #screen-friend-profile .oa-friend-request-btn.is-pending,.oa-public-profile .oa-friend-request-btn.is-pending{
- border-color:rgba(112,205,158,.62)!important;
- background:linear-gradient(145deg,rgba(24,70,53,.34),rgba(17,35,31,.34)) padding-box,linear-gradient(135deg,#4caa7a,#9bdfb8,#4caa7a) border-box!important;
- color:#a5f0c4!important;animation:none!important;cursor:default!important;
+ border-color:rgba(112,225,190,.72)!important;
+ background:linear-gradient(145deg,rgba(25,82,72,.38),rgba(15,43,43,.38)) padding-box,linear-gradient(135deg,#43c6ac,#8be9d2,#55b7d5) border-box!important;
+ color:#baffea!important;animation:oaFriendSentPop .65s cubic-bezier(.2,.8,.2,1) both,oaFriendSentGlow 2.8s ease-in-out .65s infinite!important;cursor:default!important;
 }
 @keyframes oaFriendRequestPulse{
  0%,100%{box-shadow:0 4px 14px rgba(128,0,0,.20),0 0 0 3px rgba(8,7,15,.72),inset 0 1px rgba(255,255,255,.10)}
  50%{box-shadow:0 5px 22px rgba(128,0,0,.42),0 0 13px rgba(164,63,104,.20),0 0 0 3px rgba(8,7,15,.72),inset 0 1px rgba(255,255,255,.17)}
 }
+@keyframes oaFriendSentPop{0%{transform:scale(.55);opacity:.35}65%{transform:scale(1.13);opacity:1}100%{transform:scale(1)}}
+@keyframes oaFriendSentGlow{0%,100%{box-shadow:0 4px 14px rgba(67,198,172,.18),0 0 0 2px rgba(8,7,15,.72),inset 0 1px rgba(255,255,255,.12)}50%{box-shadow:0 5px 20px rgba(67,198,172,.38),0 0 12px rgba(139,233,210,.22),0 0 0 2px rgba(8,7,15,.72),inset 0 1px rgba(255,255,255,.18)}}
+@keyframes oaFriendCheckDraw{to{stroke-dashoffset:0}}
 @keyframes oaFriendRequestBorder{to{filter:hue-rotate(35deg)}}
 @keyframes oaFriendRequestShine{0%,18%{left:-75%;opacity:0}28%{opacity:.9}55%,100%{left:145%;opacity:0}}
 @media(prefers-reduced-motion:reduce){
