@@ -6052,13 +6052,14 @@ function oaRenderDetailComments(rows, mode = 'newest', account = null) {
             <div class="oa-detail-comment-content">
                 <header>
                     <div class="oa-comment-identity">
-                        <div class="oa-comment-name-line"><span class="oa-detail-comment-name">${oaPremiumIdentityMarkup(!!comment.is_premium, true)}<span>${escapeHTML(comment.user_name || 'Пользователь')}</span></span>${badgeHtml}</div>
-                        ${titleHtml}
+                        <div class="oa-comment-name-line"><span class="oa-detail-comment-name">${oaPremiumIdentityMarkup(!!comment.is_premium, true)}<span>${escapeHTML(comment.user_name || 'Пользователь')}</span></span>${badgeHtml}${titleHtml}</div>
                     </div>
-                    <time>${escapeHTML(date)}</time>
+                    <div class="oa-comment-date-actions">
+                        <time>${escapeHTML(date)}</time>
+                        ${own ? `<button type="button" class="oa-detail-comment-delete" data-delete-comment="${Number(comment.id)}" aria-label="Удалить отзыв" title="Удалить отзыв">×</button>` : ''}
+                    </div>
                 </header>
                 <p>${escapeHTML(oaCensorCommentText(comment.text || '').text)}</p>
-                ${own ? `<button type="button" class="oa-detail-comment-delete" data-delete-comment="${Number(comment.id)}">Удалить отзыв</button>` : ''}
             </div>
         </article>`;
     }).join('');
