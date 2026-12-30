@@ -7818,6 +7818,20 @@ function initHeroSlider() {
         sliderHTML += `<div class="hero-slide ${index === 0 ? 'active' : ''}" data-index="${index}"><div class="hero-bg-poster" id="hero-bg-poster-${index}" style="--oa-hero-image: ${heroBackground}; background-image: ${heroBackground}; background-position: center top;"></div><div class="hero-gradient"></div><div class="hero-content"><span class="hero-kicker">В ФОКУСЕ</span><h1 class="hero-title">${escapeHTML(anime.title)}</h1><div class="hero-meta">${metaParts.map((item, metaIndex) => `<span class="hero-meta-item ${metaIndex === 0 && anime.score !== '?' ? 'hero-meta-rating' : ''}">${item}</span>`).join('<span class="hero-meta-separator">·</span>')}${oaAgeBadge(anime)}</div>${synopsisHTML}<div class="hero-actions"><button class="btn-primary" onclick="openAnimeDetail('${escapeHTML(anime.id)}', 'home')">▶ Смотреть</button><button class="btn-icon-heart" aria-label="Добавить в список" onclick="openStatusModal('${escapeHTML(anime.id)}', this)"><svg><use href="#oa-bookmark"></use></svg></button></div></div></div>`;
     });
     slider.innerHTML = sliderHTML;
+    // Slightly enlarge only low-resolution hero images; full-size banners keep their normal framing.
+    slider.querySelectorAll('.hero-bg-poster').forEach((element) => {
+        const background = getComputedStyle(element).backgroundImage;
+        const match = background.match(/url\(["']?(.*?)["']?\)/);
+        if (!match?.[1]) return;
+        const image = new Image();
+        image.decoding = 'async';
+        image.onload = () => {
+            if (image.naturalWidth > 0 && image.naturalWidth < 1200) {
+                element.classList.add('oa-hero-banner-small');
+            }
+        };
+        image.src = match[1];
+    });
     initDesktopHeroControls();
     if (progressBar) progressBar.replaceChildren();
     const notificationSlot = document.getElementById('homeNotificationSlot');
