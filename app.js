@@ -5618,7 +5618,8 @@ async function loadCatalog(reset = false, keepPage = false) {
     if (lm) lm.style.display = 'none';
 
     try {
-        const items = await API.getCatalog(catalogPage, window.matchMedia('(min-width: 900px)').matches ? 42 : 30, currentFilters, ctrl.signal);
+        const pageSize = window.matchMedia('(min-width: 900px)').matches ? 24 : 30;
+        const items = await API.getCatalog(catalogPage, pageSize, currentFilters, ctrl.signal);
         await applyCustomAnimeImagesBatch(items);
         if (myVersion !== catalogRequestVersion) return;
         if (reset) grid.innerHTML = '';
@@ -5629,7 +5630,7 @@ async function loadCatalog(reset = false, keepPage = false) {
             return;
         }
         items.forEach(anime => renderCatalogCard(anime, grid));
-        hasMoreCatalog = items.length >= 30;
+        hasMoreCatalog = items.length >= pageSize;
         renderCatalogPagination();
     } catch (e) {
         if (e.name === 'AbortError' || myVersion !== catalogRequestVersion) return;
