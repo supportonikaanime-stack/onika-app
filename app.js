@@ -7555,7 +7555,7 @@ async function loadHomePage() {
     heroItems.value = await Promise.all(heroItems.value.map(async anime => {
         if (String(anime?.description || anime?.synopsis || '').trim()) return anime;
         const id = String(anime?.id || '').replace(/^shikimori_/, '');
-        if (!/^[1-9]\\d*$/.test(id)) return anime;
+        if (!/^[1-9]\d*$/.test(id)) return anime;
         try {
             const details = await API_Shikimori.request(`/animes/${encodeURIComponent(id)}`);
             const description = String(details?.description || '').trim();
