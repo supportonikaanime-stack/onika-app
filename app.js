@@ -3472,7 +3472,7 @@ async function loadAnimeVostRelease(release) {
     const key = Number(release?.id);
     if (!Number.isSafeInteger(key) || key <= 0) { showToast('Не удалось определить релиз AnimeVost'); return; }
     const request = ++oaRecentRequest;
-    const syntheticRelease = {id:'animevost_' + key, name:playerText(release?.name || release?.title,'AnimeVost'), source:'animevost'};
+    const syntheticRelease = {id:key, alias:'animevost_' + key, name:playerText(release?.name || release?.title,'AnimeVost'), source:'animevost'};
     currentAniLibertyRelease = syntheticRelease;
     currentAniLibertyEpisodes = [];
     oaEpisodeError = '';
@@ -4280,7 +4280,7 @@ async function resumeOaHistory(row, button, backTab = 'episodes') {
         let release, episodes;
         if (isAnimeVost) {
             const id = String(row.releaseKey).slice('animevost_'.length);
-            release = {id:'animevost_' + id, name:row.title, source:'animevost'};
+            release = {id:Number(id), alias:'animevost_' + id, name:row.title, source:'animevost'};
             episodes = await loadAnimeVostEpisodes({id}, controller.signal);
         } else {
             const data = await aniLibertyRequest('/anime/releases/' + encodeURIComponent(String(row.releaseKey)), controller.signal);
