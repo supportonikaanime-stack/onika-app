@@ -3269,28 +3269,67 @@ async function startWatching(anime) {
         const allSearchCandidates = [...unique.values()];
         currentAniLibertyReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
         // AnimeVost has a separate catalog. Keep only exact title matches to avoid offering another season or anime.
-        const animeVostTitles = [animeSummary.title_ru, animeSummary.title_english, animeSummary.title, animeSummary.title_raw]
-            .map(normalizeAniTitle).filter(Boolean);
-        const animeVostMap = new Map();
-        for (const attempt of attempts.slice(0, 3)) {
+        // AnimeVost search runs independently with one best title, so a slow upstream
+        // cannot hold the whole player selection behind three sequential requests.
+        const animeVostSearch = (async () => {
+            const animeVostTitles = [animeSummary.title_ru, animeSummary.title_english, animeSummary.title, animeSummary.title_raw]
+                .map(normalizeAniTitle).filter(Boolean);
+            const query = russianTitle || englishTitle || animeSummary.title;
+            if (!query || !animeVostTitles.length) return [];
             try {
-                const response = await oaApiFetch(`${BACKEND_URL}/api/animevost/search?query=${encodeURIComponent(attempt.query)}`, {signal: undefined, headers:{Accept:'application/json'}});
+                const response = await oaApiFetch(`${BACKEND_URL}/api/animevost/search?query=${encodeURIComponent(query)}`, {
+                    headers:{Accept:'application/json'}, signal:AbortSignal.timeout(6000)
+                });
                 if (!response.ok) throw new Error(`AnimeVost HTTP ${response.status}`);
                 const payload = await response.json();
                 const items = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
+                const found = new Map();
                 for (const item of items.slice(0, 40)) {
                     const id = Number(item?.id);
                     const title = playerText(item?.title, '').trim();
                     const normalized = normalizeAniTitle(title);
-                    if (!Number.isSafeInteger(id) || id <= 0 || !title || !animeVostTitles.some(expected => normalized === expected || (normalized.length >= 12 && expected.length >= 12 && (normalized.includes(expected) || expected.includes(normalized))))) continue;
-                    if (!animeVostMap.has(id)) animeVostMap.set(id, {id, name:title, title, year:item.year ?? null, source:'animevost'});
+                    if (!Number.isSafeInteger(id) || id <= 0 || !title || !animeVostTitles.some(expected =>
+                        normalized === expected || (normalized.length >= 12 && expected.length >= 12 && (normalized.includes(expected) || expected.includes(normalized))))) continue;
+                    if (!found.has(id)) found.set(id, {id, name:title, title, year:item.year ?? null, source:'animevost'});
                 }
+                return [...found.values()];
             } catch (error) {
                 oaDebug('animevost_search_error',{message:String(error?.message || error)});
+                return [];
             }
-            if (request !== oaRecentRequest) return;
+        })();
+        const unique = new Map();
+        for (const attempt of attempts) {
+            const diagnostic = { ...attempt, count: 0, rawText: '', error: '' };
+            currentAniLibertySearchDiagnostics.attempts.push(diagnostic);
+            try {
+                const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query));
+                if (request !== oaRecentRequest) return;
+                let rawText = ''; try { rawText = JSON.stringify(data, null, 2) || 'null'; } catch (_) { rawText = String(data); }
+                diagnostic.rawText = rawText.slice(0,18000) + (rawText.length>18000 ? '\\n… (ответ обрезан в диагностике)' : '');
+                const releases = getAniLibertyReleaseList(data).filter(item => item && typeof item === 'object');
+                diagnostic.count = releases.length;
+                for (const release of releases) {
+                    const key = getAniLibertyReleaseKey(release);
+                    if (key == null) continue;
+                    const mapKey = String(key);
+                    if (unique.has(mapKey)) {
+                        const existing = unique.get(mapKey);
+                        if (!existing.__oaSearchSources.includes(attempt.label)) existing.__oaSearchSources.push(attempt.label);
+                    } else {
+                        unique.set(mapKey, { ...release, __oaSearchSources: [attempt.label] });
+                    }
+                }
+            } catch (error) {
+                if (request !== oaRecentRequest) return;
+                diagnostic.error = String(error?.message || error);
+                diagnostic.rawText = `Ошибка запроса: ${diagnostic.error}`;
+            }
         }
-        currentAnimeVostReleases = [...animeVostMap.values()];
+        const allSearchCandidates = [...unique.values()];
+        currentAniLibertyReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
+        currentAnimeVostReleases = await animeVostSearch;
+        if (request !== oaRecentRequest) return;
         currentAniLibertySearchDiagnostics.totalCandidates = allSearchCandidates.length;
         currentAniLibertySearchDiagnostics.rejectedCandidates = allSearchCandidates.length - currentAniLibertyReleases.length;
         if (!currentAniLibertyReleases.length && !currentAnimeVostReleases.length && currentAniLibertySearchDiagnostics.attempts.some(attempt => attempt.error)) throw new Error('Не удалось завершить поиск');
