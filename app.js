@@ -6040,10 +6040,23 @@ function oaRenderDetailComments(rows, mode = 'newest', account = null) {
         const date = Number.isFinite(dateValue) ? new Date(dateValue).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}) : '';
         const own = !!account && String(comment.user_id) === String(account);
         const userId = comment.user_id ? String(comment.user_id) : '';
+        const identity = comment.identity || {};
+        const title = identity.title;
+        const titleHtml = title ? (title.is_animated
+            ? `<span class="oa-comment-user-title animated-title" data-title="${escapeHTML(title.animation_key || 'gold')}"><span class="title-text">${escapeHTML(title.name || '')}</span></span>`
+            : `<span class="oa-comment-user-title" style="--oa-comment-title-color:${escapeHTML(title.color || '#b9a2ff')}">${escapeHTML(title.name || '')}</span>`) : '';
+        const badgeUrl = safeUrl(identity.badgeUrl || '');
+        const badgeHtml = badgeUrl ? `<img class="oa-comment-user-badge" src="${escapeHTML(badgeUrl)}" alt="" loading="lazy" onerror="this.remove()">` : '';
         return `<article class="oa-detail-comment" data-comment-row="${Number(comment.id)}" ${userId ? `data-comment-user-id="${escapeHTML(userId)}" role="link" tabindex="0" aria-label="Открыть профиль пользователя ${escapeHTML(comment.user_name || 'Пользователь')}"` : ''}>
             <div class="oa-detail-comment-avatar">${avatar ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove()">` : initial}</div>
             <div class="oa-detail-comment-content">
-                <header><span class="oa-detail-comment-name">${oaPremiumIdentityMarkup(!!comment.is_premium, true)}<span>${escapeHTML(comment.user_name || 'Пользователь')}</span></span><time>${escapeHTML(date)}</time></header>
+                <header>
+                    <div class="oa-comment-identity">
+                        <div class="oa-comment-name-line"><span class="oa-detail-comment-name">${oaPremiumIdentityMarkup(!!comment.is_premium, true)}<span>${escapeHTML(comment.user_name || 'Пользователь')}</span></span>${badgeHtml}</div>
+                        ${titleHtml}
+                    </div>
+                    <time>${escapeHTML(date)}</time>
+                </header>
                 <p>${escapeHTML(oaCensorCommentText(comment.text || '').text)}</p>
                 ${own ? `<button type="button" class="oa-detail-comment-delete" data-delete-comment="${Number(comment.id)}">Удалить отзыв</button>` : ''}
             </div>
