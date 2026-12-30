@@ -2395,30 +2395,32 @@ async function sendFriendRequest(friendId) {
 
     try {
         const {data: result, error} = await supabaseClient.rpc('oa_friend_request', {p_friend_id:friendId});
-        if (MY_ID !== account) return;
+        if (MY_ID !== account) return false;
         if (error) throw error;
 
         if (result === 'request_sent') {
-            document.getElementById('search-result-container').replaceChildren();
-            document.getElementById('friend-search-input').value = '';
+            document.getElementById('search-result-container')?.replaceChildren();
+            const searchInput = document.getElementById('friend-search-input');
+            if (searchInput) searchInput.value = '';
             showToast('Заявка отправлена!');
             const reqTab = document.querySelector('.my-list-tabs .my-list-tab:nth-child(2)');
             if (reqTab) switchFriendsTab('requests', reqTab);
-            return;
+            return true;
         }
         if (result === 'accepted') {
             showToast('Вы теперь друзья!');
             loadFriendRequests();
             loadFriends();
-            return;
+            return true;
         }
-        if (result === 'already_friends') { showToast('Вы уже друзья!'); return; }
-        if (result === 'request_pending') { showToast('Заявка уже отправлена'); return; }
-        if (result === 'user_not_found') { showToast('Пользователь не найден'); return; }
+        if (result === 'already_friends') { showToast('Вы уже друзья!'); return true; }
+        if (result === 'request_pending') { showToast('Заявка уже отправлена'); return true; }
+        if (result === 'user_not_found') { showToast('Пользователь не найден'); return false; }
         throw new Error('Неожиданный ответ сервера');
     } catch (error) {
         console.error('Friend request failed:', error);
         showToast('Не удалось отправить заявку');
+        return false;
     }
 }
 
@@ -2667,15 +2669,28 @@ async function openFriendProfile(id, name = '') {
                     avatarWrap.appendChild(btn);
                 } else {
                     const btn = document.createElement('button');
-                    btn.className = 'ripple-btn';
-                    btn.style.cssText = 'position: absolute; bottom: 0; right: 0; background: #5b5bff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #14141f; z-index: 10; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);';
-                    btn.innerHTML = '<svg style="width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-plus"></use></svg>';
+                    btn.type = 'button';
+                    btn.className = 'ripple-btn oa-friend-request-btn';
+                    btn.setAttribute('aria-label', 'Добавить в друзья');
+                    btn.title = 'Добавить в друзья';
+                    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M16 11h6"/></svg>';
                     btn.onclick = async (e) => {
                         e.stopPropagation();
-                        btn.style.pointerEvents = 'none';
-                        btn.style.background = '#2ecc71';
-                        btn.innerHTML = '<svg style="width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;"><use href="#oa-check"></use></svg>';
-                        await sendFriendRequest(friend.id);
+                        if (btn.disabled) return;
+                        btn.disabled = true;
+                        btn.classList.add('is-sending');
+                        btn.setAttribute('aria-label', 'Отправляем заявку');
+                        const sent = await sendFriendRequest(friend.id);
+                        btn.classList.remove('is-sending');
+                        if (sent) {
+                            btn.classList.add('is-pending');
+                            btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+                            btn.setAttribute('aria-label', 'Заявка отправлена');
+                            btn.title = 'Заявка отправлена';
+                        } else {
+                            btn.disabled = false;
+                            btn.setAttribute('aria-label', 'Добавить в друзья');
+                        }
                     };
                     avatarWrap.appendChild(btn);
                 }
