@@ -781,6 +781,7 @@ const API_Shikimori = {
             const row = await this._fetchJson(`${BACKEND_URL}/api/anime/${sid}`, signal);
             return {
                 id: row.shikimori_id,
+                mal_id: row.mal_id ?? row.malId ?? null,
                 name: row.title_en,
                 russian: row.title_ru,
                 description: row.description,
@@ -6255,11 +6256,10 @@ async function openAnimeDetail(id, fromScreen = 'catalog') {
     container.innerHTML = '<div style="text-align: center; padding: 40px; color: #888;">Загрузка...</div>';
     let userRating = 0, comments = [], ratingLoadError = '';
     try {
-        const anime = applyCustomAnimeImages(await API.getDetails(id, detailController.signal));
+        const anime = await API.getDetails(id, detailController.signal);
         if (detailController.signal.aborted || container.oaDetailRequest !== request) return;
-        await loadCustomAnimeImages([anime?.shikimoriId || anime?.rawId || id]);
+        await applyCustomAnimeImagesBatch(anime ? [anime] : []);
         if (detailController.signal.aborted || container.oaDetailRequest !== request) return;
-        applyCustomAnimeImages(anime);
         if (!anime) throw new Error('Anime not found');
 
         const account = MY_ID;
