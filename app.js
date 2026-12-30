@@ -750,6 +750,18 @@ async function applyCustomAnimeImagesBatch(items) {
             return;
         }
         CUSTOM_ANIME_IMAGES.set(id, { banner_url: media.banner_url });
+        const numericId = Number(id);
+        if (Number.isSafeInteger(numericId) && numericId > 0) {
+            void oaApiFetch(new URL('/api/anime-images', BACKEND_URL), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify({ shikimori_id: numericId, banner_url: media.banner_url })
+            }).then(response => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+            }).catch(error => oaDebug('kitsu_banner_persist_failed', {
+                shikimoriId: id, name: error?.name, message: error?.message
+            }));
+        }
         applyCustomAnimeImages(anime);
         oaDebug('hero_banner_applied',{shikimoriId:id,source:media.image_source || 'kitsu',hasBanner:true});
         if ((!anime.description || /^описание отсутствует\.?$/i.test(String(anime.description).trim())) && media.description) anime.description = media.description;
