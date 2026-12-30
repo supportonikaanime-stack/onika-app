@@ -27,7 +27,7 @@ function oaDebug(event, details = {}) {
         const render=()=>{output.textContent=oaDebugEvents.map(x=>x.time+'  '+x.event+(Object.keys(x.details).length?'\n'+JSON.stringify(x.details):'')).join('\n\n')||'Ожидание событий…';output.scrollTop=output.scrollHeight;};
         const copy=makeButton('Копировать отчёт',async()=>{const report=JSON.stringify({url:location.pathname,createdAt:new Date().toISOString(),events:oaDebugEvents},null,2);try{await navigator.clipboard.writeText(report);copy.textContent='Скопировано';}catch{output.textContent=report;output.focus();}});
         actions.append(copy,makeButton('Очистить',()=>{oaDebugEvents.length=0;render();}),makeButton('Скрыть',()=>panel.remove()));
-        const hint=document.createElement('div');hint.textContent='Выполни вход, открой «Историю просмотров» и главную страницу. Затем нажми «Копировать отчёт».';hint.style.cssText='color:#c7c7df;font:10px/1.3 system-ui,sans-serif';
+        const hint=document.createElement('div');hint.textContent='Открой главную страницу и каталог, подожди загрузку карточек. Затем нажми «Копировать отчёт».';hint.style.cssText='color:#c7c7df;font:10px/1.3 system-ui,sans-serif';
         header.append(title,actions);panel.append(header,hint,output);document.body.append(panel);oaDebugPanel=panel;panel.oaRender=render;
     }
     oaDebugPanel?.oaRender?.();
@@ -621,9 +621,14 @@ async function oaAniListRequest(query, variables, signal) {
 }
 async function oaFindAniListMedia(anime) {
     const shikiId = String(anime?.shikimoriId || anime?.rawId || anime?.id || '').replace(/^shikimori_/, '');
-    if (!/^[1-9]\d*$/.test(shikiId)) return null;
-    if (ANILIST_MEDIA_CACHE.has(shikiId)) return ANILIST_MEDIA_CACHE.get(shikiId);
+    if (!/^[1-9]\d*$/.test(shikiId)) { oaDebug('anilist_skip_invalid_shikimori_id',{id:shikiId}); return null; }
+    if (ANILIST_MEDIA_CACHE.has(shikiId)) {
+        const cached=ANILIST_MEDIA_CACHE.get(shikiId);
+        oaDebug('anilist_cache_hit',{shikimoriId:shikiId,found:Boolean(cached),hasPoster:Boolean(cached?.poster_url),hasBanner:Boolean(cached?.banner_url)});
+        return cached;
+    }
     if (ANILIST_MEDIA_REQUESTS.has(shikiId)) return ANILIST_MEDIA_REQUESTS.get(shikiId);
+    oaDebug('anilist_lookup_start',{shikimoriId:shikiId,title:anime?.title_raw||anime?.title_ru||anime?.title||'',malId:anime?.mal_id||anime?.myanimelist_id||anime?.myAnimeListId||anime?.idMal||anime?.malId||null});
     const task = (async () => {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 9000);
@@ -632,7 +637,16 @@ async function oaFindAniListMedia(anime) {
         try {
             let media = null;
             const malId = Number(anime?.mal_id || anime?.myanimelist_id || anime?.myAnimeListId || anime?.idMal || anime?.malId);
-            if (Number.isSafeInteger(malId) && malId > 0) media = await oaAniListRequest(query, { idMal: malId }, controller.signal);
+            if (Number.isSafeInteger(malId) && malId > 0) {
+                try {
+                    media = await oaAniListRequest(query, { idMal: malId }, controller.signal);
+                    oaDebug('anilist_mal_lookup_result',{shikimoriId:shikiId,malId,found:Boolean(media)});
+                } catch (error) {
+                    oaDebug('anilist_mal_lookup_error',{shikimoriId:shikiId,malId,name:error?.name,message:error?.message});
+                }
+            } else {
+                oaDebug('anilist_mal_id_missing',{shikimoriId:shikiId});
+            }
             if (!media) {
                 const titles = [...new Set([
                     anime?.title_raw, anime?.name, anime?.english, anime?.title_ru,
@@ -643,26 +657,33 @@ async function oaFindAniListMedia(anime) {
                 const candidates = [];
                 for (const title of titles.slice(0, 4)) {
                     const response = await oaAniListRequest(searchQuery, { search: title }, controller.signal);
+                    const beforeCount=candidates.length;
                     for (const candidate of (Array.isArray(response) ? response : [])) {
                         const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native]
                             .map(oaAniListTitleKey).filter(Boolean);
                         if (names.some(name => wanted.has(name)) && !candidates.some(item => item.id === candidate.id)) candidates.push(candidate);
                     }
+                    oaDebug('anilist_title_search_result',{shikimoriId:shikiId,query:title,resultCount:Array.isArray(response)?response.length:0,newExactMatches:candidates.length-beforeCount,year});
                     const yearMatches = candidates.filter(candidate => !Number.isInteger(year) || !candidate.startDate?.year || candidate.startDate.year === year);
                     if (yearMatches.length) { media = yearMatches[0]; break; }
                 }
                 if (!media && candidates.length) media = candidates[0];
             }
-            if (!media) { ANILIST_MEDIA_CACHE.set(shikiId, null); return null; }
+            if (!media) {
+                oaDebug('anilist_no_match',{shikimoriId:shikiId});
+                ANILIST_MEDIA_CACHE.set(shikiId, null); return null;
+            }
             const result = {
                 poster_url: String(media.coverImage?.extraLarge || media.coverImage?.large || ''),
                 banner_url: String(media.bannerImage || ''),
                 description: oaAniListDescription(media.description),
                 anilist_id: media.id || null
             };
+            oaDebug('anilist_media_selected',{shikimoriId:shikiId,anilistId:result.anilist_id,hasPoster:Boolean(result.poster_url),hasBanner:Boolean(result.banner_url)});
             ANILIST_MEDIA_CACHE.set(shikiId, result);
             return result;
         } catch (error) {
+            oaDebug('anilist_lookup_failed',{shikimoriId:shikiId,name:error?.name,message:error?.message});
             if (error?.name !== 'AbortError') console.warn('AniList media unavailable:', shikiId, error);
             return null;
         } finally {
@@ -741,6 +762,9 @@ async function applyCustomAnimeImagesBatch(items) {
         if (media.poster_url || media.banner_url) {
             CUSTOM_ANIME_IMAGES.set(id, { poster_url: media.poster_url, banner_url: media.banner_url });
             applyCustomAnimeImages(anime);
+            oaDebug('anilist_images_applied',{shikimoriId:id,hasPoster:Boolean(media.poster_url),hasBanner:Boolean(media.banner_url)});
+        } else {
+            oaDebug('anilist_media_without_images',{shikimoriId:id,anilistId:media.anilist_id||null});
         }
         if ((!anime.description || /^описание отсутствует\.?$/i.test(String(anime.description).trim())) && media.description) anime.description = media.description;
     });
