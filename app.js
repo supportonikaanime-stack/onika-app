@@ -718,6 +718,87 @@ async function oaFindAniListMedia(anime) {
     return task;
 }
 
+async function oaFindKitsuBanner(anime, shikiId) {
+    const cacheKey = 'kitsu:' + shikiId;
+    if (ANILIST_MEDIA_CACHE.has(cacheKey)) return ANILIST_MEDIA_CACHE.get(cacheKey);
+    const rawTitles = [
+        anime?.title_raw, anime?.name, anime?.title, anime?.russian, anime?.title_ru,
+        anime?.english, anime?.title_en, anime?.title_english, anime?.japanese,
+        anime?.title_jp, anime?.title_japanese, anime?.title_original,
+        ...(Array.isArray(anime?.synonyms) ? anime.synonyms : [])
+    ];
+    const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(value => value.length >= 2))].slice(0, 7);
+    if (!titles.length) return null;
+    const normalize = value => oaAniListTitleKey(value);
+    const yearText = String(anime?.year || anime?.aired_on || anime?.aired?.from || '');
+    const yearMatch = yearText.match(/(?:19|20)\d{2}/);
+    const year = yearMatch ? Number(yearMatch[0]) : null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const candidates = new Map();
+    try {
+        for (const title of titles) {
+            if (controller.signal.aborted) break;
+            try {
+                const url = new URL('https://kitsu.io/api/edge/anime');
+                url.searchParams.set('filter[text]', title);
+                url.searchParams.set('page[limit]', '20');
+                const response = await fetch(url.toString(), {
+                    signal: controller.signal,
+                    headers: { 'Accept': 'application/vnd.api+json' }
+                });
+                if (!response.ok) throw new Error('Kitsu HTTP ' + response.status);
+                const payload = await response.json();
+                for (const row of (Array.isArray(payload?.data) ? payload.data : [])) {
+                    const attrs = row?.attributes || {};
+                    const names = [
+                        attrs.canonicalTitle, ...Object.values(attrs.titles || {}),
+                        ...(Array.isArray(attrs.abbreviatedTitles) ? attrs.abbreviatedTitles : [])
+                    ].map(normalize).filter(Boolean);
+                    const wanted = normalize(title);
+                    let score = names.includes(wanted) ? 1 : 0;
+                    if (!score) {
+                        const tokens = value => new Set(normalize(value).split(' ').filter(token => token.length > 1));
+                        const target = tokens(title);
+                        for (const name of names) {
+                            const other = tokens(name);
+                            const overlap = [...target].filter(token => other.has(token)).length;
+                            score = Math.max(score, overlap / Math.max(target.size, other.size, 1));
+                        }
+                    }
+                    const cover = attrs.coverImage?.original || attrs.coverImage?.large || '';
+                    if (!cover || score < 0.84) continue;
+                    const start = String(attrs.startDate || '').match(/(?:19|20)\d{2}/);
+                    const yearMatchScore = Number(Boolean(year && start && Number(start[0]) === year));
+                    const previous = candidates.get(row.id);
+                    const candidate = { id:row.id, cover, description:oaAniListDescription(attrs.description), score, yearMatchScore };
+                    if (!previous || candidate.score + candidate.yearMatchScore * 0.05 > previous.score + previous.yearMatchScore * 0.05) {
+                        candidates.set(row.id,candidate);
+                    }
+                }
+            } catch (error) {
+                oaDebug('kitsu_title_search_error',{shikimoriId:shikiId,query:title,name:error?.name,message:error?.message});
+            }
+        }
+        const best = [...candidates.values()].sort((a,b) =>
+            b.score - a.score || b.yearMatchScore - a.yearMatchScore
+        )[0];
+        if (!best) {
+            oaDebug('kitsu_no_banner_match',{shikimoriId:shikiId,titles:titles.length});
+            return null;
+        }
+        const result = { banner_url:best.cover, description:best.description || '', kitsu_id:best.id, image_source:'kitsu' };
+        ANILIST_MEDIA_CACHE.set(cacheKey,result);
+        oaDebug('kitsu_banner_selected',{shikimoriId:shikiId,kitsuId:best.id,matchScore:best.score});
+        return result;
+    } catch (error) {
+        oaDebug('kitsu_lookup_failed',{shikimoriId:shikiId,name:error?.name,message:error?.message});
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 // Старый API изображений используется только как резервный источник.
 async function loadCustomAnimeImages(ids) {
     const requested = [...new Set((ids || []).map(value => Number(String(value).replace(/^shikimori_/, ''))))]
@@ -773,17 +854,19 @@ async function applyCustomAnimeImagesBatch(items) {
     const list = (items || []).filter(Boolean);
     // Shikimori remains the only poster source. AniList is queried only for wide banners.
     await processWithLimit(list, 4, async anime => {
-        const media = await oaFindAniListMedia(anime);
-        if (!media) return;
         const id = String(anime.shikimoriId || anime.rawId || String(anime.id || '').replace(/^shikimori_/, ''));
-        if (media.banner_url) {
-            CUSTOM_ANIME_IMAGES.set(id, { banner_url: media.banner_url });
-            applyCustomAnimeImages(anime);
-            oaDebug('anilist_banner_applied',{shikimoriId:id,hasBanner:true});
-        } else {
-            oaDebug('anilist_banner_missing',{shikimoriId:id,anilistId:media.anilist_id||null});
+        let media = await oaFindAniListMedia(anime);
+        if (!media?.banner_url) {
+            const kitsuMedia = await oaFindKitsuBanner(anime, id);
+            if (kitsuMedia?.banner_url) media = kitsuMedia;
         }
-
+        if (!media?.banner_url) {
+            oaDebug('hero_banner_unavailable',{shikimoriId:id});
+            return;
+        }
+        CUSTOM_ANIME_IMAGES.set(id, { banner_url: media.banner_url });
+        applyCustomAnimeImages(anime);
+        oaDebug('hero_banner_applied',{shikimoriId:id,source:media.image_source || 'anilist',hasBanner:true});
         if ((!anime.description || /^описание отсутствует\.?$/i.test(String(anime.description).trim())) && media.description) anime.description = media.description;
     });
     return list;
