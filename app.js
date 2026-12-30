@@ -3010,22 +3010,27 @@ const OA_VOICE_PROVIDERS = [
 function renderVoiceSelection() {
     const container = document.getElementById('voice-list');
     if (!container) return;
-    if (isAniLibertySearchLoading || isAnimeVostSearchLoading) {
-        container.innerHTML = '<div class="oa-al-loading">Ищем доступные озвучки…</div>';
-        return;
-    }
     const season = currentAniLibertySearchDiagnostics?.seasonNumber;
     const cards = OA_VOICE_PROVIDERS.flatMap(provider => {
         const releases = provider.releases();
         return releases.map(release => {
             const seasons = getAniLibertyReleaseSeasonNumbers(release);
             const mismatch = Boolean(provider.label === 'AniLibria' && season && seasons.length && !seasons.includes(season));
+            const isMovie = ['movie', 'film'].includes(String(currentAnimeForPlayer?.kind || currentAnimeForPlayer?.type || '').toLowerCase());
             const count = provider.label === 'AnimeVost' ? (Number(release.episodes_count) || null) : getAniLibertyReleaseEpisodeCount(release);
-            const detail = ['Русская озвучка', count ? `Серий: ${count}` : ''].filter(Boolean).join(' · ');
-            return oaFlowCard(provider.icon || '♫',provider.label,detail,() => provider.open(release),mismatch);
+            const detail = isMovie
+                ? 'Русская озвучка · Фильм'
+                : ['Русская озвучка', count ? `Серий: ${count}` : ''].filter(Boolean).join(' · ');
+            const card = oaFlowCard(provider.icon || '♫',provider.label,detail,() => provider.open(release),mismatch);
+            if (provider.label === 'AniLibria' && releases.length > 1) {
+                const variant = getAniLibertyReleaseTitle(release);
+                if (variant && !/^релиз\s*\d*$/i.test(variant)) card.title = variant;
+            }
+            return card;
         });
     });
     if (cards.length) container.replaceChildren(...cards);
+    else if (isAniLibertySearchLoading || isAnimeVostSearchLoading) container.innerHTML = '<div class="oa-al-loading">Ищем доступные озвучки…</div>';
     else container.innerHTML = '<div class="oa-al-empty">Доступные озвучки не найдены.</div>';
 }
 
@@ -3341,7 +3346,7 @@ async function startWatching(anime) {
         });
         const allSearchCandidates = [...unique.values()];
         currentAniLibertyReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
-        currentAnimeVostReleases = [];
+        // AnimeVost resolves independently. Do not erase its results when AniLiberty finishes later.
         if (request !== oaRecentRequest) return;
         currentAniLibertySearchDiagnostics.totalCandidates = allSearchCandidates.length;
         currentAniLibertySearchDiagnostics.rejectedCandidates = allSearchCandidates.length - currentAniLibertyReleases.length;
