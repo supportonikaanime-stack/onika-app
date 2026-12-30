@@ -2565,7 +2565,6 @@ async function openFriendProfile(id, name = '') {
                     <div style="position:absolute;bottom:-40px;left:50%;transform:translateX(-50%);z-index:10;">
                         <div class="avatar-container" id="friend-avatar-wrap" style="position:relative;width:110px;height:110px;margin:0;">
                             <div class="avatar" style="width:100%;height:100%;border-radius:50%;background:#222;border:4px solid #14141f;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;overflow:hidden;position:relative;z-index:2;">${avatarHtml}</div>
-                            ${friendFrameUrl ? `<img class="oa-public-profile-frame" src="${escapeHTML(friendFrameUrl)}" alt="" aria-hidden="true">` : ''}
                         </div>
                     </div>
                 </div>
