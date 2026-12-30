@@ -617,7 +617,7 @@ async function oaAniListRequest(query, variables, signal) {
     if (!response.ok) throw new Error('AniList HTTP ' + response.status);
     const payload = await response.json();
     if (payload?.errors?.length) throw new Error(payload.errors[0]?.message || 'AniList GraphQL error');
-    return payload?.data?.Media || null;
+    return payload?.data?.Media || payload?.data?.Page?.media || null;
 }
 async function oaFindAniListMedia(anime) {
     const shikiId = String(anime?.shikimoriId || anime?.rawId || anime?.id || '').replace(/^shikimori_/, '');
@@ -628,7 +628,7 @@ async function oaFindAniListMedia(anime) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 9000);
         const query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } startDate { year } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
-        const searchQuery = 'query ($search: String) { Media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } coverImage { extraLarge large } bannerImage description(asHtml: false) } }';
+        const searchQuery = 'query ($search: String) { Page(page: 1, perPage: 10) { media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } coverImage { extraLarge large } bannerImage description(asHtml: false) } } }';
         try {
             let media = null;
             const malId = Number(anime?.mal_id || anime?.myanimelist_id || anime?.myAnimeListId || anime?.idMal || anime?.malId);
@@ -642,13 +642,16 @@ async function oaFindAniListMedia(anime) {
                 const year = Number(String(anime?.year || anime?.aired_on || '').slice(0, 4));
                 const candidates = [];
                 for (const title of titles.slice(0, 4)) {
-                    const candidate = await oaAniListRequest(searchQuery, { search: title }, controller.signal);
-                    const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native]
-                        .map(oaAniListTitleKey).filter(Boolean);
-                    if (candidate && names.some(name => wanted.has(name))) candidates.push(candidate);
+                    const response = await oaAniListRequest(searchQuery, { search: title }, controller.signal);
+                    for (const candidate of (Array.isArray(response) ? response : [])) {
+                        const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native]
+                            .map(oaAniListTitleKey).filter(Boolean);
+                        if (names.some(name => wanted.has(name)) && !candidates.some(item => item.id === candidate.id)) candidates.push(candidate);
+                    }
+                    const yearMatches = candidates.filter(candidate => !Number.isInteger(year) || !candidate.startDate?.year || candidate.startDate.year === year);
+                    if (yearMatches.length) { media = yearMatches[0]; break; }
                 }
-                media = candidates.find(candidate => !Number.isInteger(year) || !candidate.startDate?.year || candidate.startDate.year === year)
-                    || candidates[0] || null;
+                if (!media && candidates.length) media = candidates[0];
             }
             if (!media) { ANILIST_MEDIA_CACHE.set(shikiId, null); return null; }
             const result = {
