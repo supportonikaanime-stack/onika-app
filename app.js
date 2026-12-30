@@ -1187,7 +1187,7 @@ async function oaGetPremiumUserIds(userIds) {
 
 function oaPremiumIdentityMarkup(isPremium, compact = false) {
     if (!isPremium) return '';
-    const moon = '<img class="oa-premium-moon" src="./premium-lightning.svg?v=1" alt="" width="25" height="25">';
+    const moon = '<img class="oa-premium-moon" src="./premium-lightning.svg?v=2" alt="" width="25" height="25">';
     return `<span class="oa-premium-identity${compact ? ' is-compact' : ''}" title="OnikaAnime Premium" aria-label="OnikaAnime Premium">${moon}<span>Premium</span></span>`;
 }
 
@@ -1215,7 +1215,7 @@ function oaSetMyPremium(isPremium) {
 
     badge.title = 'OnikaAnime Premium';
     badge.setAttribute('aria-label', 'OnikaAnime Premium');
-    badge.innerHTML = '<img class="oa-premium-moon" src="./premium-lightning.svg?v=1" alt="" width="25" height="25"><span>Premium</span>';
+    badge.innerHTML = '<img class="oa-premium-moon" src="./premium-lightning.svg?v=2" alt="" width="25" height="25"><span>Premium</span>';
 }
 function applyTitleToElement(titleEl, titleData) {
     if (!titleEl) return;
