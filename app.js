@@ -3302,7 +3302,7 @@ async function startWatching(anime) {
         });
         const allSearchCandidates = [...unique.values()];
         currentAniLibertyReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
-        currentAnimeVostReleases = await animeVostSearch;
+        currentAnimeVostReleases = [];
         if (request !== oaRecentRequest) return;
         currentAniLibertySearchDiagnostics.totalCandidates = allSearchCandidates.length;
         currentAniLibertySearchDiagnostics.rejectedCandidates = allSearchCandidates.length - currentAniLibertyReleases.length;
@@ -3310,6 +3310,13 @@ async function startWatching(anime) {
         selectedPlayerId = 'hls';
         isAniLibertySearchLoading = false;
         renderPlayerSelection();
+        // Add AnimeVost results later; never block the primary AniLiberty player screen on this provider.
+        void animeVostSearch.then(releases => {
+            if (request !== oaRecentRequest) return;
+            currentAnimeVostReleases = releases;
+            renderPlayerSelection();
+            if (document.getElementById('screen-voice')?.classList.contains('active')) renderVoiceSelection();
+        });
     } catch (error) {
         if (request !== oaRecentRequest) return;
         isAniLibertySearchLoading = false;
