@@ -6913,7 +6913,28 @@ body.oa-modal-open{overflow:hidden}
   }
   .oa-desktop-carousel-controls .oa-desktop-arrow { pointer-events: auto; }
   .oa-desktop-carousel-controls .oa-desktop-arrow-prev { opacity: .88; }
-  .oa-desktop-carousel-controls .oa-desktop-arrow-next { margin-right: 1px; }
+  .oa-desktop-carousel-controls .oa-desktop-arrow-prev {
+    position: absolute !important;
+    left: 3px !important;
+    right: auto !important;
+    opacity: .88;
+  }
+  .oa-desktop-carousel-controls .oa-desktop-arrow-next {
+    position: absolute !important;
+    right: 3px !important;
+    left: auto !important;
+    margin-right: 0 !important;
+  }
+  .oa-desktop-hero-controls .oa-desktop-hero-prev {
+    position: absolute !important;
+    left: 16px !important;
+    right: auto !important;
+  }
+  .oa-desktop-hero-controls .oa-desktop-hero-next {
+    position: absolute !important;
+    right: 16px !important;
+    left: auto !important;
+  }
   #screen-home .content-section > .oa-desktop-carousel-controls { pointer-events: none; }
   #screen-home .content-section > .oa-desktop-carousel-controls .oa-desktop-arrow { pointer-events: auto; }
 }
