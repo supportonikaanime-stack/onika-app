@@ -6047,12 +6047,17 @@ function oaRenderDetailComments(rows, mode = 'newest', account = null) {
             : `<span class="oa-comment-user-title" style="--oa-comment-title-color:${escapeHTML(title.color || '#b9a2ff')}">${escapeHTML(title.name || '')}</span>`) : '';
         const badgeUrl = safeUrl(identity.badgeUrl || '');
         const badgeHtml = badgeUrl ? `<img class="oa-comment-user-badge" src="${escapeHTML(badgeUrl)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+        const isPremium = !!comment.is_premium;
+        const premiumHtml = isPremium ? oaPremiumIdentityMarkup(true, true) : '';
+        const titleInNameLine = isPremium ? '' : titleHtml;
+        const titleBelowPremium = isPremium && titleHtml ? `<div class="oa-comment-title-line">${titleHtml}</div>` : '';
         return `<article class="oa-detail-comment" data-comment-row="${Number(comment.id)}" ${userId ? `data-comment-user-id="${escapeHTML(userId)}" role="link" tabindex="0" aria-label="Открыть профиль пользователя ${escapeHTML(comment.user_name || 'Пользователь')}"` : ''}>
             <div class="oa-detail-comment-avatar">${avatar ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove()">` : initial}</div>
             <div class="oa-detail-comment-content">
                 <header>
                     <div class="oa-comment-identity">
-                        <div class="oa-comment-name-line"><span class="oa-detail-comment-name">${oaPremiumIdentityMarkup(!!comment.is_premium, true)}<span>${escapeHTML(comment.user_name || 'Пользователь')}</span></span>${badgeHtml}${titleHtml}</div>
+                        <div class="oa-comment-name-line">${premiumHtml}${titleInNameLine}<span class="oa-detail-comment-name"><span>${escapeHTML(comment.user_name || 'Пользователь')}</span></span>${badgeHtml}</div>
+                        ${titleBelowPremium}
                     </div>
                     <div class="oa-comment-date-actions">
                         <time>${escapeHTML(date)}</time>
