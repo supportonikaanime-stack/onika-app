@@ -621,95 +621,100 @@ async function oaAniListRequest(query, variables, signal) {
 }
 async function oaFindAniListMedia(anime) {
     const shikiId = String(anime?.shikimoriId || anime?.rawId || anime?.id || '').replace(/^shikimori_/, '');
-    if (!/^[1-9]\d*$/.test(shikiId)) { oaDebug('anilist_skip_invalid_shikimori_id',{id:shikiId}); return null; }
+    if (!/^[1-9]\\d*$/.test(shikiId)) return null;
     if (ANILIST_MEDIA_CACHE.has(shikiId)) return ANILIST_MEDIA_CACHE.get(shikiId);
     if (ANILIST_MEDIA_REQUESTS.has(shikiId)) return ANILIST_MEDIA_REQUESTS.get(shikiId);
 
     const task = (async () => {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12000);
-        const query = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } }';
-        const searchQuery = 'query ($search: String) { Page(page: 1, perPage: 20) { media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } } }';
+        const timer = setTimeout(() => controller.abort(), 15000);
+        const byMalQuery = 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } }';
+        const searchQuery = 'query ($search: String) { Page(page: 1, perPage: 30) { media(search: $search, type: ANIME, isAdult: false) { id idMal title { romaji english native } startDate { year } bannerImage description(asHtml: false) } } }';
         try {
             let source = anime || {};
-            let malId = Number(source?.mal_id || source?.myanimelist_id || source?.myAnimeListId || source?.idMal || source?.malId);
-            // Home/API payloads may omit MAL ID. Resolve it from the canonical Shikimori record.
-            if (!(Number.isSafeInteger(malId) && malId > 0)) {
-                try {
-                    const details = await API_Shikimori.request('/animes/' + encodeURIComponent(shikiId), controller.signal);
-                    if (details && typeof details === 'object') {
-                        source = { ...details, ...source,
-                            mal_id: details.mal_id || details.myanimelist_id || source.mal_id || null,
-                            synonyms: [...new Set([...(details.synonyms || []), ...(source.synonyms || [])])]
-                        };
-                        malId = Number(source.mal_id || source.myanimelist_id || source.myAnimeListId || source.idMal || source.malId);
-                    }
-                } catch (error) {
-                    oaDebug('anilist_shikimori_detail_failed',{shikimoriId:shikiId,name:error?.name,message:error?.message});
-                }
+            try {
+                const details = await API_Shikimori.request('/animes/' + encodeURIComponent(shikiId), controller.signal);
+                if (details && typeof details === 'object') source = { ...details, ...source };
+            } catch (error) {
+                oaDebug('anilist_shikimori_detail_failed',{shikimoriId:shikiId,name:error?.name,message:error?.message});
             }
 
-            let media = null;
+            const malId = Number(source?.mal_id || source?.myanimelist_id || source?.myAnimeListId || source?.idMal || source?.malId);
+            let direct = null;
             if (Number.isSafeInteger(malId) && malId > 0) {
-                try {
-                    media = await oaAniListRequest(query, { idMal: malId }, controller.signal);
-                } catch (error) {
-                    oaDebug('anilist_mal_lookup_error',{shikimoriId:shikiId,malId,name:error?.name,message:error?.message});
+                try { direct = await oaAniListRequest(byMalQuery, { idMal: malId }, controller.signal); }
+                catch (error) { oaDebug('anilist_mal_lookup_error',{shikimoriId:shikiId,malId,message:error?.message}); }
+                if (direct?.bannerImage) {
+                    const result = { banner_url:String(direct.bannerImage), description:oaAniListDescription(direct.description), anilist_id:direct.id || null };
+                    ANILIST_MEDIA_CACHE.set(shikiId,result);
+                    return result;
                 }
             }
 
-            // A valid AniList match without a banner is not a successful banner match.
-            if (!media?.bannerImage) {
-                const titles = [...new Set([
-                    source?.title_raw, source?.name, source?.english, source?.title_ru,
-                    source?.russian, source?.title, ...(Array.isArray(source?.synonyms) ? source.synonyms : [])
-                ].map(value => String(value || '').trim()).filter(Boolean))];
-                const wanted = new Set(titles.map(oaAniListTitleKey).filter(Boolean));
-                const year = Number(String(source?.year || source?.aired_on || source?.aired?.from || '').slice(0, 4));
-                const candidates = new Map();
-                for (const title of titles.slice(0, 8)) {
-                    if (controller.signal.aborted) break;
-                    try {
-                        const response = await oaAniListRequest(searchQuery, { search: title }, controller.signal);
-                        for (const candidate of (Array.isArray(response) ? response : [])) {
-                            const names = [candidate?.title?.romaji, candidate?.title?.english, candidate?.title?.native]
-                                .map(oaAniListTitleKey).filter(Boolean);
-                            if (names.some(name => wanted.has(name))) candidates.set(candidate.id, candidate);
+            const rawTitles = [
+                source?.title_raw, source?.name, source?.title, source?.russian, source?.title_ru,
+                source?.english, source?.title_en, source?.title_english, source?.japanese,
+                source?.title_jp, source?.title_japanese, source?.title_original, source?.title_romaji,
+                ...(Array.isArray(source?.synonyms) ? source.synonyms : [])
+            ];
+            const titles = [...new Set(rawTitles.map(value => String(value || '').trim()).filter(value => value.length >= 2))].slice(0, 12);
+            const wanted = new Set(titles.map(oaAniListTitleKey).filter(Boolean));
+            const yearSource = source?.year || source?.aired_on || source?.aired?.from || source?.aired?.string || '';
+            const yearMatch = String(yearSource).match(/(?:19|20)\\d{2}/);
+            const year = yearMatch ? Number(yearMatch[0]) : null;
+            const candidates = new Map();
+
+            // Search each known title independently; a failed alias must not cancel the others.
+            for (const title of titles) {
+                if (controller.signal.aborted) break;
+                try {
+                    const found = await oaAniListRequest(searchQuery, { search:title }, controller.signal);
+                    for (const candidate of (Array.isArray(found) ? found : [])) {
+                        const candidateNames = [candidate?.title?.romaji,candidate?.title?.english,candidate?.title?.native]
+                            .map(oaAniListTitleKey).filter(Boolean);
+                        let score = candidateNames.some(name => wanted.has(name)) ? 1 : 0;
+                        if (!score) {
+                            const tokens = value => new Set(oaAniListTitleKey(value).split(' ').filter(token => token.length > 1));
+                            const targetTokens = tokens(title);
+                            for (const name of candidateNames) {
+                                const other = tokens(name);
+                                const overlap = [...targetTokens].filter(token => other.has(token)).length;
+                                const similarity = overlap / Math.max(targetTokens.size, other.size, 1);
+                                score = Math.max(score, similarity);
+                            }
                         }
-                    } catch (error) {
-                        oaDebug('anilist_title_search_error',{shikimoriId:shikiId,query:title,name:error?.name,message:error?.message});
+                        if (score < 0.84) continue;
+                        const previous = candidates.get(candidate.id);
+                        if (!previous || score > previous.matchScore) candidates.set(candidate.id,{...candidate,matchScore:score});
                     }
+                } catch (error) {
+                    oaDebug('anilist_title_search_error',{shikimoriId:shikiId,query:title,name:error?.name,message:error?.message});
                 }
-                const ranked = [...candidates.values()].sort((a,b) => {
-                    const aYear = Number.isInteger(year) && a.startDate?.year === year ? 1 : 0;
-                    const bYear = Number.isInteger(year) && b.startDate?.year === year ? 1 : 0;
-                    return Number(Boolean(b.bannerImage)) - Number(Boolean(a.bannerImage)) || bYear - aYear;
-                });
-                media = ranked.find(item => item.bannerImage) || media || ranked[0] || null;
             }
+
+            const ranked = [...candidates.values()].sort((a,b) =>
+                Number(Boolean(b.bannerImage)) - Number(Boolean(a.bannerImage)) ||
+                b.matchScore - a.matchScore ||
+                Number(Boolean(year && b.startDate?.year === year)) - Number(Boolean(year && a.startDate?.year === year))
+            );
+            const media = ranked.find(item => item.bannerImage) || (direct?.bannerImage ? direct : null);
             if (!media) {
-                oaDebug('anilist_no_match',{shikimoriId:shikiId});
-                ANILIST_MEDIA_CACHE.set(shikiId, null);
+                oaDebug('anilist_no_banner_match',{shikimoriId:shikiId,malId:malId || null,titles:titles.length,candidates:candidates.size});
                 return null;
             }
-            const result = {
-                banner_url: String(media.bannerImage || ''),
-                description: oaAniListDescription(media.description),
-                anilist_id: media.id || null
-            };
-            oaDebug('anilist_media_selected',{shikimoriId:shikiId,anilistId:result.anilist_id,hasBanner:Boolean(result.banner_url)});
-            ANILIST_MEDIA_CACHE.set(shikiId, result);
+            const result = { banner_url:String(media.bannerImage), description:oaAniListDescription(media.description), anilist_id:media.id || null };
+            oaDebug('anilist_media_selected',{shikimoriId:shikiId,anilistId:result.anilist_id,hasBanner:true,matchScore:media.matchScore || 1});
+            ANILIST_MEDIA_CACHE.set(shikiId,result);
             return result;
         } catch (error) {
             oaDebug('anilist_lookup_failed',{shikimoriId:shikiId,name:error?.name,message:error?.message});
-            if (error?.name !== 'AbortError') console.warn('AniList media unavailable:', shikiId, error);
             return null;
         } finally {
             clearTimeout(timer);
             ANILIST_MEDIA_REQUESTS.delete(shikiId);
         }
     })();
-    ANILIST_MEDIA_REQUESTS.set(shikiId, task);
+    ANILIST_MEDIA_REQUESTS.set(shikiId,task);
     return task;
 }
 
