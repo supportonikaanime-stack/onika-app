@@ -5384,7 +5384,7 @@ body.oa-detail-lightbox-open { overflow:hidden; }
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" defer></script>
-    <script src="app.js?v=leaderboard-clean-horizontal-20261230-7" defer></script>
+    <script src="app.js?v=leaderboard-transparent-20261230-8" defer></script>
     <script>
     /* Image loading performance layer: lazy-load non-critical images and eagerly decode the visible hero.
        This safely enhances existing image elements and does not replace poster/banner selection logic. */
@@ -6498,6 +6498,16 @@ body.oa-modal-open{overflow:hidden}
   }
   #screen-home .oa-leaderboard-list .oa-leaderboard-row:first-child .oa-leader-name-line h3{font-size:11px!important}
   #screen-home .oa-leaderboard-list .oa-leaderboard-row:first-child .oa-leader-title{font-size:6.5px!important}
+}
+</style>
+<style id="oa-leaderboard-transparency-40">
+/* Increase transparency of the first leaderboard card surface only. */
+#screen-home .oa-leaderboard-list .oa-leaderboard-row:first-child{
+  background:
+    radial-gradient(ellipse at 5% 50%,rgba(120,58,200,.132),transparent 58%),
+    linear-gradient(115deg,rgba(33,20,47,.60),rgba(17,17,29,.60))!important;
+  border-color:rgba(166,112,255,.42)!important;
+  box-shadow:0 0 11px rgba(139,72,232,.09),inset 0 1px rgba(255,255,255,.03)!important;
 }
 </style>
 </body>
