@@ -1193,16 +1193,29 @@ function oaPremiumIdentityMarkup(isPremium, compact = false) {
 
 function oaSetMyPremium(isPremium) {
     const heading = document.getElementById('tg-name');
-    if (!heading) return;
-    heading.querySelector('.oa-premium-identity')?.remove();
-    if (!isPremium) return;
-    const badge = document.createElement('span');
-    badge.className = 'oa-premium-identity';
+    const name = heading?.querySelector('#tg-name-text');
+    if (!heading || !name) return;
+
+    // Keep the badge as a fixed sibling immediately before the nickname.
+    let badge = heading.querySelector('#oa-my-premium');
+    if (!badge) {
+        badge = document.createElement('span');
+        badge.id = 'oa-my-premium';
+        badge.className = 'oa-premium-identity';
+        heading.insertBefore(badge, name);
+    } else if (badge.nextElementSibling !== name) {
+        heading.insertBefore(badge, name);
+    }
+
+    badge.hidden = !isPremium;
+    if (!isPremium) {
+        badge.replaceChildren();
+        return;
+    }
+
     badge.title = 'OnikaAnime Premium';
     badge.setAttribute('aria-label', 'OnikaAnime Premium');
     badge.innerHTML = '<svg class="oa-premium-moon" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="oaPremiumMoonStroke" x1="5" y1="4" x2="27" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#f0d7ff"/><stop offset=".42" stop-color="#bd83ff"/><stop offset="1" stop-color="#7540c9"/></linearGradient><linearGradient id="oaPremiumMoonFill" x1="8" y1="3" x2="24" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#6e3aa7" stop-opacity=".32"/><stop offset="1" stop-color="#24103f" stop-opacity=".12"/></linearGradient></defs><path d="M21.9 4.1A12.2 12.2 0 1 0 27.8 24 11.1 11.1 0 0 1 21.9 4.1Z" fill="url(#oaPremiumMoonFill)" stroke="url(#oaPremiumMoonStroke)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.1 5.2a10.8 10.8 0 0 0 4.3 17.3" fill="none" stroke="#f0d8ff" stroke-width=".65" stroke-linecap="round" opacity=".8"/><path d="m8 7 .75 2.1 2.1.75-2.1.75L8 12.7l-.75-2.1-2.1-.75 2.1-.75L8 7Z" fill="#e8c8ff"/><path d="m17.1 3.5.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5.5-1.4Z" fill="#fff0ff"/></svg><span>Premium</span>';
-    const name = heading.querySelector('#tg-name-text');
-    heading.insertBefore(badge, name || heading.firstChild);
 }
 function applyTitleToElement(titleEl, titleData) {
     if (!titleEl) return;
