@@ -2792,7 +2792,7 @@ async function getAnimeEnglishTitle(anime) {
 let currentAnimeForPlayer = null, selectedVoice = 'AniLiberty', selectedPlayer = 'HLS.js';
 let selectedPlayerId = 'hls';
 let currentAniLibertyReleases = [], currentAniLibertyEpisodes = [], currentAniLibertyRelease = null;
-let let currentAnimeVostReleases = [];
+let currentAnimeVostReleases = [];
 let currentDreamersCastReleases = [];
 let oaCurrentReleaseLoader = loadAniLibertyRelease;
 let oaSelectedVoiceLabel = 'AniLibria';
