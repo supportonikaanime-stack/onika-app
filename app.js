@@ -3508,6 +3508,166 @@ async function openAlternativeAnimeSearch(provider) {
     }
 }
 
+const OA_ANIMELIB_PROXY = 'https://animelib-api.vercel.app/api/proxy';
+
+function oaAnimeLibItems(payload) {
+    if (Array.isArray(payload)) return payload;
+    for (const key of ['data','results','items','episodes','anime']) {
+        if (Array.isArray(payload?.[key])) return payload[key];
+    }
+    return [];
+}
+
+function oaAnimeLibTitle(item) {
+    return [item?.name?.rus, item?.name?.eng, item?.name?.original,
+        item?.title_ru, item?.title, item?.title_english, item?.name]
+        .map(value => typeof value === 'string' ? normalizeAniTitle(value) : '')
+        .filter(Boolean);
+}
+
+function oaAnimeLibMatches(item, anime) {
+    const wanted = [
+        anime?.title_ru, anime?.russian, anime?.title,
+        anime?.title_english, anime?.english_title, anime?.title_raw
+    ].map(normalizeAniTitle).filter(Boolean);
+    const found = oaAnimeLibTitle(item);
+    return wanted.some(value => found.includes(value));
+}
+
+async function oaAnimeLibRequest(path, signal) {
+    const url = new URL(`${OA_ANIMELIB_PROXY}${path}`);
+    if (url.protocol !== 'https:' || url.hostname !== 'animelib-api.vercel.app') throw new TypeError('Недопустимый адрес AnimeLib API');
+    const response = await fetch(url, {headers:{Accept:'application/json'},signal:signal || AbortSignal.timeout(15000),mode:'cors',credentials:'omit'});
+    const body = await response.text();
+    if (!response.ok) {
+        let detail = '';
+        try { const parsed = JSON.parse(body); detail = String(parsed?.error || parsed?.details || '').slice(0,180); } catch (_) {}
+        throw new Error(`AnimeLib HTTP ${response.status}${detail ? ` · ${detail}` : ''}`);
+    }
+    try { return JSON.parse(body); } catch (_) { throw new Error('AnimeLib вернул некорректный JSON'); }
+}
+
+async function oaAnimeLibEpisodesByShiki(shikiId, signal) {
+    const url = new URL('https://api.lib.social/api/episodes');
+    url.searchParams.set('shiki_id', String(shikiId));
+    const response = await fetch(url, {headers:{Accept:'application/json'},signal:signal || AbortSignal.timeout(15000),mode:'cors',credentials:'omit'});
+    if (!response.ok) throw new Error(`AnimeLib episodes HTTP ${response.status}`);
+    const payload = await response.json();
+    if (!Array.isArray(payload?.data)) throw new Error('AnimeLib вернул неожиданный список серий');
+    return payload.data;
+}
+async function openAnimeLibSource() {
+    const container = document.getElementById('player-list');
+    const anime = currentAnimeForPlayer;
+    const shikiId = getAnimeShikimoriId(anime);
+    if (!container || !anime || !shikiId) { showToast('Не удалось определить Shikimori ID для AnimeLib'); return; }
+    const request = ++oaRecentRequest;
+    container.replaceChildren();
+    const loading = document.createElement('div');
+    loading.className = 'oa-al-loading';
+    loading.textContent = 'Загружаем список серий AnimeLib…';
+    container.appendChild(loading);
+    try {
+        const episodes = await oaAnimeLibEpisodesByShiki(shikiId);
+        if (request !== oaRecentRequest) return;
+        const seasonNumber = getAnimeSeasonInfo(anime).number;
+        const seasonEpisodes = seasonNumber ? episodes.filter(ep => Number(ep?.season || ep?.season_number || 1) === seasonNumber) : episodes;
+        const shownEpisodes = seasonEpisodes.length ? seasonEpisodes : episodes;
+        if (!shownEpisodes.length) throw new Error('AnimeLib не вернул серии для этого Shikimori ID');
+        const heading = document.createElement('div');
+        heading.className = 'oa-al-release';
+        const title = document.createElement('strong');
+        title.textContent = playerText(anime?.title_ru || anime?.russian || anime?.title || 'AnimeLib', 'AnimeLib');
+        const summary = document.createElement('div');
+        summary.className = 'oa-al-muted';
+        summary.textContent = `Найдено серий: ${shownEpisodes.length}${seasonNumber ? ` · сезон ${seasonNumber}` : ''}`;
+        heading.append(title, summary);
+        const list = document.createElement('div');
+        list.style.cssText = 'display:grid;gap:9px;margin-top:12px';
+        shownEpisodes.sort((a,b) => Number(a?.number || 0) - Number(b?.number || 0)).forEach((episode,index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'oa-al-episode';
+            button.style.cssText = 'width:100%;text-align:left;cursor:pointer';
+            const name = document.createElement('strong');
+            name.textContent = `Серия ${episode?.number ?? index + 1}${episode?.name ? ` · ${episode.name}` : ''}`;
+            const hint = document.createElement('span');
+            hint.className = 'oa-al-muted';
+            hint.textContent = 'Получить варианты озвучки';
+            button.append(name,hint);
+            button.addEventListener('click', () => void oaAnimeLibOpenEpisode(episode, button));
+            list.appendChild(button);
+        });
+        container.replaceChildren(heading,list);
+    } catch (error) {
+        if (request !== oaRecentRequest) return;
+        const message = document.createElement('div');
+        message.className = 'oa-al-empty';
+        message.textContent = `AnimeLib: ${error?.message || 'не удалось загрузить список серий'}.`;
+        const retry = oaFlowCard('↻','Повторить поиск','Повторить запрос к AnimeLib',openAnimeLibSource);
+        container.replaceChildren(message,retry);
+        oaDebug('animelib_error',{message:String(error?.message || error)});
+    }
+}
+
+async function oaAnimeLibOpenEpisode(episode, button) {
+    const request = ++oaRecentRequest;
+    button.disabled = true;
+    const hint = button.querySelector('.oa-al-muted');
+    if (hint) hint.textContent = 'Загружаем озвучки…';
+    try {
+        const payload = await oaAnimeLibRequest(`/episodes/${encodeURIComponent(episode.id)}`);
+        if (request !== oaRecentRequest) return;
+        const detail = payload?.data || payload?.episode || payload;
+        const players = Array.isArray(detail?.players) ? detail.players
+            : Array.isArray(detail?.data?.players) ? detail.data.players
+            : Array.isArray(payload?.players) ? payload.players : [];
+        const kodik = players.filter(player => {
+            const src = String(player?.src || '');
+            try {
+                const url = new URL(src.startsWith('//') ? `https:${src}` : src);
+                return /^https?:$/.test(url.protocol) && /kodik/i.test(url.hostname);
+            } catch (_) { return false; }
+        });
+        if (!kodik.length) throw new Error('Для этой серии не найдены доступные плееры Kodik');
+        const stage = document.getElementById('watch-player-container');
+        if (!stage) throw new Error('Область плеера не найдена');
+        const choices = document.createElement('div');
+        choices.className = 'oa-al-release';
+        const heading = document.createElement('strong');
+        heading.textContent = `AnimeLib · серия ${episode?.number || ''} · выбери озвучку`;
+        const options = document.createElement('div');
+        options.className = 'oa-al-streams';
+        kodik.forEach(player => {
+            const choice = document.createElement('button');
+            choice.type = 'button';
+            choice.textContent = player?.team?.name || player?.player || 'Kodik';
+            choice.addEventListener('click', () => {
+                const frame = document.createElement('iframe');
+                frame.title = 'AnimeLib · Kodik';
+                frame.src = player.src.startsWith('//') ? `https:${player.src}` : player.src;
+                frame.allow = 'autoplay; fullscreen; picture-in-picture';
+                frame.allowFullscreen = true;
+                frame.referrerPolicy = 'strict-origin-when-cross-origin';
+                frame.style.cssText = 'display:block;width:100%;height:100%;min-height:70dvh;border:0;background:#000';
+                disposeAniLibertyPlayer({keepFullscreen:true});
+                switchTab('watch');
+                stage.replaceChildren(frame);
+                oaActivePlayer = {destroy(){frame.src='about:blank';frame.remove();}};
+            });
+            options.appendChild(choice);
+        });
+        choices.append(heading,options);
+        const playerList = document.getElementById('player-list');
+        if (playerList) playerList.replaceChildren(choices);
+    } catch (error) {
+        if (request !== oaRecentRequest) return;
+        if (hint) hint.textContent = error?.message || 'Не удалось получить плееры';
+        button.disabled = false;
+        oaDebug('animelib_episode_error',{episodeId:episode?.id,message:String(error?.message || error)});
+    }
+}
+
 function renderPlayerSelection() {
     const container = document.getElementById('player-list');
     if (!container) return;
@@ -3539,6 +3699,7 @@ function renderPlayerSelection() {
     note.style.cssText = 'margin:0 0 12px;font-size:12px;line-height:1.45;opacity:.72';
     alternative.append(heading, note);
     alternative.append(
+        oaFlowCard('A', 'AnimeLib', 'Поиск серий и озвучек', openAnimeLibSource),
         oaFlowCard('↗', 'Кинопоиск', 'Найти это аниме на Кинопоиске', () => openAlternativeAnimeSearch('kinopoisk'))
     );
     container.appendChild(alternative);
