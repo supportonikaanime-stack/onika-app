@@ -3530,7 +3530,7 @@ function oaYummyIframeUrl(raw) {
         const url = new URL(String(raw || '').startsWith('//') ? `https:${raw}` : String(raw || ''));
         const host = url.hostname.toLowerCase();
         const allowed = host === 'yummyani.me' || host.endsWith('.yummyani.me') ||
-            /^kodik\\.(info|biz|cc|site|to|tv|ws|online)$/.test(host);
+            /^kodik\.(info|biz|cc|site|to|tv|ws|online)$/.test(host);
         return url.protocol === 'https:' && allowed ? url.href : '';
     } catch (_) { return ''; }
 }
