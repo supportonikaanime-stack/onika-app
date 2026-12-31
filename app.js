@@ -3508,6 +3508,63 @@ async function openAlternativeAnimeSearch(provider) {
     }
 }
 
+const OANISTAR_TEST_ANIME_ID = '61987';
+const OANISTAR_TEST_ANIME_URL = 'https://v1.astar.pw/11099-monolog-farmacevta-3-sezon-kusuriya-no-hitorigoto-3nd-season.html';
+
+function oaIsAniStarTestAnime(anime) {
+    const shikimoriId = getAnimeShikimoriId(anime);
+    if (String(shikimoriId || '') === OANISTAR_TEST_ANIME_ID) return true;
+    const titles = [
+        anime?.title_ru, anime?.russian, anime?.title, anime?.title_english,
+        anime?.english_title, anime?.title_raw, anime?.titles?.en
+    ].map(value => normalizeAniTitle(playerText(value, ''))).filter(Boolean);
+    return titles.some(title =>
+        title.includes('монолог фармацевта 3') ||
+        title.includes('kusuriya no hitorigoto 3rd season') ||
+        title.includes('kusuriya no hitorigoto 3nd season')
+    );
+}
+
+function openAniStarPlayer() {
+    if (!oaIsAniStarTestAnime(currentAnimeForPlayer)) {
+        showToast('Для этого аниме AniStar пока не настроен');
+        return;
+    }
+    const stage = document.getElementById('watch-player-container');
+    if (!stage) return;
+    ++oaRecentRequest;
+    oaPlayerOpenRequest++;
+    disposeAniLibertyPlayer({keepFullscreen:true});
+    oaWatchBackTab = 'player';
+    switchTab('watch');
+
+    const frame = document.createElement('iframe');
+    frame.title = 'AniStar · Монолог фармацевта 3 сезон';
+    frame.src = OANISTAR_TEST_ANIME_URL;
+    frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.style.cssText = 'display:block;width:100%;height:100%;min-height:70dvh;border:0;background:#000';
+    const fallback = document.createElement('a');
+    fallback.href = OANISTAR_TEST_ANIME_URL;
+    fallback.target = '_blank';
+    fallback.rel = 'noopener noreferrer';
+    fallback.textContent = 'Если AniStar не отображается, открыть источник отдельно';
+    fallback.style.cssText = 'position:absolute;z-index:5;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:block;padding:12px 16px;border-radius:12px;background:#24243a;color:#fff;text-align:center;text-decoration:none;font:600 13px/1.3 system-ui,sans-serif';
+    stage.style.position = 'relative';
+    stage.replaceChildren(frame, fallback);
+    stage.setAttribute('aria-label', 'Встроенный плеер AniStar');
+    oaActivePlayer = {
+        destroy() {
+            frame.src = 'about:blank';
+            frame.remove();
+            fallback.remove();
+            stage.style.position = '';
+            stage.removeAttribute('aria-label');
+        }
+    };
+}
+
 function renderPlayerSelection() {
     const container = document.getElementById('player-list');
     if (!container) return;
@@ -3526,6 +3583,21 @@ function renderPlayerSelection() {
         empty.className = 'oa-al-empty';
         empty.textContent = 'Для этого аниме не найдены доступные озвучки.';
         container.appendChild(empty);
+    }
+
+    if (oaIsAniStarTestAnime(currentAnimeForPlayer)) {
+        const aniStar = document.createElement('section');
+        aniStar.className = 'oa-al-alternative';
+        aniStar.style.cssText = 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Дополнительная озвучка';
+        heading.style.cssText = 'margin:0 0 7px;font-size:16px;font-weight:700';
+        const note = document.createElement('p');
+        note.textContent = 'AniStar · встроенная страница источника. Прогресс OnikaAnime для этого режима не синхронизируется.';
+        note.style.cssText = 'margin:0 0 12px;font-size:12px;line-height:1.45;opacity:.72';
+        aniStar.append(heading, note);
+        aniStar.append(oaFlowCard('A', 'AniStar', 'Открыть встроенный плеер источника', openAniStarPlayer));
+        container.appendChild(aniStar);
     }
 
     const alternative = document.createElement('section');
