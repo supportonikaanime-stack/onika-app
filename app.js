@@ -3087,7 +3087,7 @@ function getAnimeSeasonInfo(anime) {
     // Shikimori sometimes appends the sequel number without the word "season":
     // e.g. "Монолог фармацевта 3". Do not default such entries to season 1.
     for (const title of titles) {
-        const suffix = title.match(/(?:^|\s)([2-9]|10)\s*$/);
+        const suffix = title.match(/(?:^|\s)([2-9]|10)(?:\s+part\s+\d+)?\s*$/i);
         if (suffix) return { number: Number(suffix[1]), title };
     }
     return { number: null, title: '' };
@@ -3391,12 +3391,19 @@ async function startWatching(anime) {
             const normalizeAnimeVostNames = value => String(value || '').split(/[\\/|]/)
                 .map(part => normalizeAniTitle(part.replace(/\[[^\]]*\]/g, '')))
                 .filter(Boolean);
+            const normalizeAnimeVostFranchise = value => normalizeAniTitle(value)
+                .replace(/\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\b/g, ' ')
+                .replace(/\b\d{1,2}(?:st|nd|rd|th)?\s*season\b/g, ' ')
+                .replace(/\bseason\s*\d{1,2}\b/g, ' ')
+                .replace(/\b(?:part|cour)\s*\d{1,2}\b/g, ' ')
+                .replace(/\b(?:первый|второй|третий|четвертый|четвёртый|пятый)\s+сезон\b/g, ' ')
+                .replace(/\b\d{1,2}\s*сезон\b/g, ' ')
+                .replace(/\s+/g, ' ').trim();
             const matchesAnimeVostTitle = title => {
-                // AnimeVost returns franchise neighbours in the same search (e.g. Steins;Gate 0
-                // and Steins;Gate 23β). Accept only an exact normalized title/alias, never a
-                // substring match, otherwise a sequel or special is shown as the selected anime.
                 const candidates = normalizeAnimeVostNames(title);
-                return candidates.some(candidate => animeVostTitles.includes(candidate));
+                if (candidates.some(candidate => animeVostTitles.includes(candidate))) return true;
+                const expectedBases = animeVostTitles.map(normalizeAnimeVostFranchise).filter(Boolean);
+                return candidates.some(candidate => expectedBases.includes(normalizeAnimeVostFranchise(candidate)));
             };
             const results = await Promise.allSettled(queries.map(async query => {
                 const response = await oaApiFetch(`https://onika-api-edge.support-onikaanime.workers.dev/api/animevost/search?query=${encodeURIComponent(query)}`, {
