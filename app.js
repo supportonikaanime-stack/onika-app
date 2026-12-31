@@ -2792,7 +2792,7 @@ async function getAnimeEnglishTitle(anime) {
 let currentAnimeForPlayer = null, selectedVoice = 'AniLiberty', selectedPlayer = 'HLS.js';
 let selectedPlayerId = 'hls';
 let currentAniLibertyReleases = [], currentAniLibertyEpisodes = [], currentAniLibertyRelease = null;
-let currentAnimeVostReleases = []; currentDreamersCastReleases = [];
+let let currentAnimeVostReleases = [];
 let currentDreamersCastReleases = [];
 let oaCurrentReleaseLoader = loadAniLibertyRelease;
 let oaSelectedVoiceLabel = 'AniLibria';
@@ -3936,11 +3936,11 @@ async function loadDreamersCastRelease(release) {
 async function searchDreamersCast(anime, titles, signal) {
     const expected=titles.map(normalizeAniTitle).filter(Boolean);
     const normalizeBase=value=>normalizeAniTitle(value)
-        .replace(/\\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\\s+season\\b/g,' ')
-        .replace(/\\b\\d{1,2}(?:st|nd|rd|th)?\\s*season\\b/g,' ')
-        .replace(/\\b(?:part|cour)\\s*\\d{1,2}\\b/g,' ')
-        .replace(/\\s+(?:2|3|4|5|6|7|8|9|10)$/,' ')
-        .replace(/\\s+/g,' ').trim();
+        .replace(/\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\b/g,' ')
+        .replace(/\b\d{1,2}(?:st|nd|rd|th)?\s*season\b/g,' ')
+        .replace(/\b(?:part|cour)\s*\d{1,2}\b/g,' ')
+        .replace(/\s+(?:2|3|4|5|6|7|8|9|10)$/,' ')
+        .replace(/\s+/g,' ').trim();
     const expectedBases=expected.map(normalizeBase).filter(Boolean);
     const unique=new Map();
     const queries=[...new Set(titles.map(v=>String(v||'').trim()).filter(Boolean))].slice(0,5);
