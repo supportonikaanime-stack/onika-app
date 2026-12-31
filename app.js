@@ -3610,6 +3610,15 @@ async function openYummyAnimeSource() {
         ensureAniLibertyPlayerStyles();
         container.classList.add('oa-yummy-results');
         const renderVoices = () => {
+            const back = document.createElement('button');
+            back.type = 'button';
+            back.className = 'oa-flow-back oa-yummy-back';
+            back.textContent = '← К выбору плеера';
+            back.addEventListener('click', () => {
+                oaYummyEpisodesActive = false;
+                container.classList.remove('oa-yummy-results');
+                renderPlayerSelection();
+            });
             const heading = document.createElement('div');
             heading.className = 'oa-al-release oa-yummy-heading';
             const title = document.createElement('strong');
@@ -3635,7 +3644,7 @@ async function openYummyAnimeSource() {
                 card.addEventListener('click', () => renderVoiceEpisodes(dubbing, episodes));
                 list.appendChild(card);
             }
-            container.replaceChildren(heading,list);
+            container.replaceChildren(back,heading,list);
         };
         const renderVoiceEpisodes = (dubbing, episodes) => {
             const episodesScreen = document.getElementById('episodes-list');
@@ -3652,7 +3661,8 @@ async function openYummyAnimeSource() {
                 screenBack.onclick = event => {
                     event.preventDefault();
                     oaYummyEpisodesActive = false;
-                    switchTab('players');
+                    switchTab('player');
+                    container.classList.add('oa-yummy-results');
                     renderVoices();
                 };
             }
