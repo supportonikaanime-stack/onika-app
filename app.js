@@ -2939,7 +2939,7 @@ function ensureAniLibertyPlayerStyles() {
       .oa-yummy-episode{min-width:0;display:grid;gap:12px;overflow:hidden}
       .oa-yummy-episode>strong{font-size:20px;line-height:1.3}
       .oa-yummy-streams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:9px;width:100%;min-width:0}
-      .oa-yummy-streams .oa-yummy-stream-button{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:46px;padding:10px 13px;border:1px solid rgba(139,139,255,.28);border-radius:12px;background:linear-gradient(135deg,#292943,#202033);color:#f1f0ff;font:600 14px/1.35 inherit;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.06);transition:background .18s,border-color .18s}
+      .oa-yummy-streams .oa-yummy-stream-button{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:46px;padding:10px 13px;border:1px solid rgba(139,139,255,.28);border-radius:12px;background:linear-gradient(135deg,#292943,#202033);color:#f1f0ff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.06);transition:background .18s,border-color .18s}
       .oa-yummy-streams .oa-yummy-stream-button:active{background:#393968;border-color:#9999ff}
       .oa-yummy-streams .oa-yummy-stream-button:focus-visible{outline:2px solid #b5b5fd;outline-offset:2px}
       @media(min-width:600px){.oa-yummy-streams{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
