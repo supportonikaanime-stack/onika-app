@@ -2822,42 +2822,29 @@ function playerText(value, fallback = '') {
 }
 
 async function aniLibertyRequest(path, signal) {
-    const sourceUrl = new URL(path, ANILIBERTY_API_BASE);
-    let backendUrl;
-
+    const sourceUrl = new URL(path, 'https://anilibria.top/api/v1');
+    const edgeBase = 'https://onika-api-edge.support-onikaanime.workers.dev';
+    let edgeUrl;
     if (sourceUrl.pathname === '/app/search/releases') {
         const query = sourceUrl.searchParams.get('query');
-        if (!query || query.length > 256) {
-            throw new Error('Некорректный поисковый запрос AniLiberty.');
-        }
-        backendUrl = new URL('/api/aniliberty/search', BACKEND_URL);
-        backendUrl.searchParams.set('query', query);
+        if (!query || query.length > 256) throw new Error('Некорректный поисковый запрос AniLiberty.');
+        edgeUrl = new URL('/api/aniliberty/search', edgeBase);
+        edgeUrl.searchParams.set('query', query);
     } else {
-        const match = sourceUrl.pathname.match(
-            /^\/anime\/releases\/([a-zA-Z0-9_-]{1,128})$/
-        );
-        if (!match) {
-            throw new Error('Неподдерживаемый запрос AniLiberty.');
-        }
-        backendUrl = new URL(
-            '/api/aniliberty/release/' + encodeURIComponent(match[1]),
-            BACKEND_URL
-        );
+        const match = sourceUrl.pathname.match(/^\/anime\/releases\/([a-zA-Z0-9_-]{1,128})$/);
+        if (!match) throw new Error('Неподдерживаемый запрос AniLiberty.');
+        edgeUrl = new URL('/api/aniliberty/release/' + encodeURIComponent(match[1]), edgeBase);
     }
-
-    const response = await oaApiFetch(backendUrl, {
-        signal,
-        headers: { Accept: 'application/json' }
-    });
+    const response = await oaApiFetch(edgeUrl, {signal, headers:{Accept:'application/json'}});
     const text = await response.text();
     let data;
-    try {
-        data = JSON.parse(text);
-    } catch {
-        throw new Error(`Сервер вернул не JSON (HTTP ${response.status}).`);
-    }
+    try { data = JSON.parse(text); }
+    catch { throw new Error(`AniLiberty вернул не JSON (HTTP ${response.status}).`); }
     if (!response.ok) {
-        throw new Error(`AniLiberty через сервер: HTTP ${response.status}`);
+        const code = data?.error || `HTTP ${response.status}`;
+        throw new Error(code === 'aniliberty_unavailable' ? 'AniLiberty временно недоступен через резервные API.'
+            : code === 'release_not_found' ? 'Релиз AniLiberty не найден.'
+            : `AniLiberty: ${code}`);
     }
     return data;
 }
@@ -2933,6 +2920,32 @@ function ensureAniLibertyPlayerStyles() {
       .oa-al-episode{background:#14141f;border:1px solid rgba(255,255,255,.1);padding:14px;border-radius:12px;color:#fff;display:flex;flex-direction:column;gap:10px}
       .oa-al-streams{display:flex;flex-wrap:wrap;gap:8px}
       .oa-al-streams button{border:0;border-radius:9px;background:#5b5bff;color:#fff;padding:10px 13px;font-weight:700;cursor:pointer}
+      #player-list.oa-yummy-results{padding-bottom:calc(var(--nav-h, 76px) + env(safe-area-inset-bottom) + 28px)}
+      .oa-yummy-heading{margin-bottom:2px}
+      .oa-yummy-voice-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;width:100%;min-height:68px;padding:15px 48px 15px 16px;border:1px solid rgba(139,139,255,.25);border-radius:15px;background:linear-gradient(135deg,#1d1d30,#151520);color:#f2f1ff;text-align:left;cursor:pointer}
+      .oa-yummy-voice-card strong{min-width:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+      .oa-yummy-voice-card>span:not(.oa-yummy-voice-arrow){color:#aaa7bd;font-size:13px}
+      .oa-yummy-voice-arrow{position:absolute;right:17px;top:50%;transform:translateY(-50%);font-size:27px;color:#b5b5fd}
+      .oa-yummy-voice-card:focus-visible,.oa-yummy-back:focus-visible{outline:2px solid #b5b5fd;outline-offset:2px}
+      .oa-yummy-back{min-height:38px;margin:0 0 12px;padding:7px 12px;border:1px solid rgba(139,139,255,.3);border-radius:10px;background:#202033;color:#c9c8ff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+      #episodes-list .oa-yummy-native-count{margin:0 0 14px;font-size:14px}
+      #episodes-list .oa-yummy-native-episode{font:inherit}
+            .oa-yummy-episode-heading{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+      .oa-yummy-selected-voice{font-size:clamp(18px,4vw,23px);line-height:1.3;overflow-wrap:anywhere}
+      .oa-yummy-episode .oa-yummy-stream-button{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:10px 14px;border:1px solid rgba(139,139,255,.32);border-radius:11px;background:linear-gradient(110deg,#5050e8,#7777ff);color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer;box-shadow:0 5px 16px rgba(70,70,220,.2);transition:filter .18s,transform .18s}
+      .oa-yummy-episode .oa-yummy-stream-button:hover{filter:brightness(1.1)}
+      .oa-yummy-episode .oa-yummy-stream-button:active{transform:scale(.985)}
+      .oa-yummy-episode .oa-yummy-stream-button:focus-visible{outline:2px solid #b5b5fd;outline-offset:3px}
+
+      .oa-yummy-episode-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;padding-bottom:calc(var(--nav-h, 76px) + env(safe-area-inset-bottom) + 28px)}
+      .oa-yummy-episode{min-width:0;display:grid;gap:12px;overflow:hidden}
+      .oa-yummy-episode>strong{font-size:20px;line-height:1.3}
+      .oa-yummy-streams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:9px;width:100%;min-width:0}
+      .oa-yummy-streams .oa-yummy-stream-button{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:46px;padding:10px 13px;border:1px solid rgba(139,139,255,.28);border-radius:12px;background:linear-gradient(135deg,#292943,#202033);color:#f1f0ff;font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.06);transition:background .18s,border-color .18s}
+      .oa-yummy-streams .oa-yummy-stream-button:active{background:#393968;border-color:#9999ff}
+      .oa-yummy-streams .oa-yummy-stream-button:focus-visible{outline:2px solid #b5b5fd;outline-offset:2px}
+      @media(min-width:600px){.oa-yummy-streams{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+
       .oa-playback-error{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 28px));max-height:calc(100% - 120px);overflow:auto;padding:22px;border:1px solid rgba(123,123,255,.48);border-radius:18px;background:rgba(13,13,25,.96);box-shadow:0 18px 60px rgba(0,0,0,.62),0 0 34px rgba(91,91,255,.18);color:#fff;text-align:center;pointer-events:auto}
       .oa-playback-error h2{margin:0 0 10px;font-size:clamp(18px,4vw,24px)}
       .oa-playback-error p{margin:0;color:#c5c5df;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
@@ -3071,6 +3084,12 @@ function getAnimeSeasonInfo(anime) {
         const number = seasonNumberFromText(title);
         if (number) return { number, title };
     }
+    // Shikimori sometimes appends the sequel number without the word "season":
+    // e.g. "Монолог фармацевта 3". Do not default such entries to season 1.
+    for (const title of titles) {
+        const suffix = title.match(/(?:^|\s)([2-9]|10)(?:\s+part\s+\d+)?\s*$/i);
+        if (suffix) return { number: Number(suffix[1]), title };
+    }
     return { number: null, title: '' };
 }
 
@@ -3108,8 +3127,17 @@ function filterAniLibertyReleasesForSeason(releases, seasonNumber) {
 }
 
 function normalizeAniTitle(value) {
+    const ordinals = {
+        first:1, second:2, third:3, fourth:4, fifth:5,
+        first_ru:1, second_ru:2, third_ru:3, fourth_ru:4, fifth_ru:5
+    };
     return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
         .replace(/ё/g, 'е').replace(/[’'`]/g, '')
+        .replace(/\b(first|second|third|fourth|fifth)\s+season\b/g, (_, word) => `${ordinals[word]} season`)
+        .replace(/\b(первый|первая|второй|вторая|третий|третья|четвертый|четвертая|пятый|пятая)\s+сезон\b/g,
+            (_, word) => `${({первый:1,первая:1,второй:2,вторая:2,третий:3,третья:3,четвертый:4,четвертая:4,пятый:5,пятая:5})[word]}`)
+        .replace(/\b(\d{1,2})(?:st|nd|rd|th)?\s*season\b/g, '$1')
+        .replace(/\b(\d{1,2})\s*сезон\b/g, '$1')
         .replace(/\b(?:19|20)\d{2}\b/g, ' ')
         .replace(/[^a-zа-яё0-9]+/gi, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -3200,13 +3228,15 @@ function isRelevantAniLibertyRelease(release, anime) {
     const comparable = [];
     if (expectedShiki && actual.shikimori) comparable.push(actual.shikimori === expectedShiki);
     if (expectedMal && actual.mal) comparable.push(actual.mal === expectedMal);
-    // A supplied external ID is authoritative; a different anime ID must not pass by title.
-    if (comparable.length) return comparable.every(Boolean) && oaReleaseYearMatches(release, anime);
     const expectedTitles = [anime?.title_english, anime?.title_ru, anime?.title_raw, anime?.title]
         .map(value => normalizeAniTitle(value)).filter(Boolean);
-    if (!expectedTitles.length) return false;
-    return oaReleaseYearMatches(release, anime)
-        && releaseTitleCandidates(release).some(title => expectedTitles.includes(normalizeAniTitle(title)));
+    if (!expectedTitles.length || !oaReleaseYearMatches(release, anime)) return false;
+    const titleMatch = releaseTitleCandidates(release)
+        .some(title => expectedTitles.includes(normalizeAniTitle(title)));
+    // Exact provider IDs are the strongest match. If a provider links a sequel to a
+    // franchise-level Shikimori ID, allow only an exact title match as a safe fallback.
+    if (comparable.length && comparable.every(Boolean)) return true;
+    return titleMatch;
 }
 
 function getAniLibertyReleaseEpisodeCount(release) {
@@ -3321,13 +3351,27 @@ async function startWatching(anime) {
         currentAniLibertySearchDiagnostics = { anime: animeSummary, animeRaw: animeRaw.slice(0,16000), seasonNumber: seasonInfo.number, attempts: [] };
 
         const attempts = [];
-        const englishSlug = makeAniLibertySearchTitle(englishTitle);
-        if (englishTitle && englishSlug) {
-            attempts.push({ label: 'английское название из карточки Shikimori (slug)', query: englishSlug });
-            if (year) attempts.push({ label: 'английское название + год', query: `${englishSlug}-${year}` });
+        const searchTitles = [
+            {label:'английское название',value:englishTitle},
+            {label:'русское название',value:russianTitle},
+            {label:'оригинальное название',value:playerText(anime.title_raw || anime.title_japanese || anime.japanese_title || '', '').trim()},
+            {label:'основное название',value:playerText(anime.title || '', '').trim()}
+        ];
+        const seenQueries = new Set();
+        for (const item of searchTitles) {
+            const query = item.value.trim();
+            if (query && !seenQueries.has(normalizeAniTitle(query))) {
+                seenQueries.add(normalizeAniTitle(query));
+                attempts.push({label:item.label,query});
+                const slug = makeAniLibertySearchTitle(query);
+                if (slug && slug !== query && !seenQueries.has(normalizeAniTitle(slug))) {
+                    seenQueries.add(normalizeAniTitle(slug));
+                    attempts.push({label:item.label+' (slug)',query:slug});
+                }
+            }
         }
-        if (russianTitle) attempts.push({ label: 'русское название из карточки Shikimori', query: russianTitle });
-        if (!attempts.length) throw new Error('В карточке аниме нет английского и русского названия для поиска.');
+        if (year && englishTitle) attempts.push({label:'английское название + год',query:`${englishTitle} ${year}`});
+        if (!attempts.length) throw new Error('В карточке аниме нет названий для поиска.');
 
         // AnimeVost has a separate catalog. Keep only exact title matches to avoid offering another season or anime.
         // AnimeVost search runs independently with one best title, so a slow upstream
@@ -3341,18 +3385,26 @@ async function startWatching(anime) {
                 animeSummary.title,
                 year && englishTitle ? `${englishTitle} ${year}` : '',
                 year && russianTitle ? `${russianTitle} ${year}` : ''
-            ].map(x => String(x || '').trim()).filter(Boolean))].slice(0, 4);
+            ].map(x => String(x || '').trim()).filter(Boolean))].slice(0, 6);
             if (!queries.length || !animeVostTitles.length) return [];
             const found = new Map();
             const normalizeAnimeVostNames = value => String(value || '').split(/[\\/|]/)
                 .map(part => normalizeAniTitle(part.replace(/\[[^\]]*\]/g, '')))
                 .filter(Boolean);
+            const normalizeAnimeVostFranchise = value => normalizeAniTitle(value)
+                .replace(/\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\b/g, ' ')
+                .replace(/\b\d{1,2}(?:st|nd|rd|th)?\s*season\b/g, ' ')
+                .replace(/\bseason\s*\d{1,2}\b/g, ' ')
+                .replace(/\b(?:part|cour)\s*\d{1,2}\b/g, ' ')
+                .replace(/\b(?:первый|второй|третий|четвертый|четвёртый|пятый)\s+сезон\b/g, ' ')
+                .replace(/\b\d{1,2}\s*сезон\b/g, ' ')
+                .replace(/\s+(?:2|3|4|5|6|7|8|9|10)$/, ' ')
+                .replace(/\s+/g, ' ').trim();
             const matchesAnimeVostTitle = title => {
-                // AnimeVost returns franchise neighbours in the same search (e.g. Steins;Gate 0
-                // and Steins;Gate 23β). Accept only an exact normalized title/alias, never a
-                // substring match, otherwise a sequel or special is shown as the selected anime.
                 const candidates = normalizeAnimeVostNames(title);
-                return candidates.some(candidate => animeVostTitles.includes(candidate));
+                if (candidates.some(candidate => animeVostTitles.includes(candidate))) return true;
+                const expectedBases = animeVostTitles.map(normalizeAnimeVostFranchise).filter(Boolean);
+                return candidates.some(candidate => expectedBases.includes(normalizeAnimeVostFranchise(candidate)));
             };
             const results = await Promise.allSettled(queries.map(async query => {
                 const response = await oaApiFetch(`https://onika-api-edge.support-onikaanime.workers.dev/api/animevost/search?query=${encodeURIComponent(query)}`, {
@@ -3400,7 +3452,7 @@ async function startWatching(anime) {
             if (document.getElementById('screen-voice')?.classList.contains('active')) renderVoiceSelection();
         });
         const settledSearches = await Promise.allSettled(attempts.map(async attempt => {
-            const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(4000));
+            const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(10000));
             return {attempt, data};
         }));
         if (request !== oaRecentRequest) return;
@@ -3432,9 +3484,10 @@ async function startWatching(anime) {
             }
         });
         const allSearchCandidates = [...unique.values()];
-        currentAniLibertyReleases = oaFilterReleasesByContentKind(
-            allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary)),
-            anime
+        const relevantReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
+        currentAniLibertyReleases = filterExactTitleReleasesForSeason(
+            oaFilterReleasesByContentKind(relevantReleases, anime),
+            seasonInfo.number
         );
         // AnimeVost resolves independently. Do not erase its results when AniLiberty finishes later.
         if (request !== oaRecentRequest) return;
@@ -3508,9 +3561,202 @@ async function openAlternativeAnimeSearch(provider) {
     }
 }
 
+async function oaYummyRequest(path, requestSignal) {
+    const response = await oaApiFetch(path, {
+        headers:{Accept:'application/json'},
+        signal:requestSignal || AbortSignal.timeout(15000)
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+        const code = payload?.error || `HTTP ${response.status}`;
+        throw new Error(code === 'yummy_not_configured' ? 'YummyAnime не настроен на сервере'
+            : code === 'yummy_auth_failed' ? 'YummyAnime отклонил X-Application'
+            : code === 'yummy_upstream_error' ? 'YummyAnime временно не отвечает'
+            : String(code));
+    }
+    if (!payload || payload.error) throw new Error('YummyAnime вернул некорректный ответ');
+    return payload;
+}
+
+function oaYummyIframeUrl(raw) {
+    try {
+        const url = new URL(String(raw || '').startsWith('//') ? `https:${raw}` : String(raw || ''));
+        const host = url.hostname.toLowerCase();
+        const allowed = host === 'yummyani.me' || host.endsWith('.yummyani.me') ||
+            /^kodik\.(info|biz|cc|site|to|tv|ws|online)$/.test(host);
+        return url.protocol === 'https:' && allowed ? url.href : '';
+    } catch (_) { return ''; }
+}
+
+let oaYummyEpisodesActive = false;
+
+async function openYummyAnimeSource() {
+    oaYummyEpisodesActive = false;
+    const container = document.getElementById('player-list');
+    const anime = currentAnimeForPlayer;
+    const shikiId = getAnimeShikimoriId(anime);
+    if (!container || !anime || !shikiId) {
+        showToast('Не удалось определить Shikimori ID для YummyAnime');
+        return;
+    }
+    const requestId = ++oaRecentRequest;
+    container.replaceChildren();
+    const loading = document.createElement('div');
+    loading.className = 'oa-al-loading';
+    loading.textContent = 'Ищем аниме в YummyAnime…';
+    container.appendChild(loading);
+    try {
+        const queries = [...new Set([
+            anime?.title_ru || anime?.russian,
+            anime?.title_english || anime?.english_title,
+            anime?.title
+        ].map(value => String(value || '').trim()).filter(Boolean))].slice(0, 3);
+        let match = null;
+        for (const query of queries) {
+            const payload = await oaYummyRequest(`/api/yummy/search?q=${encodeURIComponent(query)}`);
+            const items = Array.isArray(payload?.response) ? payload.response : [];
+            match = items.find(item => Number(item?.remote_ids?.shikimori_id) === Number(shikiId));
+            if (match) break;
+        }
+        if (requestId !== oaRecentRequest) return;
+        if (!match?.anime_id) throw new Error('Точное совпадение по Shikimori ID не найдено');
+        const videoPayload = await oaYummyRequest(`/api/yummy/anime/${encodeURIComponent(match.anime_id)}/videos`);
+        if (requestId !== oaRecentRequest) return;
+        const videos = Array.isArray(videoPayload?.response) ? videoPayload.response : [];
+        const voices = new Map();
+        for (const video of videos) {
+            const number = String(video?.number ?? '').trim();
+            const dubbing = String(video?.data?.dubbing || '').trim();
+            const iframe = oaYummyIframeUrl(video?.iframe_url);
+            if (!number || !dubbing || !iframe || /alloha/i.test(iframe)) continue;
+            if (!voices.has(dubbing)) voices.set(dubbing, new Map());
+            const episodes = voices.get(dubbing);
+            if (!episodes.has(number)) episodes.set(number, iframe);
+        }
+        if (!voices.size) throw new Error('Для этого тайтла не найдены поддерживаемые озвучки');
+        ensureAniLibertyPlayerStyles();
+        container.classList.add('oa-yummy-results');
+        const renderVoices = () => {
+            const screenBack = document.querySelector('#screen-player .oa-flow-back');
+            if (screenBack) {
+                screenBack.textContent = '← Назад';
+                screenBack.onclick = event => {
+                    event.preventDefault();
+                    oaYummyEpisodesActive = false;
+                    container.classList.remove('oa-yummy-results');
+                    renderPlayerSelection();
+                };
+            }
+            const heading = document.createElement('div');
+            heading.className = 'oa-al-release oa-yummy-heading';
+            const title = document.createElement('strong');
+            title.textContent = match.title || 'YummyAnime';
+            const summary = document.createElement('div');
+            summary.className = 'oa-al-muted';
+            summary.textContent = `Доступно озвучек: ${voices.size} · выбери озвучку`;
+            heading.append(title,summary);
+            const list = document.createElement('div');
+            list.className = 'oa-yummy-episode-list';
+            for (const [dubbing, episodes] of [...voices.entries()].sort((a,b) => a[0].localeCompare(b[0],'ru'))) {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'oa-yummy-voice-card';
+                const name = document.createElement('strong');
+                name.textContent = dubbing;
+                const count = document.createElement('span');
+                count.textContent = `${episodes.size} ${episodes.size === 1 ? 'серия' : episodes.size < 5 ? 'серии' : 'серий'}`;
+                const arrow = document.createElement('span');
+                arrow.className = 'oa-yummy-voice-arrow';
+                arrow.textContent = '›';
+                card.append(name,count,arrow);
+                card.addEventListener('click', () => renderVoiceEpisodes(dubbing, episodes));
+                list.appendChild(card);
+            }
+            container.replaceChildren(heading,list);
+        };
+        const renderVoiceEpisodes = (dubbing, episodes) => {
+            const episodesScreen = document.getElementById('episodes-list');
+            const releaseName = document.getElementById('oa-release-name');
+            const voiceText = document.getElementById('selected-voice-text');
+            const playerText = document.getElementById('selected-player-text');
+            if (!episodesScreen) return;
+            if (releaseName) releaseName.textContent = match.title || 'YummyAnime';
+            if (voiceText) voiceText.textContent = dubbing;
+            if (playerText) playerText.textContent = 'YummyAnime';
+            const screenBack = document.querySelector('#screen-episodes .oa-flow-back');
+            if (screenBack) {
+                screenBack.textContent = '← Все озвучки';
+                screenBack.onclick = event => {
+                    event.preventDefault();
+                    oaYummyEpisodesActive = false;
+                    switchTab('player');
+                    container.classList.add('oa-yummy-results');
+                    renderVoices();
+                };
+            }
+            oaYummyEpisodesActive = true;
+            episodesScreen.replaceChildren();
+            const count = document.createElement('p');
+            count.className = 'oa-al-muted oa-yummy-native-count';
+            count.textContent = `Доступно серий: ${episodes.size}`;
+            episodesScreen.appendChild(count);
+            const sorted = [...episodes.entries()].sort((a,b) => Number(a[0])-Number(b[0]));
+            for (const [number, iframe] of sorted) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'oa-al-episode-tile oa-yummy-native-episode';
+                button.textContent = number;
+                button.setAttribute('aria-label', `Серия ${number}`);
+                button.addEventListener('click', () => oaOpenYummyIframe(iframe, number, dubbing));
+                episodesScreen.appendChild(button);
+            }
+            switchTab('episodes');
+        };
+        renderVoices();
+    } catch (error) {
+        if (requestId !== oaRecentRequest) return;
+        const message = document.createElement('div');
+        message.className = 'oa-al-empty';
+        message.textContent = `YummyAnime: ${error?.message || 'не удалось загрузить озвучки'}.`;
+        const retry = oaFlowCard('↻','Повторить поиск','Повторить запрос к YummyAnime',openYummyAnimeSource);
+        container.replaceChildren(message,retry);
+        oaDebug('yummy_error',{message:String(error?.message || error)});
+    }
+}
+
+function oaOpenYummyIframe(src, episodeNumber, dubbing) {
+    const safeUrl = oaYummyIframeUrl(src);
+    const stage = document.getElementById('watch-player-container');
+    if (!safeUrl || !stage) {
+        showToast('Не удалось открыть плеер YummyAnime');
+        return;
+    }
+    ++oaRecentRequest;
+    oaWatchBackTab = 'player';
+    disposeAniLibertyPlayer({keepFullscreen:true});
+    switchTab('watch');
+    const frame = document.createElement('iframe');
+    frame.title = `YummyAnime · серия ${episodeNumber} · ${dubbing}`;
+    frame.src = safeUrl;
+    frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.style.cssText = 'display:block;width:100%;height:100%;min-height:70dvh;border:0;background:#000';
+    stage.replaceChildren(frame);
+    oaActivePlayer = {destroy(){frame.src='about:blank';frame.remove();}};
+}
+
 function renderPlayerSelection() {
     const container = document.getElementById('player-list');
     if (!container) return;
+    const screenBack = document.querySelector('#screen-player .oa-flow-back');
+    if (screenBack) {
+        screenBack.textContent = '← Назад';
+        screenBack.onclick = event => {
+            event.preventDefault();
+            switchTab('detail');
+        };
+    }
     container.replaceChildren();
     if (!currentAnimeForPlayer) return;
 
@@ -3539,6 +3785,7 @@ function renderPlayerSelection() {
     note.style.cssText = 'margin:0 0 12px;font-size:12px;line-height:1.45;opacity:.72';
     alternative.append(heading, note);
     alternative.append(
+        oaFlowCard('Y', 'YummyAnime', 'Поиск серий и вариантов озвучки', openYummyAnimeSource),
         oaFlowCard('↗', 'Кинопоиск', 'Найти это аниме на Кинопоиске', () => openAlternativeAnimeSearch('kinopoisk'))
     );
     container.appendChild(alternative);
@@ -3646,6 +3893,7 @@ async function loadAnimeVostRelease(release) {
 }
 
 function renderEpisodesSelection() {
+    if (oaYummyEpisodesActive) return;
     const vt = document.getElementById('selected-voice-text'); if (vt) vt.textContent = oaSelectedVoiceLabel;
     const pt = document.getElementById('selected-player-text'); if (pt) pt.textContent = 'OnikaPlayer';
     const c = document.getElementById('episodes-list');
