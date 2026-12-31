@@ -3316,11 +3316,11 @@ async function startWatching(anime) {
                 .map(part => normalizeAniTitle(part.replace(/\[[^\]]*\]/g, '')))
                 .filter(Boolean);
             const matchesAnimeVostTitle = title => {
+                // AnimeVost returns franchise neighbours in the same search (e.g. Steins;Gate 0
+                // and Steins;Gate 23β). Accept only an exact normalized title/alias, never a
+                // substring match, otherwise a sequel or special is shown as the selected anime.
                 const candidates = normalizeAnimeVostNames(title);
-                return candidates.some(candidate => animeVostTitles.some(expected =>
-                    candidate === expected ||
-                    (expected.length >= 8 && candidate.length >= 8 && (candidate.includes(expected) || expected.includes(candidate)))
-                ));
+                return candidates.some(candidate => animeVostTitles.includes(candidate));
             };
             const results = await Promise.allSettled(queries.map(async query => {
                 const response = await oaApiFetch(`https://onika-api-edge.support-onikaanime.workers.dev/api/animevost/search?query=${encodeURIComponent(query)}`, {
