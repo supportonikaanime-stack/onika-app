@@ -3383,12 +3383,22 @@ async function startWatching(anime) {
         const animeVostSearch = (async () => {
             const animeVostTitles = [animeSummary.title_ru, animeSummary.title_english, animeSummary.title, animeSummary.title_raw]
                 .map(normalizeAniTitle).filter(Boolean);
+            const franchiseSearchTitle = value => String(value || '')
+                .replace(/\\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\\s+season\\b/gi, ' ')
+                .replace(/\\b\\d{1,2}(?:st|nd|rd|th)?\\s*season\\b/gi, ' ')
+                .replace(/\\bseason\\s*\\d{1,2}\\b/gi, ' ')
+                .replace(/\\b(?:первый|второй|третий|четвертый|четвёртый|пятый|шестой|седьмой|восьмой|девятый|десятый)\\s+сезон\\b/gi, ' ')
+                .replace(/\\b\\d{1,2}\\s*сезон\\b/gi, ' ')
+                .replace(/\\s+(?:2|3|4|5|6|7|8|9|10)\\s*$/i, '')
+                .replace(/[()\\[\\]]/g, ' ')
+                .replace(/\\s+/g, ' ').trim();
             const queries = [...new Set([
                 russianTitle,
+                franchiseSearchTitle(russianTitle),
                 englishTitle,
+                franchiseSearchTitle(englishTitle),
                 animeSummary.title,
-                year && englishTitle ? `${englishTitle} ${year}` : '',
-                year && russianTitle ? `${russianTitle} ${year}` : ''
+                year && englishTitle ? `${franchiseSearchTitle(englishTitle)} ${year}` : ''
             ].map(x => String(x || '').trim()).filter(Boolean))].slice(0, 6);
             if (!queries.length || !animeVostTitles.length) return [];
             const found = new Map();
