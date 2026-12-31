@@ -3419,7 +3419,7 @@ async function startWatching(anime) {
                     return;
                 }
                 const payload = result.value;
-                const items = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
+                const items = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.response) ? payload.response : Array.isArray(payload?.response?.items) ? payload.response.items : Array.isArray(payload) ? payload : [];
                 for (const item of items.slice(0, 40)) {
                     const id = Number(item?.id);
                     const title = playerText(item?.title, '').trim();
@@ -3859,7 +3859,7 @@ async function animeVostRequest(path, signal) {
 }
 
 function normalizeAnimeVostPlaylist(payload) {
-    const rows = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
+    const rows = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.response) ? payload.response : Array.isArray(payload?.response?.data) ? payload.response.data : Array.isArray(payload) ? payload : [];
     return rows.map((row,index) => {
         const normalizeMediaUrl = value => {
             if (typeof value !== 'string' || !value.trim()) return '';
