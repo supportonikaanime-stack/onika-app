@@ -3535,8 +3535,15 @@ function oaAnimeLibMatches(item, anime) {
 }
 
 async function oaAnimeLibRequest(path, signal) {
-    const response = await oaApiFetch(`${OA_ANIMELIB_PROXY}${path}`, {
-        headers:{Accept:'application/json'}, signal: signal || AbortSignal.timeout(15000)
+    const url = new URL(`${OA_ANIMELIB_PROXY}${path}`);
+    if (url.protocol !== 'https:' || url.hostname !== 'animelib-api.vercel.app') {
+        throw new TypeError('Недопустимый адрес AnimeLib API');
+    }
+    const response = await fetch(url, {
+        headers:{Accept:'application/json'},
+        signal: signal || AbortSignal.timeout(15000),
+        mode:'cors',
+        credentials:'omit'
     });
     if (!response.ok) throw new Error(`AnimeLib HTTP ${response.status}`);
     const type = response.headers.get('content-type') || '';
