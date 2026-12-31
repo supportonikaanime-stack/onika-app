@@ -3508,6 +3508,137 @@ async function openAlternativeAnimeSearch(provider) {
     }
 }
 
+async function oaYummyRequest(path, requestSignal) {
+    const response = await oaApiFetch(path, {
+        headers:{Accept:'application/json'},
+        signal:requestSignal || AbortSignal.timeout(15000)
+    });
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+        const code = payload?.error || `HTTP ${response.status}`;
+        throw new Error(code === 'yummy_not_configured' ? 'YummyAnime не настроен на сервере'
+            : code === 'yummy_auth_failed' ? 'YummyAnime отклонил X-Application'
+            : code === 'yummy_upstream_error' ? 'YummyAnime временно не отвечает'
+            : String(code));
+    }
+    if (!payload || payload.error) throw new Error('YummyAnime вернул некорректный ответ');
+    return payload;
+}
+
+function oaYummyIframeUrl(raw) {
+    try {
+        const url = new URL(String(raw || '').startsWith('//') ? `https:${raw}` : String(raw || ''));
+        const host = url.hostname.toLowerCase();
+        const allowed = host === 'yummyani.me' || host.endsWith('.yummyani.me') ||
+            /^kodik\\.(info|biz|cc|site|to|tv|ws|online)$/.test(host);
+        return url.protocol === 'https:' && allowed ? url.href : '';
+    } catch (_) { return ''; }
+}
+
+async function openYummyAnimeSource() {
+    const container = document.getElementById('player-list');
+    const anime = currentAnimeForPlayer;
+    const shikiId = getAnimeShikimoriId(anime);
+    if (!container || !anime || !shikiId) {
+        showToast('Не удалось определить Shikimori ID для YummyAnime');
+        return;
+    }
+    const requestId = ++oaRecentRequest;
+    container.replaceChildren();
+    const loading = document.createElement('div');
+    loading.className = 'oa-al-loading';
+    loading.textContent = 'Ищем аниме в YummyAnime…';
+    container.appendChild(loading);
+    try {
+        const queries = [...new Set([
+            anime?.title_ru || anime?.russian,
+            anime?.title_english || anime?.english_title,
+            anime?.title
+        ].map(value => String(value || '').trim()).filter(Boolean))].slice(0, 3);
+        let match = null;
+        for (const query of queries) {
+            const payload = await oaYummyRequest(`/api/yummy/search?q=${encodeURIComponent(query)}`);
+            const items = Array.isArray(payload?.response) ? payload.response : [];
+            match = items.find(item => Number(item?.remote_ids?.shikimori_id) === Number(shikiId));
+            if (match) break;
+        }
+        if (requestId !== oaRecentRequest) return;
+        if (!match?.anime_id) throw new Error('Точное совпадение по Shikimori ID не найдено');
+        const videoPayload = await oaYummyRequest(`/api/yummy/anime/${encodeURIComponent(match.anime_id)}/videos`);
+        if (requestId !== oaRecentRequest) return;
+        const videos = Array.isArray(videoPayload?.response) ? videoPayload.response : [];
+        const groups = new Map();
+        for (const video of videos) {
+            const number = String(video?.number ?? '').trim();
+            const dubbing = String(video?.data?.dubbing || '').trim();
+            const iframe = oaYummyIframeUrl(video?.iframe_url);
+            if (!number || !dubbing || !iframe || /alloha/i.test(iframe)) continue;
+            if (!groups.has(number)) groups.set(number, []);
+            groups.get(number).push({dubbing,iframe});
+        }
+        if (!groups.size) throw new Error('Для этого тайтла не найдены поддерживаемые серии');
+        const heading = document.createElement('div');
+        heading.className = 'oa-al-release';
+        const title = document.createElement('strong');
+        title.textContent = match.title || 'YummyAnime';
+        const summary = document.createElement('div');
+        summary.className = 'oa-al-muted';
+        summary.textContent = `Найдено серий: ${groups.size} · выбери серию и озвучку`;
+        heading.append(title,summary);
+        const list = document.createElement('div');
+        list.style.cssText = 'display:grid;gap:12px;margin-top:12px';
+        const sorted = [...groups.entries()].sort((a,b) => Number(a[0])-Number(b[0]));
+        for (const [number, choices] of sorted) {
+            const row = document.createElement('section');
+            row.className = 'oa-al-release';
+            const episodeTitle = document.createElement('strong');
+            episodeTitle.textContent = `Серия ${number}`;
+            const buttons = document.createElement('div');
+            buttons.className = 'oa-al-streams';
+            for (const choice of choices) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = choice.dubbing;
+                button.addEventListener('click', () => oaOpenYummyIframe(choice.iframe, number, choice.dubbing));
+                buttons.appendChild(button);
+            }
+            row.append(episodeTitle,buttons);
+            list.appendChild(row);
+        }
+        container.replaceChildren(heading,list);
+    } catch (error) {
+        if (requestId !== oaRecentRequest) return;
+        const message = document.createElement('div');
+        message.className = 'oa-al-empty';
+        message.textContent = `YummyAnime: ${error?.message || 'не удалось загрузить озвучки'}.`;
+        const retry = oaFlowCard('↻','Повторить поиск','Повторить запрос к YummyAnime',openYummyAnimeSource);
+        container.replaceChildren(message,retry);
+        oaDebug('yummy_error',{message:String(error?.message || error)});
+    }
+}
+
+function oaOpenYummyIframe(src, episodeNumber, dubbing) {
+    const safeUrl = oaYummyIframeUrl(src);
+    const stage = document.getElementById('watch-player-container');
+    if (!safeUrl || !stage) {
+        showToast('Не удалось открыть плеер YummyAnime');
+        return;
+    }
+    ++oaRecentRequest;
+    oaWatchBackTab = 'player';
+    disposeAniLibertyPlayer({keepFullscreen:true});
+    switchTab('watch');
+    const frame = document.createElement('iframe');
+    frame.title = `YummyAnime · серия ${episodeNumber} · ${dubbing}`;
+    frame.src = safeUrl;
+    frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.style.cssText = 'display:block;width:100%;height:100%;min-height:70dvh;border:0;background:#000';
+    stage.replaceChildren(frame);
+    oaActivePlayer = {destroy(){frame.src='about:blank';frame.remove();}};
+}
+
 function renderPlayerSelection() {
     const container = document.getElementById('player-list');
     if (!container) return;
@@ -3539,6 +3670,7 @@ function renderPlayerSelection() {
     note.style.cssText = 'margin:0 0 12px;font-size:12px;line-height:1.45;opacity:.72';
     alternative.append(heading, note);
     alternative.append(
+        oaFlowCard('Y', 'YummyAnime', 'Поиск серий и вариантов озвучки', openYummyAnimeSource),
         oaFlowCard('↗', 'Кинопоиск', 'Найти это аниме на Кинопоиске', () => openAlternativeAnimeSearch('kinopoisk'))
     );
     container.appendChild(alternative);
