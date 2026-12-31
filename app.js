@@ -3314,7 +3314,7 @@ function filterExactTitleReleasesForSeason(releases, seasonNumber) {
 async function startWatching(anime) {
     if (!anime || !anime.id) { showToast('Ошибка: аниме не найдено'); return; }
     const request = ++oaRecentRequest;
-    currentAnimeForPlayer = anime; currentAniLibertyRelease = null; currentAniLibertyEpisodes = []; currentAniLibertyReleases = []; currentAnimeVostReleases = [];
+    currentAnimeForPlayer = anime; currentAniLibertyRelease = null; currentAniLibertyEpisodes = []; currentAniLibertyReleases = []; currentAnimeVostReleases = []; currentDreamersCastReleases = [];
     oaCurrentReleaseLoader = loadAniLibertyRelease; oaSelectedVoiceLabel = 'AniLibria';
     isAniLibertySearchLoading = true;
     isAnimeVostSearchLoading = true;
@@ -3803,7 +3803,7 @@ function renderPlayerSelection() {
 
     if (currentAniLibertyReleases.length || currentAnimeVostReleases.length || currentDreamersCastReleases.length) {
         container.append(oaFlowCard('▶', 'OnikaPlayer', 'Встроенный плеер', () => switchTab('voice')));
-    } else if (isAniLibertySearchLoading || isAnimeVostSearchLoading) {
+    } else if (isAniLibertySearchLoading || isAnimeVostSearchLoading || isDreamersCastSearchLoading) {
         const loading = document.createElement('div');
         loading.className = 'oa-al-loading';
         loading.textContent = 'Ищем доступные релизы…';
