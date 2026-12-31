@@ -3610,15 +3610,16 @@ async function openYummyAnimeSource() {
         ensureAniLibertyPlayerStyles();
         container.classList.add('oa-yummy-results');
         const renderVoices = () => {
-            const back = document.createElement('button');
-            back.type = 'button';
-            back.className = 'oa-flow-back oa-yummy-back';
-            back.textContent = '← К выбору плеера';
-            back.addEventListener('click', () => {
-                oaYummyEpisodesActive = false;
-                container.classList.remove('oa-yummy-results');
-                renderPlayerSelection();
-            });
+            const screenBack = document.querySelector('#screen-player .oa-flow-back');
+            if (screenBack) {
+                screenBack.textContent = '← Назад';
+                screenBack.onclick = event => {
+                    event.preventDefault();
+                    oaYummyEpisodesActive = false;
+                    container.classList.remove('oa-yummy-results');
+                    renderPlayerSelection();
+                };
+            }
             const heading = document.createElement('div');
             heading.className = 'oa-al-release oa-yummy-heading';
             const title = document.createElement('strong');
@@ -3644,7 +3645,7 @@ async function openYummyAnimeSource() {
                 card.addEventListener('click', () => renderVoiceEpisodes(dubbing, episodes));
                 list.appendChild(card);
             }
-            container.replaceChildren(back,heading,list);
+            container.replaceChildren(heading,list);
         };
         const renderVoiceEpisodes = (dubbing, episodes) => {
             const episodesScreen = document.getElementById('episodes-list');
@@ -3721,6 +3722,14 @@ function oaOpenYummyIframe(src, episodeNumber, dubbing) {
 function renderPlayerSelection() {
     const container = document.getElementById('player-list');
     if (!container) return;
+    const screenBack = document.querySelector('#screen-player .oa-flow-back');
+    if (screenBack) {
+        screenBack.textContent = '← Назад';
+        screenBack.onclick = event => {
+            event.preventDefault();
+            switchTab('detail');
+        };
+    }
     container.replaceChildren();
     if (!currentAnimeForPlayer) return;
 
