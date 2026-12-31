@@ -2941,7 +2941,12 @@ function ensureAniLibertyPlayerStyles() {
       .oa-yummy-voice-arrow{position:absolute;right:17px;top:50%;transform:translateY(-50%);font-size:27px;color:#b5b5fd}
       .oa-yummy-voice-card:focus-visible,.oa-yummy-back:focus-visible{outline:2px solid #b5b5fd;outline-offset:2px}
       .oa-yummy-back{min-height:38px;margin:0 0 12px;padding:7px 12px;border:1px solid rgba(139,139,255,.3);border-radius:10px;background:#202033;color:#c9c8ff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
-      .oa-yummy-episode .oa-yummy-stream-button{width:100%;min-height:44px}
+      .oa-yummy-episode-heading{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+      .oa-yummy-selected-voice{font-size:clamp(18px,4vw,23px);line-height:1.3;overflow-wrap:anywhere}
+      .oa-yummy-episode .oa-yummy-stream-button{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:10px 14px;border:1px solid rgba(139,139,255,.32);border-radius:11px;background:linear-gradient(110deg,#5050e8,#7777ff);color:#fff;font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer;box-shadow:0 5px 16px rgba(70,70,220,.2);transition:filter .18s,transform .18s}
+      .oa-yummy-episode .oa-yummy-stream-button:hover{filter:brightness(1.1)}
+      .oa-yummy-episode .oa-yummy-stream-button:active{transform:scale(.985)}
+      .oa-yummy-episode .oa-yummy-stream-button:focus-visible{outline:2px solid #b5b5fd;outline-offset:3px}
 
       .oa-yummy-episode-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;padding-bottom:calc(var(--nav-h, 76px) + env(safe-area-inset-bottom) + 28px)}
       .oa-yummy-episode{min-width:0;display:grid;gap:12px;overflow:hidden}
@@ -3629,13 +3634,14 @@ async function openYummyAnimeSource() {
         };
         const renderVoiceEpisodes = (dubbing, episodes) => {
             const heading = document.createElement('div');
-            heading.className = 'oa-al-release oa-yummy-heading';
+            heading.className = 'oa-al-release oa-yummy-heading oa-yummy-episode-heading';
             const back = document.createElement('button');
             back.type = 'button';
             back.className = 'oa-yummy-back';
             back.textContent = '← Все озвучки';
             back.addEventListener('click', renderVoices);
             const title = document.createElement('strong');
+            title.className = 'oa-yummy-selected-voice';
             title.textContent = dubbing;
             const summary = document.createElement('div');
             summary.className = 'oa-al-muted';
@@ -3646,7 +3652,7 @@ async function openYummyAnimeSource() {
             const sorted = [...episodes.entries()].sort((a,b) => Number(a[0])-Number(b[0]));
             for (const [number, iframe] of sorted) {
                 const row = document.createElement('section');
-                row.className = 'oa-al-release oa-yummy-episode';
+                row.className = 'oa-al-episode oa-yummy-episode';
                 const episodeTitle = document.createElement('strong');
                 episodeTitle.textContent = `Серия ${number}`;
                 const button = document.createElement('button');
