@@ -3616,6 +3616,23 @@ async function openYummyAnimeSource() {
             const payload = await oaYummyRequest(`/api/yummy/search?q=${encodeURIComponent(query)}`);
             const items = Array.isArray(payload?.response) ? payload.response : [];
             match = items.find(item => Number(item?.remote_ids?.shikimori_id) === Number(shikiId));
+            if (!match) {
+                const expectedTitles = [...new Set([
+                    anime?.title_ru, anime?.russian, anime?.title_english, anime?.english_title,
+                    anime?.title, anime?.title_raw, getAnimeJapaneseTitle(anime)
+                ].map(normalizeAniTitle).filter(Boolean))];
+                const expectedYear = getAnimeReleaseYear(anime);
+                const expectedSeason = getAnimeSeasonInfo(anime).number;
+                match = items.find(item => {
+                    const title = normalizeAniTitle(item?.title || item?.name || '');
+                    if (!title || !expectedTitles.includes(title)) return false;
+                    const itemYear = Number(item?.year) || null;
+                    if (expectedYear && itemYear && expectedYear !== itemYear) return false;
+                    const itemSeason = Number(item?.season) || null;
+                    if (expectedSeason && itemSeason && expectedSeason !== itemSeason) return false;
+                    return true;
+                }) || null;
+            }
             if (match) break;
         }
         if (requestId !== oaRecentRequest) return;
