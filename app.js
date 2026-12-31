@@ -3508,6 +3508,36 @@ async function openAlternativeAnimeSearch(provider) {
     }
 }
 
+const OANISTAR_TEST_ANIME_ID = '61987';
+const OANISTAR_TEST_ANIME_URL = 'https://v1.astar.pw/11099-monolog-farmacevta-3-sezon-kusuriya-no-hitorigoto-3nd-season.html';
+
+function oaIsAniStarTestAnime(anime) {
+    const shikimoriId = getAnimeShikimoriId(anime);
+    if (String(shikimoriId || '') === OANISTAR_TEST_ANIME_ID) return true;
+    const titles = [
+        anime?.title_ru, anime?.russian, anime?.title, anime?.title_english,
+        anime?.english_title, anime?.title_raw, anime?.titles?.en
+    ].map(value => normalizeAniTitle(playerText(value, ''))).filter(Boolean);
+    return titles.some(title =>
+        title.includes('монолог фармацевта 3') ||
+        title.includes('kusuriya no hitorigoto 3rd season') ||
+        title.includes('kusuriya no hitorigoto 3nd season')
+    );
+}
+
+function openAniStarPlayer() {
+    if (!oaIsAniStarTestAnime(currentAnimeForPlayer)) {
+        showToast('Для этого аниме AniStar пока не настроен');
+        return;
+    }
+    // AniStar does not permit its page to render in a third-party iframe.
+    // Open the official page directly from the user's click instead.
+    const opened = window.open(OANISTAR_TEST_ANIME_URL, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+        showToast('Браузер заблокировал новое окно. Разреши всплывающие окна для OnikaAnime.');
+    }
+}
+
 function renderPlayerSelection() {
     const container = document.getElementById('player-list');
     if (!container) return;
@@ -3526,6 +3556,21 @@ function renderPlayerSelection() {
         empty.className = 'oa-al-empty';
         empty.textContent = 'Для этого аниме не найдены доступные озвучки.';
         container.appendChild(empty);
+    }
+
+    if (oaIsAniStarTestAnime(currentAnimeForPlayer)) {
+        const aniStar = document.createElement('section');
+        aniStar.className = 'oa-al-alternative';
+        aniStar.style.cssText = 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Дополнительная озвучка';
+        heading.style.cssText = 'margin:0 0 7px;font-size:16px;font-weight:700';
+        const note = document.createElement('p');
+        note.textContent = 'AniStar · встроенная страница источника. Прогресс OnikaAnime для этого режима не синхронизируется.';
+        note.style.cssText = 'margin:0 0 12px;font-size:12px;line-height:1.45;opacity:.72';
+        aniStar.append(heading, note);
+        aniStar.append(oaFlowCard('A', 'AniStar', 'Открыть плеер на сайте AniStar', openAniStarPlayer));
+        container.appendChild(aniStar);
     }
 
     const alternative = document.createElement('section');
