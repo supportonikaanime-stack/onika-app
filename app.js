@@ -2792,7 +2792,8 @@ async function getAnimeEnglishTitle(anime) {
 let currentAnimeForPlayer = null, selectedVoice = 'AniLiberty', selectedPlayer = 'HLS.js';
 let selectedPlayerId = 'hls';
 let currentAniLibertyReleases = [], currentAniLibertyEpisodes = [], currentAniLibertyRelease = null;
-let currentAnimeVostReleases = [];
+let currentAnimeVostReleases = []; currentDreamersCastReleases = [];
+let currentDreamersCastReleases = [];
 let oaCurrentReleaseLoader = loadAniLibertyRelease;
 let oaSelectedVoiceLabel = 'AniLibria';
 let isAniLibertySearchLoading = false;
@@ -3018,7 +3019,8 @@ function oaFlowCard(icon, heading, detail, action, disabled = false) {
 }
 const OA_VOICE_PROVIDERS = [
     {label:'AniLibria', releases:() => currentAniLibertyReleases, open:loadAniLibertyRelease, icon:'♫'},
-    {label:'AnimeVost', releases:() => currentAnimeVostReleases, open:loadAnimeVostRelease, icon:'▶'}
+    {label:'AnimeVost', releases:() => currentAnimeVostReleases, open:loadAnimeVostRelease, icon:'▶'},
+    {label:'DreamersCast', releases:() => currentDreamersCastReleases, open:loadDreamersCastRelease, icon:'✦'}
 ];
 function renderVoiceSelection() {
     const container = document.getElementById('voice-list');
@@ -3030,7 +3032,7 @@ function renderVoiceSelection() {
             const seasons = getAniLibertyReleaseSeasonNumbers(release);
             const mismatch = Boolean(provider.label === 'AniLibria' && season && seasons.length && !seasons.includes(season));
             const isMovie = ['movie', 'film'].includes(String(currentAnimeForPlayer?.kind || currentAnimeForPlayer?.type || '').toLowerCase());
-            const count = provider.label === 'AnimeVost' ? (Number(release.episodes_count) || null) : getAniLibertyReleaseEpisodeCount(release);
+            const count = ['AnimeVost','DreamersCast'].includes(provider.label) ? (Number(release.episodes_count) || Number(release.currentSeries) || null) : getAniLibertyReleaseEpisodeCount(release);
             const variant = provider.label === 'AniLibria' && releases.length > 1
                 ? getAniLibertyReleaseTitle(release)
                 : '';
@@ -3450,6 +3452,15 @@ async function startWatching(anime) {
             isAnimeVostSearchLoading = false;
             renderPlayerSelection();
             if (document.getElementById('screen-voice')?.classList.contains('active')) renderVoiceSelection();
+        });
+        const dreamersTitles=[englishTitle,russianTitle,anime.title_raw,anime.title,anime.title_japanese].filter(Boolean);
+        void searchDreamersCast(anime,dreamersTitles,AbortSignal.timeout(15000)).then(releases=>{
+            if(request!==oaRecentRequest)return;
+            currentDreamersCastReleases=oaFilterReleasesByContentKind(releases,anime);
+        }).catch(error=>oaDebug('dreamerscast_search_error',{message:String(error?.message||error)})).finally(()=>{
+            if(request!==oaRecentRequest)return;
+            renderPlayerSelection();
+            if(document.getElementById('screen-voice')?.classList.contains('active'))renderVoiceSelection();
         });
         const settledSearches = await Promise.allSettled(attempts.map(async attempt => {
             const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(10000));
@@ -3888,6 +3899,68 @@ async function loadAnimeVostEpisodes(release, signal) {
     const episodes = normalizeAnimeVostPlaylist(payload);
     if (!episodes.length) throw new Error('AnimeVost не вернул доступных видеофайлов для серий');
     return episodes;
+}
+
+async function dreamersCastRequest(path, signal) {
+    const url = new URL(path, 'https://onika-api-edge.support-onikaanime.workers.dev');
+    const response = await oaApiFetch(url, {signal, headers:{Accept:'application/json'}});
+    const text = await response.text();
+    let data; try { data = JSON.parse(text); } catch { throw new Error(`DreamersCast вернул не JSON (HTTP ${response.status}).`); }
+    if (!response.ok) throw new Error(data?.error || `DreamersCast HTTP ${response.status}`);
+    return data;
+}
+async function loadDreamersCastRelease(release) {
+    oaCurrentReleaseLoader = loadDreamersCastRelease;
+    oaSelectedVoiceLabel = 'DreamersCast';
+    const request = ++oaRecentRequest;
+    const syntheticRelease = {id:release.url,alias:'dreamerscast_'+release.url,name:playerText(release.russian || release.original,'DreamersCast'),source:'dreamerscast'};
+    currentAniLibertyRelease = syntheticRelease;
+    currentAniLibertyEpisodes = [];
+    oaEpisodeError = ''; oaEpisodeStatus = 'loading';
+    const context=document.getElementById('oa-release-name'); if(context)context.textContent=syntheticRelease.name;
+    selectedVoice='DreamersCast'; selectedPlayer='OnikaPlayer';
+    switchTab('episodes'); renderEpisodesSelection();
+    try {
+        const payload=await dreamersCastRequest('/api/dreamerscast/episodes?path='+encodeURIComponent(release.url),AbortSignal.timeout(15000));
+        if(request!==oaRecentRequest)return;
+        currentAniLibertyEpisodes=Array.isArray(payload?.episodes)?payload.episodes:[];
+        if(!currentAniLibertyEpisodes.length)throw new Error('DreamersCast не вернул серии с поддерживаемым видеопотоком');
+        oaEpisodeStatus='';
+    } catch(error) {
+        if(request!==oaRecentRequest)return;
+        oaEpisodeError=String(error?.message||'Неизвестная ошибка').slice(0,180);
+        oaEpisodeStatus='error';
+    }
+    renderEpisodesSelection();
+}
+async function searchDreamersCast(anime, titles, signal) {
+    const expected=titles.map(normalizeAniTitle).filter(Boolean);
+    const normalizeBase=value=>normalizeAniTitle(value)
+        .replace(/\\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\\s+season\\b/g,' ')
+        .replace(/\\b\\d{1,2}(?:st|nd|rd|th)?\\s*season\\b/g,' ')
+        .replace(/\\b(?:part|cour)\\s*\\d{1,2}\\b/g,' ')
+        .replace(/\\s+(?:2|3|4|5|6|7|8|9|10)$/,' ')
+        .replace(/\\s+/g,' ').trim();
+    const expectedBases=expected.map(normalizeBase).filter(Boolean);
+    const unique=new Map();
+    const queries=[...new Set(titles.map(v=>String(v||'').trim()).filter(Boolean))].slice(0,5);
+    await Promise.all(queries.map(async query=>{
+        try{
+            const payload=await dreamersCastRequest('/api/dreamerscast/search?query='+encodeURIComponent(query),signal);
+            for(const release of payload.releases||[]){
+                const candidates=[normalizeAniTitle(release.russian),normalizeAniTitle(release.original)].filter(Boolean);
+                const exact=candidates.some(v=>expected.includes(v));
+                const base=candidates.some(v=>expectedBases.includes(normalizeBase(v)));
+                if(!exact&&!base)continue;
+                const season=seasonNumberFromText([release.russian,release.original,release.season].join(' '));
+                const requested= getAnimeSeasonInfo(anime).number;
+                if(requested&&season&&requested!==season)continue;
+                const key=release.url;
+                if(key&&!unique.has(key))unique.set(key,{...release,episodes_count:Number(release.currentSeries)||Number(release.series)||null,source:'dreamerscast'});
+            }
+        }catch(error){oaDebug('dreamerscast_search_error',{query,message:String(error?.message||error)});}
+    }));
+    return [...unique.values()];
 }
 
 async function loadAnimeVostRelease(release) {
