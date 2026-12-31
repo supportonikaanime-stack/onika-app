@@ -2933,6 +2933,17 @@ function ensureAniLibertyPlayerStyles() {
       .oa-al-episode{background:#14141f;border:1px solid rgba(255,255,255,.1);padding:14px;border-radius:12px;color:#fff;display:flex;flex-direction:column;gap:10px}
       .oa-al-streams{display:flex;flex-wrap:wrap;gap:8px}
       .oa-al-streams button{border:0;border-radius:9px;background:#5b5bff;color:#fff;padding:10px 13px;font-weight:700;cursor:pointer}
+      #player-list.oa-yummy-results{padding-bottom:calc(var(--nav-h, 76px) + env(safe-area-inset-bottom) + 28px)}
+      .oa-yummy-heading{margin-bottom:2px}
+      .oa-yummy-episode-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;padding-bottom:calc(var(--nav-h, 76px) + env(safe-area-inset-bottom) + 28px)}
+      .oa-yummy-episode{min-width:0;display:grid;gap:12px;overflow:hidden}
+      .oa-yummy-episode>strong{font-size:20px;line-height:1.3}
+      .oa-yummy-streams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:9px;width:100%;min-width:0}
+      .oa-yummy-streams .oa-yummy-stream-button{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:46px;padding:10px 13px;border:1px solid rgba(139,139,255,.28);border-radius:12px;background:linear-gradient(135deg,#292943,#202033);color:#f1f0ff;font:600 14px/1.35 inherit;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.06);transition:background .18s,border-color .18s}
+      .oa-yummy-streams .oa-yummy-stream-button:active{background:#393968;border-color:#9999ff}
+      .oa-yummy-streams .oa-yummy-stream-button:focus-visible{outline:2px solid #b5b5fd;outline-offset:2px}
+      @media(min-width:600px){.oa-yummy-streams{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+
       .oa-playback-error{position:absolute;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 28px));max-height:calc(100% - 120px);overflow:auto;padding:22px;border:1px solid rgba(123,123,255,.48);border-radius:18px;background:rgba(13,13,25,.96);box-shadow:0 18px 60px rgba(0,0,0,.62),0 0 34px rgba(91,91,255,.18);color:#fff;text-align:center;pointer-events:auto}
       .oa-playback-error h2{margin:0 0 10px;font-size:clamp(18px,4vw,24px)}
       .oa-playback-error p{margin:0;color:#c5c5df;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
@@ -3577,8 +3588,10 @@ async function openYummyAnimeSource() {
             groups.get(number).push({dubbing,iframe});
         }
         if (!groups.size) throw new Error('Для этого тайтла не найдены поддерживаемые серии');
+        ensureAniLibertyPlayerStyles();
+        container.classList.add('oa-yummy-results');
         const heading = document.createElement('div');
-        heading.className = 'oa-al-release';
+        heading.className = 'oa-al-release oa-yummy-heading';
         const title = document.createElement('strong');
         title.textContent = match.title || 'YummyAnime';
         const summary = document.createElement('div');
@@ -3590,7 +3603,7 @@ async function openYummyAnimeSource() {
         const sorted = [...groups.entries()].sort((a,b) => Number(a[0])-Number(b[0]));
         for (const [number, choices] of sorted) {
             const row = document.createElement('section');
-            row.className = 'oa-al-release';
+            row.className = 'oa-al-release oa-yummy-episode';
             const episodeTitle = document.createElement('strong');
             episodeTitle.textContent = `Серия ${number}`;
             const buttons = document.createElement('div');
@@ -3598,6 +3611,7 @@ async function openYummyAnimeSource() {
             for (const choice of choices) {
                 const button = document.createElement('button');
                 button.type = 'button';
+                button.className = 'oa-yummy-stream-button';
                 button.textContent = choice.dubbing;
                 button.addEventListener('click', () => oaOpenYummyIframe(choice.iframe, number, choice.dubbing));
                 buttons.appendChild(button);
