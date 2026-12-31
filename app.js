@@ -3228,13 +3228,15 @@ function isRelevantAniLibertyRelease(release, anime) {
     const comparable = [];
     if (expectedShiki && actual.shikimori) comparable.push(actual.shikimori === expectedShiki);
     if (expectedMal && actual.mal) comparable.push(actual.mal === expectedMal);
-    // A supplied external ID is authoritative; a different anime ID must not pass by title.
-    if (comparable.length) return comparable.every(Boolean) && oaReleaseYearMatches(release, anime);
     const expectedTitles = [anime?.title_english, anime?.title_ru, anime?.title_raw, anime?.title]
         .map(value => normalizeAniTitle(value)).filter(Boolean);
-    if (!expectedTitles.length) return false;
-    return oaReleaseYearMatches(release, anime)
-        && releaseTitleCandidates(release).some(title => expectedTitles.includes(normalizeAniTitle(title)));
+    if (!expectedTitles.length || !oaReleaseYearMatches(release, anime)) return false;
+    const titleMatch = releaseTitleCandidates(release)
+        .some(title => expectedTitles.includes(normalizeAniTitle(title)));
+    // Exact provider IDs are the strongest match. If a provider links a sequel to a
+    // franchise-level Shikimori ID, allow only an exact title match as a safe fallback.
+    if (comparable.length && comparable.every(Boolean)) return true;
+    return titleMatch;
 }
 
 function getAniLibertyReleaseEpisodeCount(release) {
@@ -3474,9 +3476,10 @@ async function startWatching(anime) {
             }
         });
         const allSearchCandidates = [...unique.values()];
-        currentAniLibertyReleases = oaFilterReleasesByContentKind(
-            allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary)),
-            anime
+        const relevantReleases = allSearchCandidates.filter(release => isRelevantAniLibertyRelease(release, animeSummary));
+        currentAniLibertyReleases = filterExactTitleReleasesForSeason(
+            oaFilterReleasesByContentKind(relevantReleases, anime),
+            seasonInfo.number
         );
         // AnimeVost resolves independently. Do not erase its results when AniLiberty finishes later.
         if (request !== oaRecentRequest) return;
