@@ -2822,42 +2822,29 @@ function playerText(value, fallback = '') {
 }
 
 async function aniLibertyRequest(path, signal) {
-    const sourceUrl = new URL(path, ANILIBERTY_API_BASE);
-    let backendUrl;
-
+    const sourceUrl = new URL(path, 'https://anilibria.top/api/v1');
+    const edgeBase = 'https://onika-api-edge.support-onikaanime.workers.dev';
+    let edgeUrl;
     if (sourceUrl.pathname === '/app/search/releases') {
         const query = sourceUrl.searchParams.get('query');
-        if (!query || query.length > 256) {
-            throw new Error('Некорректный поисковый запрос AniLiberty.');
-        }
-        backendUrl = new URL('/api/aniliberty/search', BACKEND_URL);
-        backendUrl.searchParams.set('query', query);
+        if (!query || query.length > 256) throw new Error('Некорректный поисковый запрос AniLiberty.');
+        edgeUrl = new URL('/api/aniliberty/search', edgeBase);
+        edgeUrl.searchParams.set('query', query);
     } else {
-        const match = sourceUrl.pathname.match(
-            /^\/anime\/releases\/([a-zA-Z0-9_-]{1,128})$/
-        );
-        if (!match) {
-            throw new Error('Неподдерживаемый запрос AniLiberty.');
-        }
-        backendUrl = new URL(
-            '/api/aniliberty/release/' + encodeURIComponent(match[1]),
-            BACKEND_URL
-        );
+        const match = sourceUrl.pathname.match(/^\/anime\/releases\/([a-zA-Z0-9_-]{1,128})$/);
+        if (!match) throw new Error('Неподдерживаемый запрос AniLiberty.');
+        edgeUrl = new URL('/api/aniliberty/release/' + encodeURIComponent(match[1]), edgeBase);
     }
-
-    const response = await oaApiFetch(backendUrl, {
-        signal,
-        headers: { Accept: 'application/json' }
-    });
+    const response = await oaApiFetch(edgeUrl, {signal, headers:{Accept:'application/json'}});
     const text = await response.text();
     let data;
-    try {
-        data = JSON.parse(text);
-    } catch {
-        throw new Error(`Сервер вернул не JSON (HTTP ${response.status}).`);
-    }
+    try { data = JSON.parse(text); }
+    catch { throw new Error(`AniLiberty вернул не JSON (HTTP ${response.status}).`); }
     if (!response.ok) {
-        throw new Error(`AniLiberty через сервер: HTTP ${response.status}`);
+        const code = data?.error || `HTTP ${response.status}`;
+        throw new Error(code === 'aniliberty_unavailable' ? 'AniLiberty временно недоступен через резервные API.'
+            : code === 'release_not_found' ? 'Релиз AniLiberty не найден.'
+            : `AniLiberty: ${code}`);
     }
     return data;
 }
@@ -3362,13 +3349,27 @@ async function startWatching(anime) {
         currentAniLibertySearchDiagnostics = { anime: animeSummary, animeRaw: animeRaw.slice(0,16000), seasonNumber: seasonInfo.number, attempts: [] };
 
         const attempts = [];
-        const englishSlug = makeAniLibertySearchTitle(englishTitle);
-        if (englishTitle && englishSlug) {
-            attempts.push({ label: 'английское название из карточки Shikimori (slug)', query: englishSlug });
-            if (year) attempts.push({ label: 'английское название + год', query: `${englishSlug}-${year}` });
+        const searchTitles = [
+            {label:'английское название',value:englishTitle},
+            {label:'русское название',value:russianTitle},
+            {label:'оригинальное название',value:playerText(anime.title_raw || anime.title_japanese || anime.japanese_title || '', '').trim()},
+            {label:'основное название',value:playerText(anime.title || '', '').trim()}
+        ];
+        const seenQueries = new Set();
+        for (const item of searchTitles) {
+            const query = item.value.trim();
+            if (query && !seenQueries.has(normalizeAniTitle(query))) {
+                seenQueries.add(normalizeAniTitle(query));
+                attempts.push({label:item.label,query});
+                const slug = makeAniLibertySearchTitle(query);
+                if (slug && slug !== query && !seenQueries.has(normalizeAniTitle(slug))) {
+                    seenQueries.add(normalizeAniTitle(slug));
+                    attempts.push({label:item.label+' (slug)',query:slug});
+                }
+            }
         }
-        if (russianTitle) attempts.push({ label: 'русское название из карточки Shikimori', query: russianTitle });
-        if (!attempts.length) throw new Error('В карточке аниме нет английского и русского названия для поиска.');
+        if (year && englishTitle) attempts.push({label:'английское название + год',query:`${englishTitle} ${year}`});
+        if (!attempts.length) throw new Error('В карточке аниме нет названий для поиска.');
 
         // AnimeVost has a separate catalog. Keep only exact title matches to avoid offering another season or anime.
         // AnimeVost search runs independently with one best title, so a slow upstream
@@ -3382,7 +3383,7 @@ async function startWatching(anime) {
                 animeSummary.title,
                 year && englishTitle ? `${englishTitle} ${year}` : '',
                 year && russianTitle ? `${russianTitle} ${year}` : ''
-            ].map(x => String(x || '').trim()).filter(Boolean))].slice(0, 4);
+            ].map(x => String(x || '').trim()).filter(Boolean))].slice(0, 6);
             if (!queries.length || !animeVostTitles.length) return [];
             const found = new Map();
             const normalizeAnimeVostNames = value => String(value || '').split(/[\\/|]/)
@@ -3441,7 +3442,7 @@ async function startWatching(anime) {
             if (document.getElementById('screen-voice')?.classList.contains('active')) renderVoiceSelection();
         });
         const settledSearches = await Promise.allSettled(attempts.map(async attempt => {
-            const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(4000));
+            const data = await aniLibertyRequest('/app/search/releases?query=' + encodeURIComponent(attempt.query), AbortSignal.timeout(10000));
             return {attempt, data};
         }));
         if (request !== oaRecentRequest) return;
