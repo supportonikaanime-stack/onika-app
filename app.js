@@ -3097,6 +3097,12 @@ function getAnimeSeasonInfo(anime) {
         const number = seasonNumberFromText(title);
         if (number) return { number, title };
     }
+    // Shikimori sometimes appends the sequel number without the word "season":
+    // e.g. "Монолог фармацевта 3". Do not default such entries to season 1.
+    for (const title of titles) {
+        const suffix = title.match(/(?:^|\\s)([2-9]|10)\\s*$/);
+        if (suffix) return { number: Number(suffix[1]), title };
+    }
     return { number: null, title: '' };
 }
 
