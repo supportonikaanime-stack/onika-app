@@ -3536,63 +3536,48 @@ function oaAnimeLibMatches(item, anime) {
 
 async function oaAnimeLibRequest(path, signal) {
     const url = new URL(`${OA_ANIMELIB_PROXY}${path}`);
-    if (url.protocol !== 'https:' || url.hostname !== 'animelib-api.vercel.app') {
-        throw new TypeError('Недопустимый адрес AnimeLib API');
+    if (url.protocol !== 'https:' || url.hostname !== 'animelib-api.vercel.app') throw new TypeError('Недопустимый адрес AnimeLib API');
+    const response = await fetch(url, {headers:{Accept:'application/json'},signal:signal || AbortSignal.timeout(15000),mode:'cors',credentials:'omit'});
+    const body = await response.text();
+    if (!response.ok) {
+        let detail = '';
+        try { const parsed = JSON.parse(body); detail = String(parsed?.error || parsed?.details || '').slice(0,180); } catch (_) {}
+        throw new Error(`AnimeLib HTTP ${response.status}${detail ? ` · ${detail}` : ''}`);
     }
-    const response = await fetch(url, {
-        headers:{Accept:'application/json'},
-        signal: signal || AbortSignal.timeout(15000),
-        mode:'cors',
-        credentials:'omit'
-    });
-    if (!response.ok) throw new Error(`AnimeLib HTTP ${response.status}`);
-    const type = response.headers.get('content-type') || '';
-    if (!type.includes('json')) throw new Error('AnimeLib вернул не JSON');
-    return response.json();
+    try { return JSON.parse(body); } catch (_) { throw new Error('AnimeLib вернул некорректный JSON'); }
 }
 
+async function oaAnimeLibEpisodesByShiki(shikiId, signal) {
+    const url = new URL('https://api.lib.social/api/episodes');
+    url.searchParams.set('shiki_id', String(shikiId));
+    const response = await fetch(url, {headers:{Accept:'application/json'},signal:signal || AbortSignal.timeout(15000),mode:'cors',credentials:'omit'});
+    if (!response.ok) throw new Error(`AnimeLib episodes HTTP ${response.status}`);
+    const payload = await response.json();
+    if (!Array.isArray(payload?.data)) throw new Error('AnimeLib вернул неожиданный список серий');
+    return payload.data;
+}
 async function openAnimeLibSource() {
     const container = document.getElementById('player-list');
     const anime = currentAnimeForPlayer;
     const shikiId = getAnimeShikimoriId(anime);
-    if (!container || !anime || !shikiId) {
-        showToast('Не удалось определить Shikimori ID для AnimeLib');
-        return;
-    }
+    if (!container || !anime || !shikiId) { showToast('Не удалось определить Shikimori ID для AnimeLib'); return; }
     const request = ++oaRecentRequest;
     container.replaceChildren();
     const loading = document.createElement('div');
     loading.className = 'oa-al-loading';
-    loading.textContent = 'Ищем аниме и серии в AnimeLib…';
+    loading.textContent = 'Загружаем список серий AnimeLib…';
     container.appendChild(loading);
     try {
-        const queries = [...new Set([
-            anime?.title_ru || anime?.russian,
-            anime?.title_english || anime?.english_title,
-            anime?.title
-        ].map(value => String(value || '').trim()).filter(Boolean))].slice(0, 3);
-        let match = null;
-        for (const query of queries) {
-            const payload = await oaAnimeLibRequest(`/anime?q=${encodeURIComponent(query)}&limit=20`);
-            const items = oaAnimeLibItems(payload);
-            match = items.find(item => oaAnimeLibMatches(item, anime));
-            if (match) break;
-        }
+        const episodes = await oaAnimeLibEpisodesByShiki(shikiId);
         if (request !== oaRecentRequest) return;
-        if (!match?.id) throw new Error('Точное совпадение в каталоге AnimeLib не найдено');
-        const episodesPayload = await oaAnimeLibRequest(`/episodes?anime_id=${encodeURIComponent(match.id)}&limit=100`);
-        if (request !== oaRecentRequest) return;
-        const episodes = oaAnimeLibItems(episodesPayload);
-        if (!episodes.length) throw new Error('AnimeLib не вернул список серий');
         const seasonNumber = getAnimeSeasonInfo(anime).number;
-        const seasonEpisodes = seasonNumber
-            ? episodes.filter(ep => Number(ep?.season || ep?.season_number || 1) === seasonNumber)
-            : episodes;
+        const seasonEpisodes = seasonNumber ? episodes.filter(ep => Number(ep?.season || ep?.season_number || 1) === seasonNumber) : episodes;
         const shownEpisodes = seasonEpisodes.length ? seasonEpisodes : episodes;
+        if (!shownEpisodes.length) throw new Error('AnimeLib не вернул серии для этого Shikimori ID');
         const heading = document.createElement('div');
         heading.className = 'oa-al-release';
         const title = document.createElement('strong');
-        title.textContent = match?.name?.rus || match?.name?.eng || match?.title || 'AnimeLib';
+        title.textContent = playerText(anime?.title_ru || anime?.russian || anime?.title || 'AnimeLib', 'AnimeLib');
         const summary = document.createElement('div');
         summary.className = 'oa-al-muted';
         summary.textContent = `Найдено серий: ${shownEpisodes.length}${seasonNumber ? ` · сезон ${seasonNumber}` : ''}`;
@@ -3618,7 +3603,7 @@ async function openAnimeLibSource() {
         if (request !== oaRecentRequest) return;
         const message = document.createElement('div');
         message.className = 'oa-al-empty';
-        message.textContent = `AnimeLib: ${error?.message || 'не удалось загрузить каталог'}.`;
+        message.textContent = `AnimeLib: ${error?.message || 'не удалось загрузить список серий'}.`;
         const retry = oaFlowCard('↻','Повторить поиск','Повторить запрос к AnimeLib',openAnimeLibSource);
         container.replaceChildren(message,retry);
         oaDebug('animelib_error',{message:String(error?.message || error)});
