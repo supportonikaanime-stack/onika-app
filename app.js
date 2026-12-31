@@ -2802,7 +2802,7 @@ let oaRecentRequest = 0;
 let oaResumeRequestController = null;
 let oaWatchBackTab = 'episodes';
 let oaHomeVisit = 0;
-const ANILIBERTY_API_BASE = 'https://aniliberty.top/api/v1';
+const ANILIBERTY_API_BASE = 'https://anilibria.top/api/v1';
 const VOICES = [{ id: 'anilibria', name: 'AniLiberty', icon: '🎙️' }];
 const PLAYERS = [{ id: 'hls', name: 'Встроенный HLS-плеер', icon: '▶️' }];
 
