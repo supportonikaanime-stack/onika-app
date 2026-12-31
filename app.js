@@ -3398,6 +3398,7 @@ async function startWatching(anime) {
                 .replace(/\b(?:part|cour)\s*\d{1,2}\b/g, ' ')
                 .replace(/\b(?:первый|второй|третий|четвертый|четвёртый|пятый)\s+сезон\b/g, ' ')
                 .replace(/\b\d{1,2}\s*сезон\b/g, ' ')
+                .replace(/\s+(?:2|3|4|5|6|7|8|9|10)$/, ' ')
                 .replace(/\s+/g, ' ').trim();
             const matchesAnimeVostTitle = title => {
                 const candidates = normalizeAnimeVostNames(title);
