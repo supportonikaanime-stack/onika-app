@@ -3142,6 +3142,31 @@ function getAnimeReleaseYear(anime) {
     return null;
 }
 
+function getReleaseYear(release) {
+    const direct = [
+        release?.year, release?.release_year, release?.releaseYear,
+        release?.aired_on, release?.start_date, release?.premiered,
+        release?.aired?.from, release?.published?.from
+    ];
+    for (const value of direct) {
+        const match = String(value ?? '').match(/\\b(?:19|20)\\d{2}\\b/);
+        if (match) return Number(match[0]);
+    }
+    // Some catalog APIs put the year into the release title rather than a dedicated field.
+    for (const title of releaseTitleCandidates(release)) {
+        const match = title.match(/\\b(?:19|20)\\d{2}\\b/);
+        if (match) return Number(match[0]);
+    }
+    return null;
+}
+
+function oaReleaseYearMatches(release, anime) {
+    const expectedYear = getAnimeReleaseYear(anime);
+    const actualYear = getReleaseYear(release);
+    // Missing year metadata is not a mismatch. Reject only a known, conflicting year.
+    return !expectedYear || !actualYear || expectedYear === actualYear;
+}
+
 function makeAniLibertySearchTitle(title) {
     // AniLiberty search works well with a title slug; keep all title words, do not fuzzy-match.
     return normalizeAniTitle(title).replace(/\s+/g, '-');
@@ -3176,11 +3201,12 @@ function isRelevantAniLibertyRelease(release, anime) {
     if (expectedShiki && actual.shikimori) comparable.push(actual.shikimori === expectedShiki);
     if (expectedMal && actual.mal) comparable.push(actual.mal === expectedMal);
     // A supplied external ID is authoritative; a different anime ID must not pass by title.
-    if (comparable.length) return comparable.every(Boolean);
+    if (comparable.length) return comparable.every(Boolean) && oaReleaseYearMatches(release, anime);
     const expectedTitles = [anime?.title_english, anime?.title_ru, anime?.title_raw, anime?.title]
         .map(value => normalizeAniTitle(value)).filter(Boolean);
     if (!expectedTitles.length) return false;
-    return releaseTitleCandidates(release).some(title => expectedTitles.includes(normalizeAniTitle(title)));
+    return oaReleaseYearMatches(release, anime)
+        && releaseTitleCandidates(release).some(title => expectedTitles.includes(normalizeAniTitle(title)));
 }
 
 function getAniLibertyReleaseEpisodeCount(release) {
@@ -3309,7 +3335,13 @@ async function startWatching(anime) {
         const animeVostSearch = (async () => {
             const animeVostTitles = [animeSummary.title_ru, animeSummary.title_english, animeSummary.title, animeSummary.title_raw]
                 .map(normalizeAniTitle).filter(Boolean);
-            const queries = [...new Set([russianTitle, englishTitle, animeSummary.title].map(x => String(x || '').trim()).filter(Boolean))].slice(0, 2);
+            const queries = [...new Set([
+                russianTitle,
+                englishTitle,
+                animeSummary.title,
+                year && englishTitle ? `${englishTitle} ${year}` : '',
+                year && russianTitle ? `${russianTitle} ${year}` : ''
+            ].map(x => String(x || '').trim()).filter(Boolean))].slice(0, 4);
             if (!queries.length || !animeVostTitles.length) return [];
             const found = new Map();
             const normalizeAnimeVostNames = value => String(value || '').split(/[\\/|]/)
@@ -3347,7 +3379,9 @@ async function startWatching(anime) {
                     if (releaseSeason !== requestedSeason) continue;
                     const episodeRange = title.match(/\[(?:\d+\s*[-–]\s*)?(\d+)\s+из\s+(\d+)\]/i);
                     const episodesCount = episodeRange ? Number(episodeRange[2]) : null;
-                    if (!found.has(id)) found.set(id, {...item, id, name:title, title, episodes_count:episodesCount, year:item.year ?? null, source:'animevost'});
+                    const release = {...item, id, name:title, title, episodes_count:episodesCount, year:item.year ?? null, source:'animevost'};
+                    if (!oaReleaseYearMatches(release, animeSummary)) continue;
+                    if (!found.has(id)) found.set(id, release);
                 }
             });
             return [...found.values()];
