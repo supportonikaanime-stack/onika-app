@@ -3134,8 +3134,15 @@ function filterAniLibertyReleasesForSeason(releases, seasonNumber) {
 }
 
 function normalizeAniTitle(value) {
+    const ordinals = {
+        first:1, second:2, third:3, fourth:4, fifth:5,
+        first_ru:1, second_ru:2, third_ru:3, fourth_ru:4, fifth_ru:5
+    };
     return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
         .replace(/ё/g, 'е').replace(/[’'`]/g, '')
+        .replace(/\b(first|second|third|fourth|fifth)\s+season\b/g, (_, word) => `${ordinals[word]} season`)
+        .replace(/\b(первый|первая|второй|вторая|третий|третья|четвертый|четвертая|пятый|пятая)\s+сезон\b/g,
+            (_, word) => `${({первый:1,первая:1,второй:2,вторая:2,третий:3,третья:3,четвертый:4,четвертая:4,пятый:5,пятая:5})[word]} сезон`)
         .replace(/\b(?:19|20)\d{2}\b/g, ' ')
         .replace(/[^a-zа-яё0-9]+/gi, ' ').replace(/\s+/g, ' ').trim();
 }
