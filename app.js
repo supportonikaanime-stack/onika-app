@@ -3561,7 +3561,10 @@ function oaYummyIframeUrl(raw) {
     } catch (_) { return ''; }
 }
 
+let oaYummyEpisodesActive = false;
+
 async function openYummyAnimeSource() {
+    oaYummyEpisodesActive = false;
     const container = document.getElementById('player-list');
     const anime = currentAnimeForPlayer;
     const shikiId = getAnimeShikimoriId(anime);
@@ -3648,10 +3651,12 @@ async function openYummyAnimeSource() {
                 screenBack.textContent = '← Все озвучки';
                 screenBack.onclick = event => {
                     event.preventDefault();
+                    oaYummyEpisodesActive = false;
                     switchTab('players');
                     renderVoices();
                 };
             }
+            oaYummyEpisodesActive = true;
             episodesScreen.replaceChildren();
             const count = document.createElement('p');
             count.className = 'oa-al-muted oa-yummy-native-count';
@@ -3842,6 +3847,7 @@ async function loadAnimeVostRelease(release) {
 }
 
 function renderEpisodesSelection() {
+    if (oaYummyEpisodesActive) return;
     const vt = document.getElementById('selected-voice-text'); if (vt) vt.textContent = oaSelectedVoiceLabel;
     const pt = document.getElementById('selected-player-text'); if (pt) pt.textContent = 'OnikaPlayer';
     const c = document.getElementById('episodes-list');
