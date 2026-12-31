@@ -3455,7 +3455,13 @@ async function startWatching(anime) {
             renderPlayerSelection();
             if (document.getElementById('screen-voice')?.classList.contains('active')) renderVoiceSelection();
         });
-        const dreamersTitles=[englishTitle,russianTitle,anime.title_raw,anime.title,anime.title_japanese].filter(Boolean);
+        const dreamersTitles=[
+            englishTitle,russianTitle,anime.title_raw,anime.title,anime.title_japanese,
+            anime.titles?.english,anime.titles?.en,anime.titles?.russian,anime.titles?.ru,
+            anime.titles?.japanese,anime.titles?.ja,anime.japanese_title,anime.english_title,
+            ...(Array.isArray(anime.english) ? anime.english : []),
+            ...(Array.isArray(anime.synonyms) ? anime.synonyms : [])
+        ].flat().filter(value=>typeof value==='string'&&value.trim());
         void searchDreamersCast(anime,dreamersTitles,AbortSignal.timeout(15000)).then(releases=>{
             if(request!==oaRecentRequest)return;
             currentDreamersCastReleases=oaFilterReleasesByContentKind(releases,anime);
@@ -3937,41 +3943,56 @@ async function loadDreamersCastRelease(release) {
     renderEpisodesSelection();
 }
 async function searchDreamersCast(anime, titles, signal) {
-    const expected=titles.map(normalizeAniTitle).filter(Boolean);
     const normalizeBase=value=>normalizeAniTitle(value)
         .replace(/\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\b/g,' ')
         .replace(/\b\d{1,2}(?:st|nd|rd|th)?\s*season\b/g,' ')
         .replace(/\b(?:part|cour)\s*\d{1,2}\b/g,' ')
         .replace(/\s+(?:2|3|4|5|6|7|8|9|10)$/,' ')
         .replace(/\s+/g,' ').trim();
+    const expected=[...new Set(titles.map(normalizeAniTitle).filter(Boolean))];
     const expectedBases=expected.map(normalizeBase).filter(Boolean);
+    const queries=[...new Set(titles.map(v=>String(v||'').trim()).filter(Boolean))].slice(0,8);
     const unique=new Map();
-    const queries=[...new Set(titles.map(v=>String(v||'').trim()).filter(Boolean))].slice(0,5);
-    // DreamersCast's own client searches sequentially. Avoid parallel bursts that can
-    // trigger Cloudflare throttling and stop the remaining title aliases from being checked.
-    for (const query of queries) {
-        if (signal?.aborted) throw signal.reason || new DOMException('Aborted','AbortError');
-        try {
+    const scoreTitle=value=>{
+        const candidate=normalizeAniTitle(value);
+        if(!candidate)return 0;
+        let score=0;
+        for(const name of expected){
+            if(candidate===name)score=Math.max(score,3);
+            else if(candidate.startsWith(name)||name.startsWith(candidate))score=Math.max(score,2);
+            else if(candidate.includes(name)||name.includes(candidate))score=Math.max(score,1);
+        }
+        const base=normalizeBase(candidate);
+        if(expectedBases.includes(base))score=Math.max(score,2);
+        return score;
+    };
+    // Match DreamersCast's own client behaviour: search title aliases one at a time
+    // and accept ranked partial title matches, not only identical normalized strings.
+    for(const query of queries){
+        if(signal?.aborted)throw signal.reason||new DOMException('Aborted','AbortError');
+        try{
             const payload=await dreamersCastRequest('/api/dreamerscast/search?query='+encodeURIComponent(query),signal);
-            for(const release of payload.releases||[]){
-                const candidates=[normalizeAniTitle(release.russian),normalizeAniTitle(release.original)].filter(Boolean);
-                const exact=candidates.some(v=>expected.includes(v));
-                const base=candidates.some(v=>expectedBases.includes(normalizeBase(v)));
-                if(!exact&&!base)continue;
+            const ranked=(payload.releases||[]).map(release=>({
+                release,
+                score:Math.max(scoreTitle(release.russian),scoreTitle(release.original))
+            })).filter(item=>item.score>0).sort((x,y)=>y.score-x.score);
+            for(const item of ranked){
+                const release=item.release;
                 const season=seasonNumberFromText([release.russian,release.original,release.season].join(' '));
                 const requested=getAnimeSeasonInfo(anime).number;
                 if(requested&&season&&requested!==season)continue;
-                const key=release.url;
-                if(key&&!unique.has(key))unique.set(key,{...release,episodes_count:Number(release.currentSeries)||Number(release.series)||null,source:'dreamerscast'});
+                if(release.url&&!unique.has(release.url)){
+                    unique.set(release.url,{...release,episodes_count:Number(release.currentSeries)||Number(release.series)||null,source:'dreamerscast',_matchScore:item.score});
+                }
             }
-        } catch(error) {
+            if([...unique.values()].some(release=>release._matchScore>=2))break;
+        }catch(error){
             oaDebug('dreamerscast_search_error',{query,message:String(error?.message||error)});
         }
-        // Exact matches are enough; don't keep querying aliases unnecessarily.
-        if (unique.size) break;
     }
-    oaDebug('dreamerscast_search_complete',{queries:queries.length,matches:unique.size,animeId:anime?.id||null});
-    return [...unique.values()];
+    const result=[...unique.values()].sort((x,y)=>y._matchScore-x._matchScore);
+    oaDebug('dreamerscast_search_complete',{queries:queries.length,matches:result.length,animeId:anime?.id||null,titles:expected.slice(0,8)});
+    return result;
 }
 
 async function loadAnimeVostRelease(release) {
