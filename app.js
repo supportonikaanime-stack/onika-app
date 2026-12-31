@@ -3149,12 +3149,12 @@ function getReleaseYear(release) {
         release?.aired?.from, release?.published?.from
     ];
     for (const value of direct) {
-        const match = String(value ?? '').match(/\\b(?:19|20)\\d{2}\\b/);
+        const match = String(value ?? '').match(/\b(?:19|20)\d{2}\b/);
         if (match) return Number(match[0]);
     }
     // Some catalog APIs put the year into the release title rather than a dedicated field.
     for (const title of releaseTitleCandidates(release)) {
-        const match = title.match(/\\b(?:19|20)\\d{2}\\b/);
+        const match = title.match(/\b(?:19|20)\d{2}\b/);
         if (match) return Number(match[0]);
     }
     return null;
