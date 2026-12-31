@@ -3530,39 +3530,12 @@ function openAniStarPlayer() {
         showToast('Для этого аниме AniStar пока не настроен');
         return;
     }
-    const stage = document.getElementById('watch-player-container');
-    if (!stage) return;
-    ++oaRecentRequest;
-    oaPlayerOpenRequest++;
-    disposeAniLibertyPlayer({keepFullscreen:true});
-    oaWatchBackTab = 'player';
-    switchTab('watch');
-
-    const frame = document.createElement('iframe');
-    frame.title = 'AniStar · Монолог фармацевта 3 сезон';
-    frame.src = OANISTAR_TEST_ANIME_URL;
-    frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.style.cssText = 'display:block;width:100%;height:100%;min-height:70dvh;border:0;background:#000';
-    const fallback = document.createElement('a');
-    fallback.href = OANISTAR_TEST_ANIME_URL;
-    fallback.target = '_blank';
-    fallback.rel = 'noopener noreferrer';
-    fallback.textContent = 'Если AniStar не отображается, открыть источник отдельно';
-    fallback.style.cssText = 'position:absolute;z-index:5;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:block;padding:12px 16px;border-radius:12px;background:#24243a;color:#fff;text-align:center;text-decoration:none;font:600 13px/1.3 system-ui,sans-serif';
-    stage.style.position = 'relative';
-    stage.replaceChildren(frame, fallback);
-    stage.setAttribute('aria-label', 'Встроенный плеер AniStar');
-    oaActivePlayer = {
-        destroy() {
-            frame.src = 'about:blank';
-            frame.remove();
-            fallback.remove();
-            stage.style.position = '';
-            stage.removeAttribute('aria-label');
-        }
-    };
+    // AniStar does not permit its page to render in a third-party iframe.
+    // Open the official page directly from the user's click instead.
+    const opened = window.open(OANISTAR_TEST_ANIME_URL, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+        showToast('Браузер заблокировал новое окно. Разреши всплывающие окна для OnikaAnime.');
+    }
 }
 
 function renderPlayerSelection() {
@@ -3596,7 +3569,7 @@ function renderPlayerSelection() {
         note.textContent = 'AniStar · встроенная страница источника. Прогресс OnikaAnime для этого режима не синхронизируется.';
         note.style.cssText = 'margin:0 0 12px;font-size:12px;line-height:1.45;opacity:.72';
         aniStar.append(heading, note);
-        aniStar.append(oaFlowCard('A', 'AniStar', 'Открыть встроенный плеер источника', openAniStarPlayer));
+        aniStar.append(oaFlowCard('A', 'AniStar', 'Открыть плеер на сайте AniStar', openAniStarPlayer));
         container.appendChild(aniStar);
     }
 
