@@ -2798,6 +2798,7 @@ let oaCurrentReleaseLoader = loadAniLibertyRelease;
 let oaSelectedVoiceLabel = 'AniLibria';
 let isAniLibertySearchLoading = false;
 let isAnimeVostSearchLoading = false;
+let isDreamersCastSearchLoading = false;
 let currentAniLibertySearchDiagnostics = { anime: null, seasonNumber: null, attempts: [] };
 let oaRecentRequest = 0;
 let oaResumeRequestController = null;
@@ -3049,7 +3050,7 @@ function renderVoiceSelection() {
         });
     });
     if (cards.length) container.replaceChildren(...cards);
-    else if (isAniLibertySearchLoading || isAnimeVostSearchLoading) container.innerHTML = '<div class="oa-al-loading">Ищем доступные озвучки…</div>';
+    else if (isAniLibertySearchLoading || isAnimeVostSearchLoading || isDreamersCastSearchLoading) container.innerHTML = '<div class="oa-al-loading">Ищем доступные озвучки…</div>';
     else container.innerHTML = '<div class="oa-al-empty">Доступные озвучки не найдены.</div>';
 }
 
@@ -3317,6 +3318,7 @@ async function startWatching(anime) {
     oaCurrentReleaseLoader = loadAniLibertyRelease; oaSelectedVoiceLabel = 'AniLibria';
     isAniLibertySearchLoading = true;
     isAnimeVostSearchLoading = true;
+    isDreamersCastSearchLoading = true;
     selectedVoice = 'AniLiberty';
     const heading = document.getElementById('player-title');
     const list = document.getElementById('player-list');
@@ -3459,6 +3461,7 @@ async function startWatching(anime) {
             currentDreamersCastReleases=oaFilterReleasesByContentKind(releases,anime);
         }).catch(error=>oaDebug('dreamerscast_search_error',{message:String(error?.message||error)})).finally(()=>{
             if(request!==oaRecentRequest)return;
+            isDreamersCastSearchLoading=false;
             renderPlayerSelection();
             if(document.getElementById('screen-voice')?.classList.contains('active'))renderVoiceSelection();
         });
@@ -3798,7 +3801,7 @@ function renderPlayerSelection() {
     container.replaceChildren();
     if (!currentAnimeForPlayer) return;
 
-    if (currentAniLibertyReleases.length || currentAnimeVostReleases.length) {
+    if (currentAniLibertyReleases.length || currentAnimeVostReleases.length || currentDreamersCastReleases.length) {
         container.append(oaFlowCard('▶', 'OnikaPlayer', 'Встроенный плеер', () => switchTab('voice')));
     } else if (isAniLibertySearchLoading || isAnimeVostSearchLoading) {
         const loading = document.createElement('div');
