@@ -3621,16 +3621,26 @@ async function openYummyAnimeSource() {
                     anime?.title_ru, anime?.russian, anime?.title_english, anime?.english_title,
                     anime?.title, anime?.title_raw, getAnimeJapaneseTitle(anime)
                 ].map(normalizeAniTitle).filter(Boolean))];
+                const normalizeBase = value => normalizeAniTitle(value)
+                    .replace(/\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\b/g, ' ')
+                    .replace(/\b\d{1,2}(?:st|nd|rd|th)?\s*season\b/g, ' ')
+                    .replace(/\bseason\s*\d{1,2}\b/g, ' ')
+                    .replace(/\b(?:part|cour)\s*\d{1,2}\b/g, ' ')
+                    .replace(/\s+(?:2|3|4|5|6|7|8|9|10)$/, ' ')
+                    .replace(/\s+/g, ' ').trim();
+                const expectedBases = expectedTitles.map(normalizeBase).filter(Boolean);
                 const expectedYear = getAnimeReleaseYear(anime);
                 const expectedSeason = getAnimeSeasonInfo(anime).number;
                 match = items.find(item => {
-                    const title = normalizeAniTitle(item?.title || item?.name || '');
-                    if (!title || !expectedTitles.includes(title)) return false;
+                    const rawTitle = item?.title || item?.name || '';
+                    const title = normalizeAniTitle(rawTitle);
                     const itemYear = Number(item?.year) || null;
                     if (expectedYear && itemYear && expectedYear !== itemYear) return false;
                     const itemSeason = Number(item?.season) || null;
                     if (expectedSeason && itemSeason && expectedSeason !== itemSeason) return false;
-                    return true;
+                    if (expectedTitles.includes(title)) return true;
+                    return Boolean(expectedSeason && itemSeason === expectedSeason &&
+                        expectedBases.includes(normalizeBase(rawTitle)));
                 }) || null;
             }
             if (match) break;
