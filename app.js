@@ -3947,8 +3947,11 @@ async function searchDreamersCast(anime, titles, signal) {
     const expectedBases=expected.map(normalizeBase).filter(Boolean);
     const unique=new Map();
     const queries=[...new Set(titles.map(v=>String(v||'').trim()).filter(Boolean))].slice(0,5);
-    await Promise.all(queries.map(async query=>{
-        try{
+    // DreamersCast's own client searches sequentially. Avoid parallel bursts that can
+    // trigger Cloudflare throttling and stop the remaining title aliases from being checked.
+    for (const query of queries) {
+        if (signal?.aborted) throw signal.reason || new DOMException('Aborted','AbortError');
+        try {
             const payload=await dreamersCastRequest('/api/dreamerscast/search?query='+encodeURIComponent(query),signal);
             for(const release of payload.releases||[]){
                 const candidates=[normalizeAniTitle(release.russian),normalizeAniTitle(release.original)].filter(Boolean);
@@ -3956,13 +3959,18 @@ async function searchDreamersCast(anime, titles, signal) {
                 const base=candidates.some(v=>expectedBases.includes(normalizeBase(v)));
                 if(!exact&&!base)continue;
                 const season=seasonNumberFromText([release.russian,release.original,release.season].join(' '));
-                const requested= getAnimeSeasonInfo(anime).number;
+                const requested=getAnimeSeasonInfo(anime).number;
                 if(requested&&season&&requested!==season)continue;
                 const key=release.url;
                 if(key&&!unique.has(key))unique.set(key,{...release,episodes_count:Number(release.currentSeries)||Number(release.series)||null,source:'dreamerscast'});
             }
-        }catch(error){oaDebug('dreamerscast_search_error',{query,message:String(error?.message||error)});}
-    }));
+        } catch(error) {
+            oaDebug('dreamerscast_search_error',{query,message:String(error?.message||error)});
+        }
+        // Exact matches are enough; don't keep querying aliases unnecessarily.
+        if (unique.size) break;
+    }
+    oaDebug('dreamerscast_search_complete',{queries:queries.length,matches:unique.size,animeId:anime?.id||null});
     return [...unique.values()];
 }
 
