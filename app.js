@@ -3387,7 +3387,7 @@ async function startWatching(anime) {
                 .replace(/\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\b/gi, ' ')
                 .replace(/\b\d{1,2}(?:st|nd|rd|th)?\s*season\b/gi, ' ')
                 .replace(/\bseason\s*\d{1,2}\b/gi, ' ')
-                .replace(/\b(?:первый|второй|третий|четвертый|четвёртый|пятый|шестой|седьмой|восьмой|девятый|десятый)\s+сезон\b/gi, ' ')
+                .replace(/(?:первый|второй|третий|четвертый|четвёртый|пятый|шестой|седьмой|восьмой|девятый|десятый)\s+сезон/gi, ' ')
                 .replace(/\b\d{1,2}\s*сезон\b/gi, ' ')
                 .replace(/\s+(?:2|3|4|5|6|7|8|9|10)\s*$/i, '')
                 .replace(/[()\[\]]/g, ' ')
