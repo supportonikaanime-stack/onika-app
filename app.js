@@ -8284,7 +8284,7 @@ let heroParallaxAttached = false;
 
 function oaHomeAnimeStatus(anime) {
     const value = anime?.status?.name || anime?.status?.label || anime?.status || '';
-    return String(value).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+    return String(value).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
 }
 
 async function loadHomePage() {
