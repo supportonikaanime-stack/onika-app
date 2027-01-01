@@ -101,13 +101,16 @@ $('unified-run').addEventListener('click',()=>run('unified-run',async()=>{
  const input=$('unified-query').value.trim();
  if(input.length<2)throw new Error('Введи название или ID Shikimori.');
  show('unified-result',status('Определяем аниме через Shikimori…','pending'));
- const resolved=await resolveShikimoriInput(input);
+ let resolved;
+ try{resolved=await resolveShikimoriInput(input);}
+ catch(error){resolved={title:input,id:/^[1-9]\\d{0,14}$/.test(input)?input:null};log('Shikimori недоступен: '+error.message+'; продолжаю поиск по введённому значению.');}
  const title=resolved.title;
  show('unified-result',status('Найдено: '+title+' · Shikimori ID '+resolved.id)+'<p class="muted">Запускаю поисковые источники по единому названию. CVH и Aniboom будут отмечены отдельно, если для них нет автоматического сопоставления.</p>');
  const jobs=[
   ['AniLiberty','anime-title-al','al-run'],
   ['AnimeVost','anime-title-av','av-run'],
   ['DreamersCast','anime-title-dc','dc-run'],
+  ['Kodik','anime-title-kodik','kodik-run'],
   ['YummyAnime','anime-title-yummy','yummy-run']
  ];
  jobs.forEach(([,field])=>$(field).value=title);
