@@ -24,7 +24,7 @@ function resultList(target,items,makeTitle,actionLabel,action){
  const summary=document.createElement('div');summary.textContent='Найдено релизов: '+items.length;root.append(summary);
  items.slice(0,15).forEach(item=>{const row=document.createElement('div');row.className='item';const title=document.createElement('span');title.textContent=makeTitle(item);row.append(title);if(action){const b=button(actionLabel,()=>action(item,row));row.append(b);}root.append(row);});
 }
-async function run(id,fn){const b=$(id);b.disabled=true;try{await fn();}catch(e){log('ОШИБКА: '+e.message);show(id.replace('-run','-result'),status(e.message,'err'));}finally{b.disabled=false;}}
+async function run(id,fn){const b=$(id);b.disabled=true;try{await fn();}catch(e){const detail=e instanceof TypeError?'Сетевая ошибка fetch: проверьте CORS, доступность Worker и соединение. Источник: '+id.replace('-run',''):e.message;log('ОШИБКА: '+detail);show(id.replace('-run','-result'),status(detail,'err'));}finally{b.disabled=false;}}
 $('cvh-run').addEventListener('click',()=>run('cvh-run',async()=>{
  const id=$('cvh-id').value.trim();if(!/^\d{1,12}$/.test(id))throw new Error('CVH ID должен быть числовым');
  show('cvh-result',status('Запрашиваем плейлист…','pending'));
@@ -52,10 +52,10 @@ async function searchProvider(inputId,resultId,_unused,base,endpoint,extract,tit
  log('Поиск завершён: '+rows.length+' результатов');
 }
 $('al-run').addEventListener('click',()=>run('al-run',()=>searchProvider('anime-title-al','al-result','',TEST,q=>'/api/aniliberty/search?query='+encodeURIComponent(q),d=>d.releases||d.data?.releases||d.data||[],x=>x.name?.main||x.name||x.alias||x.id,async x=>{
- const id=x.id||x.code||x.alias;if(!id)throw new Error('Нет ID релиза');const r=await request(TEST,'/api/aniliberty/release/'+encodeURIComponent(id));const eps=r.data.data?.episodes||r.data.episodes||[];return 'серий: '+eps.length+' (HTTP '+r.status+')';
+ const id=x.id||x.code||x.alias;if(!id)throw new Error('Нет ID релиза');const r=await request(TEST,'/api/aniliberty/release/'+encodeURIComponent(id));const candidates=[r.data?.episodes,r.data?.data?.episodes,r.data?.data?.items,r.data?.items,r.data?.data?.release?.episodes];const eps=candidates.find(Array.isArray);return 'ключи ответа: '+Object.keys(r.data||{}).join(', ')+' · серий: '+(eps?eps.length:'структура не распознана')+' (HTTP '+r.status+')';
 })));
 $('av-run').addEventListener('click',()=>run('av-run',()=>searchProvider('anime-title-av','av-result','',TEST,q=>'/api/animevost/search?query='+encodeURIComponent(q),d=>d.data||d.response||d.items||[],x=>x.title||x.name||x.anime_title||('Релиз '+x.id),async x=>{
- const id=x.id||x.anime_id;if(!id)throw new Error('Нет ID релиза');const r=await request(TEST,'/api/animevost/release/'+encodeURIComponent(id));const eps=r.data.data||r.data.response||[];return 'серий: '+(Array.isArray(eps)?eps.length:'ответ получен')+' (HTTP '+r.status+')';
+ const id=x.id||x.anime_id;if(!id)throw new Error('Нет ID релиза');const r=await request(TEST,'/api/animevost/release/'+encodeURIComponent(id));const candidates=[r.data?.playlist,r.data?.episodes,r.data?.data?.playlist,r.data?.data?.episodes,r.data?.data,r.data?.response,r.data?.items];const eps=candidates.find(Array.isArray);return 'ключи ответа: '+Object.keys(r.data||{}).join(', ')+' · серий: '+(eps?eps.length:'структура не распознана')+' (HTTP '+r.status+')';
 })));
 $('dc-run').addEventListener('click',()=>run('dc-run',()=>searchProvider('anime-title-dc','dc-result','',TEST,q=>'/api/dreamerscast/search?query='+encodeURIComponent(q),d=>d.releases||[],x=>x.russian||x.original||x.url,async x=>{
  const path=x.url;if(!path)throw new Error('Нет URL релиза');const r=await request(TEST,'/api/dreamerscast/episodes?path='+encodeURIComponent(path));return 'серий: '+(r.data.episodes?.length||r.data.items?.length||r.data.length||'ответ получен')+' (HTTP '+r.status+')';
