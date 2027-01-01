@@ -63,7 +63,7 @@ $('dc-run').addEventListener('click',()=>run('dc-run',()=>searchProvider('anime-
 $('kodik-run').addEventListener('click',()=>run('kodik-run',async()=>{
  const q=$('anime-title-kodik').value.trim();if(q.length<2)throw new Error('Введите название или Shikimori ID');
  show('kodik-result',status('Ищем в Kodik…','pending'));
- const numeric=/^[1-9]\\d{0,14}$/.test(q);
+ const numeric=/^[1-9]\d{0,14}$/.test(q);
  const path='/api/kodik/search?'+(numeric?'shikimori_id='+encodeURIComponent(q):'query='+encodeURIComponent(q));
  const p=await request(TEST,path),rows=Array.isArray(p.data.results)?p.data.results:[];
  const groups=new Map();
@@ -88,7 +88,7 @@ $('yummy-run').addEventListener('click',()=>run('yummy-run',async()=>{
 }));
 
 async function resolveShikimoriInput(value){
- const numeric=/^[1-9]\\d{0,14}$/.test(value);
+ const numeric=/^[1-9]\d{0,14}$/.test(value);
  const path=numeric?'/api/animes/'+encodeURIComponent(value):'/api/animes?search='+encodeURIComponent(value)+'&limit=5&order=popularity';
  const p=await request(TEST,path);
  const rows=Array.isArray(p.data)?p.data:(Array.isArray(p.data?.data)?p.data.data:[]);
@@ -103,7 +103,7 @@ $('unified-run').addEventListener('click',()=>run('unified-run',async()=>{
  show('unified-result',status('Определяем аниме через Shikimori…','pending'));
  let resolved;
  try{resolved=await resolveShikimoriInput(input);}
- catch(error){resolved={title:input,id:/^[1-9]\\d{0,14}$/.test(input)?input:null};log('Shikimori недоступен: '+error.message+'; продолжаю поиск по введённому значению.');}
+ catch(error){resolved={title:input,id:/^[1-9]\d{0,14}$/.test(input)?input:null};log('Shikimori недоступен: '+error.message+'; продолжаю поиск по введённому значению.');}
  const title=resolved.title;
  show('unified-result',status('Найдено: '+title+' · Shikimori ID '+resolved.id)+'<p class="muted">Запускаю поисковые источники по единому названию. CVH и Aniboom будут отмечены отдельно, если для них нет автоматического сопоставления.</p>');
  const jobs=[
