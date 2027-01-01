@@ -60,6 +60,25 @@ $('av-run').addEventListener('click',()=>run('av-run',()=>searchProvider('anime-
 $('dc-run').addEventListener('click',()=>run('dc-run',()=>searchProvider('anime-title-dc','dc-result','',TEST,q=>'/api/dreamerscast/search?query='+encodeURIComponent(q),d=>d.releases||[],x=>x.russian||x.original||x.url,async x=>{
  const path=x.url;if(!path)throw new Error('Нет URL релиза');const r=await request(TEST,'/api/dreamerscast/episodes?path='+encodeURIComponent(path));return 'серий: '+(r.data.episodes?.length||r.data.items?.length||r.data.length||'ответ получен')+' (HTTP '+r.status+')';
 })));
+$('kodik-run').addEventListener('click',()=>run('kodik-run',async()=>{
+ const q=$('anime-title-kodik').value.trim();if(q.length<2)throw new Error('Введите название или Shikimori ID');
+ show('kodik-result',status('Ищем в Kodik…','pending'));
+ const numeric=/^[1-9]\\d{0,14}$/.test(q);
+ const path='/api/kodik/search?'+(numeric?'shikimori_id='+encodeURIComponent(q):'query='+encodeURIComponent(q));
+ const p=await request(TEST,path),rows=Array.isArray(p.data.results)?p.data.results:[];
+ const groups=new Map();
+ rows.forEach(item=>{const key=[item.title||item.title_orig,item.type].join('|');if(!groups.has(key))groups.set(key,{title:item.title||item.title_orig||item.id,items:[]});groups.get(key).items.push(item);});
+ const root=$('kodik-result');root.replaceChildren();
+ const summary=document.createElement('div');summary.textContent='Kodik: '+rows.length+' записей · '+groups.size+' групп · всего по API: '+(p.data.total||rows.length);root.append(summary);
+ for(const group of groups.values()){
+  const row=document.createElement('div');row.className='item';
+  const label=document.createElement('span');label.textContent=group.title+' · '+group.items.length+' озвучек: '+group.items.map(x=>x.translation?.title||'не указана').join(', ');
+  row.append(label);
+  const open=button('Открыть Kodik',()=>window.open(group.items[0].link,'_blank','noopener,noreferrer'));row.append(open);root.append(row);
+ }
+ if(!rows.length)root.append(document.createTextNode(' Совпадений нет.'));
+ log('Kodik: '+rows.length+' записей, '+groups.size+' групп');
+}));
 $('yummy-run').addEventListener('click',()=>run('yummy-run',async()=>{
  const q=$('anime-title-yummy').value.trim();if(q.length<2)throw new Error('Введите минимум 2 символа');
  show('yummy-result',status('Запрос к production API…','pending'));
