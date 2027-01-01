@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - test/cvh-aniboom-player
 
 permissions:
   contents: read
@@ -22,5 +23,6 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check parser-lab.js
           node --check player-preview-worker.js
           node --check player-sw.js
