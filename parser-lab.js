@@ -67,4 +67,41 @@ $('yummy-run').addEventListener('click',()=>run('yummy-run',async()=>{
  const rows=p.data.data||p.data.items||p.data.results||[];
  show('yummy-result',status('Ответ получен · HTTP '+p.status)+'<div>Структура: '+esc(Array.isArray(rows)?'список, элементов '+rows.length:Object.keys(p.data).join(', ')||'пусто')+'</div><p class="muted">Production API использован только для проверки YummyAnime. Тестовый Worker не содержит его секретов.</p>');
 }));
+
+async function resolveShikimoriInput(value){
+ const numeric=/^[1-9]\\d{0,14}$/.test(value);
+ const path=numeric?'/api/animes/'+encodeURIComponent(value):'/api/animes?search='+encodeURIComponent(value)+'&limit=5&order=popularity';
+ const p=await request(TEST,path);
+ const rows=Array.isArray(p.data)?p.data:(Array.isArray(p.data?.data)?p.data.data:[]);
+ const anime=numeric?(p.data?.id? p.data : rows[0]):rows[0];
+ if(!anime)throw new Error('Shikimori не нашёл аниме по этому запросу.');
+ const title=anime.name||anime.russian||anime.english||value;
+ return {title,id:String(anime.id||value),anime};
+}
+$('unified-run').addEventListener('click',()=>run('unified-run',async()=>{
+ const input=$('unified-query').value.trim();
+ if(input.length<2)throw new Error('Введи название или ID Shikimori.');
+ show('unified-result',status('Определяем аниме через Shikimori…','pending'));
+ const resolved=await resolveShikimoriInput(input);
+ const title=resolved.title;
+ show('unified-result',status('Найдено: '+title+' · Shikimori ID '+resolved.id)+'<p class="muted">Запускаю поисковые источники по единому названию. CVH и Aniboom будут отмечены отдельно, если для них нет автоматического сопоставления.</p>');
+ const jobs=[
+  ['AniLiberty','anime-title-al','al-run'],
+  ['AnimeVost','anime-title-av','av-run'],
+  ['DreamersCast','anime-title-dc','dc-run'],
+  ['YummyAnime','anime-title-yummy','yummy-run']
+ ];
+ jobs.forEach(([,field])=>$(field).value=title);
+ const root=$('unified-result');
+ for(const [name,field,buttonId] of jobs){
+  const line=document.createElement('div');line.className='item';line.textContent=name+': поиск…';root.append(line);
+  try{
+   $(buttonId).click();
+   line.textContent=name+': запрос запущен, смотри карточку источника ниже.';
+  }catch(e){line.textContent=name+': '+e.message;}
+ }
+ const cvh=document.createElement('div');cvh.className='item';cvh.textContent='CVH: автоматический поиск пока невозможен без CVH ID из каталога CVH. Shikimori ID не является CVH ID.';root.append(cvh);
+ const aniboom=document.createElement('div');aniboom.className='item';aniboom.textContent='Aniboom: автоматический поиск embed-ссылки пока невозможен без каталога/индекса ссылок. Случайные URL не генерируем.';root.append(aniboom);
+ log('Единый поиск: '+title+' (Shikimori '+resolved.id+')');
+}));
 })();
