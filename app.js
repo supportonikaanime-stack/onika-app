@@ -1135,7 +1135,7 @@ const API = {
     getSeasonal(limit = 6, signal, page = 1) {
         const d = new Date(), season = ['winter', 'spring', 'summer', 'fall'][Math.floor(d.getMonth() / 3)] + '_' + d.getFullYear();
         return this._cached(`season_${season}_${limit}_${page}`, async () => {
-            return this._list({ season, limit, page, order: 'popularity' }, signal);
+            return this._list({ season, status: 'ongoing', limit, page, order: 'popularity' }, signal);
         });
     },
     getUpcoming(limit = 6, signal, page = 1) {
@@ -8282,6 +8282,11 @@ function getSectionObserver() {
 
 let heroParallaxAttached = false;
 
+function oaHomeAnimeStatus(anime) {
+    const value = anime?.status?.name || anime?.status?.label || anime?.status || '';
+    return String(value).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+}
+
 async function loadHomePage() {
     const seasonalList = document.getElementById('seasonal-list');
     const popularList = document.getElementById('popular-list');
@@ -8332,9 +8337,17 @@ async function loadHomePage() {
             return anime;
         }
     }));
-    const seasonalItems = { status: 'fulfilled', value: Array.isArray(home.seasonal) ? home.seasonal : [] };
+    // Enforce section status in the UI as well as in /api/home. This also protects
+    // the shelves when the API fallback path is used or an upstream returns mixed statuses.
+    const seasonalItems = {
+        status: 'fulfilled',
+        value: (Array.isArray(home.seasonal) ? home.seasonal : []).filter(anime => oaHomeAnimeStatus(anime) === 'ongoing')
+    };
     const popularItems = { status: 'fulfilled', value: Array.isArray(home.popular) ? home.popular : [] };
-    const upcomingItems = { status: 'fulfilled', value: Array.isArray(home.upcoming) ? home.upcoming : [] };
+    const upcomingItems = {
+        status: 'fulfilled',
+        value: (Array.isArray(home.upcoming) ? home.upcoming : []).filter(anime => oaHomeAnimeStatus(anime) === 'anons')
+    };
 
     await Promise.all([heroItems, seasonalItems, popularItems, upcomingItems].map(async result => {
         if (Array.isArray(result.value)) await applyCustomAnimeImagesBatch(result.value);
