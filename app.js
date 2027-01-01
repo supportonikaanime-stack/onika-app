@@ -8153,7 +8153,7 @@ function renderSectionCards(container, items, fromScreen = 'home', { kind, offse
             return `<div class="card seasonal-card"${cardAccess} onclick="openAnimeDetail('${escapeHTML(anime.id)}', '${fromScreen}')">
                 ${image}
                 <div class="seasonal-card-top">${status ? `<span class="seasonal-status ${statusClass}">${escapeHTML(status)}</span>` : '<span></span>'}${ratingLabel ? `<span class="seasonal-rating" title="Оценка${voteCount ? ' · число оценок' : ''}">${ratingLabel}</span>` : ''}</div>
-                <div class="seasonal-card-info">${airingLabel ? `<div class="seasonal-airing">🕒 ${airingLabel}</div>` : ''}${genres.length ? `<div class="seasonal-genres">${genres.map(g => `<span>${g}</span>`).join('')}</div>` : ''}<div class="seasonal-title">${title}</div><div class="seasonal-meta">${meta} ${oaAgeBadge(anime)}</div></div>
+                <div class="seasonal-card-info">${airingLabel ? `<div class="seasonal-airing">🕒 ${airingLabel}</div>` : ''}${genres.length ? `<div class="seasonal-genres">${genres.map(g => `<span>${g}</span>`).join('')}</div>` : ''}<div class="seasonal-title">${title}</div>${String(anime.description || anime.synopsis || '').trim() && !/^описание отсутствует\.?$/i.test(String(anime.description || anime.synopsis || '').trim()) ? `<div class="seasonal-description">${escapeHTML(String(anime.description || anime.synopsis).trim())}</div>` : ''}<div class="seasonal-meta">${meta} ${oaAgeBadge(anime)}</div></div>
             </div>`;
         }
         if (isPopular) {
@@ -8343,6 +8343,25 @@ async function loadHomePage() {
         status: 'fulfilled',
         value: (Array.isArray(home.seasonal) ? home.seasonal : []).filter(anime => oaHomeAnimeStatus(anime) === 'ongoing')
     };
+    // The compact home payload may omit synopsis. Enrich airing anime from Shikimori
+    // before rendering, while keeping existing descriptions and avoiding duplicate IDs.
+    const seasonalDescriptionCache = new Map();
+    seasonalItems.value = await Promise.all(seasonalItems.value.map(async anime => {
+        const existing = String(anime?.description || anime?.synopsis || '').trim();
+        if (existing && !/^описание отсутствует\.?$/i.test(existing)) return anime;
+        const id = String(anime?.id || anime?.rawId || anime?.shikimoriId || '').replace(/^shikimori_/, '');
+        if (!/^[1-9]\d*$/.test(id)) return anime;
+        if (!seasonalDescriptionCache.has(id)) {
+            seasonalDescriptionCache.set(id, API_Shikimori.request('/animes/' + encodeURIComponent(id))
+                .then(details => String(details?.description || details?.synopsis || '').trim())
+                .catch(error => {
+                    console.warn('Seasonal Shikimori description unavailable:', id, error);
+                    return '';
+                }));
+        }
+        const description = await seasonalDescriptionCache.get(id);
+        return description ? { ...anime, description } : anime;
+    }));
     const popularItems = { status: 'fulfilled', value: Array.isArray(home.popular) ? home.popular : [] };
     const upcomingItems = {
         status: 'fulfilled',
