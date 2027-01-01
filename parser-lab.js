@@ -1,0 +1,70 @@
+(() => {
+'use strict';
+const TEST='https://onika-api-test-cvh-aniboom.support-onikaanime.workers.dev';
+const PROD='https://onika-api-edge.support-onikaanime.workers.dev';
+const $=id=>document.getElementById(id);
+const log=(message)=>{$('lab-log').textContent=new Date().toLocaleTimeString()+'  '+message+'\n'+$('lab-log').textContent.slice(0,5000);};
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function request(base,path){
+ const url=new URL(path,base),started=performance.now();
+ const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});
+ const raw=await response.text();let data;
+ try{data=JSON.parse(raw);}catch{throw new Error('Ответ не JSON, HTTP '+response.status);}
+ const ms=Math.round(performance.now()-started);
+ log(url.pathname+' → HTTP '+response.status+' · '+ms+' ms');
+ if(!response.ok)throw new Error('HTTP '+response.status+' · '+(data.error||data.message||'ошибка источника'));
+ return {data,ms,status:response.status};
+}
+function show(id,html){$(id).innerHTML=html;}
+function status(text,kind='ok'){return '<span class="status '+kind+'">'+esc(text)+'</span>';}
+function button(label,fn){const b=document.createElement('button');b.className='secondary';b.textContent=label;b.addEventListener('click',fn);return b;}
+function resultList(target,items,makeTitle,actionLabel,action){
+ const root=$(target);root.replaceChildren();
+ if(!items.length){root.textContent='Поиск завершён: релизы не найдены.';return;}
+ const summary=document.createElement('div');summary.textContent='Найдено релизов: '+items.length;root.append(summary);
+ items.slice(0,15).forEach(item=>{const row=document.createElement('div');row.className='item';const title=document.createElement('span');title.textContent=makeTitle(item);row.append(title);if(action){const b=button(actionLabel,()=>action(item,row));row.append(b);}root.append(row);});
+}
+async function run(id,fn){const b=$(id);b.disabled=true;try{await fn();}catch(e){log('ОШИБКА: '+e.message);show(id.replace('-run','-result'),status(e.message,'err'));}finally{b.disabled=false;}}
+$('cvh-run').addEventListener('click',()=>run('cvh-run',async()=>{
+ const id=$('cvh-id').value.trim();if(!/^\d{1,12}$/.test(id))throw new Error('CVH ID должен быть числовым');
+ show('cvh-result',status('Запрашиваем плейлист…','pending'));
+ const p=await request(TEST,'/api/test/cvh/playlist?id='+encodeURIComponent(id));
+ const items=Array.isArray(p.data.items)?p.data.items:[];
+ const root=$('cvh-result');root.replaceChildren(document.createTextNode('Плейлист: '+items.length+' элементов · HTTP '+p.status));
+ items.slice(0,100).forEach(item=>{const row=document.createElement('div');row.className='item';const label=document.createElement('span');label.textContent='S'+item.season+' · E'+item.episode+' · '+item.voiceStudio+' '+item.voiceType+' · VK '+item.vkId;row.append(label);row.append(button('Проверить video ID',async()=>{
+  try{const v=await request(TEST,'/api/test/cvh/video/'+encodeURIComponent(item.vkId));const n=Object.keys(v.data.sources||{}).length;label.textContent+=' · '+n+' видеоссылок';log('CVH video '+item.vkId+': '+n+' sources');}catch(e){label.textContent+=' · ошибка: '+e.message;log('CVH video error: '+e.message);}
+ }));root.append(row);});
+ if(!items.length)root.append(document.createTextNode(' Источник ответил корректно, но список пуст.'));
+}));
+$('aniboom-run').addEventListener('click',()=>run('aniboom-run',async()=>{
+ const url=$('aniboom-url').value.trim();show('aniboom-result',status('Извлекаем данные плеера…','pending'));
+ const p=await request(TEST,'/api/test/aniboom/extract?url='+encodeURIComponent(url));
+ const streams=p.data.streams||{};const found=Object.entries(streams).filter(([,v])=>v);
+ show('aniboom-result',status('Парсер ответил HTTP '+p.status)+'<div>Найдено потоков: '+found.length+'</div>'+found.map(([k,v])=>'<div class="item"><span>'+esc(k)+'</span><span>'+esc(new URL(v).hostname)+'</span></div>').join('')+'<p class="muted">Проверено извлечение URL. Фактическое воспроизведение зависит от доступности потока и заголовков Referer.</p>');
+}));
+async function searchProvider(inputId,resultId,endpoint,base,extract,titleFn,detailFn){
+ const q=$(inputId).value.trim();if(q.length<2)throw new Error('Введите минимум 2 символа');
+ show(resultId,status('Ищем релизы…','pending'));
+ const p=await request(base,endpoint(q));const rows=extract(p.data);
+ resultList(resultId,rows,titleFn,'Проверить серии',async(item,row)=>{
+  try{const d=await detailFn(item);row.append(document.createTextNode(' · '+d));log('Плейлист успешно обработан: '+d);}catch(e){row.append(document.createTextNode(' · '+e.message));log('Ошибка плейлиста: '+e.message);}
+ });
+ log('Поиск завершён: '+rows.length+' результатов');
+}
+$('al-run').addEventListener('click',()=>run('al-run',()=>searchProvider('anime-title-al','al-result','',TEST,q=>'/api/aniliberty/search?query='+encodeURIComponent(q),d=>d.releases||d.data?.releases||d.data||[],x=>x.name?.main||x.name||x.alias||x.id,async x=>{
+ const id=x.id||x.code||x.alias;if(!id)throw new Error('Нет ID релиза');const r=await request(TEST,'/api/aniliberty/release/'+encodeURIComponent(id));const eps=r.data.data?.episodes||r.data.episodes||[];return 'серий: '+eps.length+' (HTTP '+r.status+')';
+})));
+$('av-run').addEventListener('click',()=>run('av-run',()=>searchProvider('anime-title-av','av-result','',TEST,q=>'/api/animevost/search?query='+encodeURIComponent(q),d=>d.data||d.response||d.items||[],x=>x.title||x.name||x.anime_title||('Релиз '+x.id),async x=>{
+ const id=x.id||x.anime_id;if(!id)throw new Error('Нет ID релиза');const r=await request(TEST,'/api/animevost/release/'+encodeURIComponent(id));const eps=r.data.data||r.data.response||[];return 'серий: '+(Array.isArray(eps)?eps.length:'ответ получен')+' (HTTP '+r.status+')';
+})));
+$('dc-run').addEventListener('click',()=>run('dc-run',()=>searchProvider('anime-title-dc','dc-result','',TEST,q=>'/api/dreamerscast/search?query='+encodeURIComponent(q),d=>d.releases||[],x=>x.russian||x.original||x.url,async x=>{
+ const path=x.url;if(!path)throw new Error('Нет URL релиза');const r=await request(TEST,'/api/dreamerscast/episodes?path='+encodeURIComponent(path));return 'серий: '+(r.data.episodes?.length||r.data.items?.length||r.data.length||'ответ получен')+' (HTTP '+r.status+')';
+})));
+$('yummy-run').addEventListener('click',()=>run('yummy-run',async()=>{
+ const q=$('anime-title-yummy').value.trim();if(q.length<2)throw new Error('Введите минимум 2 символа');
+ show('yummy-result',status('Запрос к production API…','pending'));
+ const p=await request(PROD,'/api/yummy/search?q='+encodeURIComponent(q));
+ const rows=p.data.data||p.data.items||p.data.results||[];
+ show('yummy-result',status('Ответ получен · HTTP '+p.status)+'<div>Структура: '+esc(Array.isArray(rows)?'список, элементов '+rows.length:Object.keys(p.data).join(', ')||'пусто')+'</div><p class="muted">Production API использован только для проверки YummyAnime. Тестовый Worker не содержит его секретов.</p>');
+}));
+})();
