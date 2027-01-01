@@ -42,7 +42,7 @@ $('aniboom-run').addEventListener('click',()=>run('aniboom-run',async()=>{
  const streams=p.data.streams||{};const found=Object.entries(streams).filter(([,v])=>v);
  show('aniboom-result',status('Парсер ответил HTTP '+p.status)+'<div>Найдено потоков: '+found.length+'</div>'+found.map(([k,v])=>'<div class="item"><span>'+esc(k)+'</span><span>'+esc(new URL(v).hostname)+'</span></div>').join('')+'<p class="muted">Проверено извлечение URL. Фактическое воспроизведение зависит от доступности потока и заголовков Referer.</p>');
 }));
-async function searchProvider(inputId,resultId,endpoint,base,extract,titleFn,detailFn){
+async function searchProvider(inputId,resultId,_unused,base,endpoint,extract,titleFn,detailFn){
  const q=$(inputId).value.trim();if(q.length<2)throw new Error('Введите минимум 2 символа');
  show(resultId,status('Ищем релизы…','pending'));
  const p=await request(base,endpoint(q));const rows=extract(p.data);
