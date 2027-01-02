@@ -230,11 +230,19 @@ let authMode = 'login';
 
 function switchAuthTab(mode) {
     authMode = mode;
-    document.getElementById('tab-login').classList.toggle('active', mode === 'login');
-    document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+    const loginTab = document.getElementById('tab-login');
+    const registerTab = document.getElementById('tab-register');
+    loginTab.classList.toggle('active', mode === 'login');
+    registerTab.classList.toggle('active', mode === 'register');
+    loginTab.setAttribute('aria-selected', String(mode === 'login'));
+    registerTab.setAttribute('aria-selected', String(mode === 'register'));
     document.getElementById('form-login').style.display = mode === 'login' ? 'block' : 'none';
     document.getElementById('form-register').style.display = mode === 'register' ? 'block' : 'none';
     document.getElementById('form-verify').style.display = 'none';
+    const intro = document.getElementById('authIntro');
+    if (intro) intro.innerHTML = mode === 'login'
+        ? '<h2>С возвращением!</h2><p>Продолжай смотреть, сохраняй прогресс и управляй списками.</p>'
+        : '<h2>Создай свой аккаунт</h2><p>Собирай коллекцию, оценивай аниме и сохраняй историю просмотра.</p>';
     const captchaContainer = document.getElementById('authCaptchaContainer');
     if (captchaContainer) captchaContainer.style.display = 'flex';
     oaResetAuthCaptcha();
