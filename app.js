@@ -90,7 +90,7 @@ function safeUrl(url) {
             u.hostname = u.hostname.replace(/shikimori\.one$/, 'shikimori.io');
         }
         // Route public anime artwork through Cloudflare to avoid slow/blocked image origins.
-        const imageHost = /(?:^|\\.)shikimori\\.(?:io|me)$|(?:^|\\.)kitsu\\.io$|(?:^|\\.)anilist\\.co$/i.test(u.hostname);
+        const imageHost = /(?:^|\.)shikimori\.(?:io|me)$|(?:^|\.)kitsu\.io$|(?:^|\.)anilist\.co$/i.test(u.hostname);
         if (imageHost && typeof BACKEND_URL === 'string' && BACKEND_URL) {
             return BACKEND_URL + '/api/image?url=' + encodeURIComponent(u.href);
         }
