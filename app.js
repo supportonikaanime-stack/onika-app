@@ -240,9 +240,9 @@ function switchAuthTab(mode) {
     document.getElementById('form-register').style.display = mode === 'register' ? 'block' : 'none';
     document.getElementById('form-verify').style.display = 'none';
     const intro = document.getElementById('authIntro');
-    if (intro) intro.innerHTML = mode === 'login'
+    if (intro) { intro.style.display = 'block'; intro.innerHTML = mode === 'login'
         ? '<h2>С возвращением!</h2><p>Продолжай смотреть, сохраняй прогресс и управляй списками.</p>'
-        : '<h2>Создай свой аккаунт</h2><p>Собирай коллекцию, оценивай аниме и сохраняй историю просмотра.</p>';
+        : '<h2>Создай свой аккаунт</h2><p>Собирай коллекцию, оценивай аниме и сохраняй историю просмотра.</p>'; }
     const captchaContainer = document.getElementById('authCaptchaContainer');
     if (captchaContainer) captchaContainer.style.display = 'flex';
     oaResetAuthCaptcha();
@@ -333,6 +333,8 @@ async function handleRegister() {
         PENDING_VERIFY_EMAIL = email;
         document.getElementById('form-register').style.display = 'none';
         document.getElementById('form-verify').style.display = 'block';
+        const authIntro = document.getElementById('authIntro');
+        if (authIntro) authIntro.style.display = 'none';
         const captchaContainer = document.getElementById('authCaptchaContainer');
         if (captchaContainer) captchaContainer.style.display = 'none';
         document.getElementById('authError').classList.remove('active');
