@@ -7212,6 +7212,64 @@ body.oa-modal-open{overflow:hidden}
     #screen-watch .oa-stage .oa-panel { border-radius:14px; }
 }
 
+
+/* Compact desktop PiP-adjacent menus: prevent container units inflating controls. */
+@media (min-width:901px) {
+    #screen-watch .oa-stage .oa-panel {
+        box-sizing:border-box;
+        right:clamp(14px,1.8vw,28px);
+        bottom:clamp(82px,13vh,118px);
+        width:min(340px,calc(100% - 28px));
+        max-height: min(62vh, calc(100% - 150px));
+        padding:14px;
+        border-radius:17px;
+        font-size:14px;
+    }
+    #screen-watch .oa-stage .oa-drawer {
+        width:min(360px,calc(100% - 28px));
+    }
+    #screen-watch .oa-drawer h2,
+    #screen-watch .oa-panel h2 {
+        margin:0 0 10px;
+        font-size:17px;
+        line-height:1.25;
+        letter-spacing:0;
+        text-transform:none;
+    }
+    #screen-watch .oa-drawer-list {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:7px;
+    }
+    #screen-watch .oa-drawer-list button {
+        min-width:0;
+        min-height:46px;
+        padding:5px 3px;
+        border-radius:11px;
+        font-size:15px;
+        line-height:1.1;
+    }
+    #screen-watch .oa-stage .oa-quality-panel {
+        width:148px;
+        max-height:min(48vh,calc(100% - 150px));
+        padding:9px;
+        right:var(--quality-right,18px);
+        bottom:clamp(82px,13vh,118px);
+    }
+    #screen-watch #watch-quality { gap:3px; }
+    #screen-watch #watch-quality button {
+        min-height:38px;
+        padding:6px 10px;
+        border-radius:9px;
+        font-size:14px;
+        line-height:1.15;
+    }
+    #screen-watch .oa-stage .oa-settings {
+        width:min(310px,calc(100% - 28px));
+        font-size:14px;
+    }
+}
+
 </style>
 </body>
 </html>
