@@ -5882,7 +5882,10 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
     });
     on(document,'visibilitychange',() => {
         if (document.hidden) {
-            if (prefs.pauseInBackground && document.pictureInPictureElement !== video && video.webkitPresentationMode !== 'picture-in-picture') video.pause();
+            // Android may hide the page before requestPictureInPicture() resolves.
+            // Do not pause during that transition or the native PiP window can go blank/stop.
+            const nativePipActive = document.pictureInPictureElement === video || video.webkitPresentationMode === 'picture-in-picture';
+            if (prefs.pauseInBackground && !pipTransition && !nativePipActive) video.pause();
             writeProgress();
             releaseWake();
         } else keepAwake();
