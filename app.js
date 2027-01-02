@@ -8358,59 +8358,17 @@ async function loadHomePage() {
     }
 
     const heroItems = { status: 'fulfilled', value: Array.isArray(home.hero) ? home.hero : [] };
-    // The compact /api/home payload can omit descriptions. Enrich only hero
-    // entries that need it from the same Shikimori API proxy used by the catalog.
-    heroItems.value = await Promise.all(heroItems.value.map(async anime => {
-        const hasDescription = value => {
-            const text = String(value || '').trim();
-            return !!text && !/^описание отсутствует\.?$/i.test(text);
-        };
-        if (hasDescription(anime?.description) || hasDescription(anime?.synopsis)) return anime;
-        const id = String(anime?.id || '').replace(/^shikimori_/, '');
-        if (!/^[1-9]\d*$/.test(id)) return anime;
-        try {
-            const details = await API_Shikimori.request('/animes/' + encodeURIComponent(id));
-            const description = String(details?.description || '').trim();
-            return hasDescription(description) ? { ...anime, description } : anime;
-        } catch (error) {
-            console.warn('Hero Shikimori description unavailable:', id, error);
-            return anime;
-        }
-    }));
     // Enforce section status in the UI as well as in /api/home. This also protects
     // the shelves when the API fallback path is used or an upstream returns mixed statuses.
     const seasonalItems = {
         status: 'fulfilled',
         value: (Array.isArray(home.seasonal) ? home.seasonal : []).filter(anime => oaHomeAnimeStatus(anime) === 'ongoing')
     };
-    // The compact home payload may omit synopsis. Enrich airing anime from Shikimori
-    // before rendering, while keeping existing descriptions and avoiding duplicate IDs.
-    const seasonalDescriptionCache = new Map();
-    seasonalItems.value = await Promise.all(seasonalItems.value.map(async anime => {
-        const existing = String(anime?.description || anime?.synopsis || '').trim();
-        if (existing && !/^описание отсутствует\.?$/i.test(existing)) return anime;
-        const id = String(anime?.id || anime?.rawId || anime?.shikimoriId || '').replace(/^shikimori_/, '');
-        if (!/^[1-9]\d*$/.test(id)) return anime;
-        if (!seasonalDescriptionCache.has(id)) {
-            seasonalDescriptionCache.set(id, API_Shikimori.request('/animes/' + encodeURIComponent(id))
-                .then(details => String(details?.description || details?.synopsis || '').trim())
-                .catch(error => {
-                    console.warn('Seasonal Shikimori description unavailable:', id, error);
-                    return '';
-                }));
-        }
-        const description = await seasonalDescriptionCache.get(id);
-        return description ? { ...anime, description } : anime;
-    }));
     const popularItems = { status: 'fulfilled', value: Array.isArray(home.popular) ? home.popular : [] };
     const upcomingItems = {
         status: 'fulfilled',
         value: (Array.isArray(home.upcoming) ? home.upcoming : []).filter(anime => oaHomeAnimeStatus(anime) === 'anons')
     };
-
-    await Promise.all([heroItems, seasonalItems, popularItems, upcomingItems].map(async result => {
-        if (Array.isArray(result.value)) await applyCustomAnimeImagesBatch(result.value);
-    }));
 
     if (heroItems.value.length) {
         heroData = heroItems.value.map(a => ({
@@ -8447,6 +8405,64 @@ async function loadHomePage() {
     fill(popularList, popularItems, 'Не удалось загрузить', 'popular');
     fill(upcomingList, upcomingItems, 'Пока нет анонсов', 'announced');
     initDesktopCarouselControls();
+
+    // Optional metadata must never block the first paint of the home screen.
+    // Fetch missing descriptions and external Kitsu banners after cards are visible.
+    void (async () => {
+        const hasDescription = value => {
+            const text = String(value || '').trim();
+            return !!text && !/^описание отсутствует\.?$/i.test(text);
+        };
+        const descriptionTargets = [
+            ...heroItems.value.map(anime => ({ anime, type: 'hero' })),
+            ...seasonalItems.value.map(anime => ({ anime, type: 'seasonal' }))
+        ].filter(({ anime }) => !hasDescription(anime?.description) && !hasDescription(anime?.synopsis));
+        await processWithLimit(descriptionTargets, 4, async ({ anime, type }) => {
+            const id = String(anime?.id || anime?.rawId || anime?.shikimoriId || '').replace(/^shikimori_/, '');
+            if (!/^[1-9]\d*$/.test(id)) return;
+            try {
+                const details = await API_Shikimori.request('/animes/' + encodeURIComponent(id));
+                const description = String(details?.description || details?.synopsis || '').trim();
+                if (!hasDescription(description)) return;
+                anime.description = description;
+                if (type === 'hero') {
+                    const index = heroItems.value.indexOf(anime);
+                    const slide = document.querySelector('.hero-slide[data-index="' + index + '"] .hero-content');
+                    if (slide && !slide.querySelector('.hero-synopsis')) {
+                        const paragraph = document.createElement('p');
+                        paragraph.className = 'hero-synopsis';
+                        paragraph.textContent = description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0,180);
+                        slide.querySelector('.hero-meta')?.after(paragraph);
+                    }
+                } else {
+                    const index = seasonalItems.value.indexOf(anime);
+                    const card = seasonalList?.querySelectorAll('.seasonal-card')[index];
+                    const info = card?.querySelector('.seasonal-card-info');
+                    if (info && !info.querySelector('.seasonal-description')) {
+                        const paragraph = document.createElement('div');
+                        paragraph.className = 'seasonal-description';
+                        paragraph.textContent = description;
+                        info.querySelector('.seasonal-title')?.after(paragraph);
+                    }
+                }
+            } catch (error) {
+                console.warn('Home description enrichment unavailable:', id, error);
+            }
+        });
+        await Promise.all([heroItems, seasonalItems, popularItems, upcomingItems].map(result =>
+            applyCustomAnimeImagesBatch(result.value || [])
+        ));
+        heroItems.value.forEach((anime,index) => {
+            const banner = safeUrl(anime.banner_url || anime.banner);
+            const poster = safeUrl(anime.images?.jpg?.image_url || anime.poster);
+            const image = banner && banner !== poster ? banner : poster;
+            const background = document.getElementById('hero-bg-poster-' + index);
+            if (background && image) {
+                background.style.backgroundImage = "url('" + image.replace(/['\\]/g,'') + "')";
+                background.style.setProperty('--oa-hero-image',"url('" + image.replace(/['\\]/g,'') + "')");
+            }
+        });
+    })();
 
     loadTopUsers();
 
