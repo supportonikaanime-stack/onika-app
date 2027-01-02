@@ -1018,27 +1018,59 @@ async function buildAnimeObjectsBatch(items) {
 }
 
 const API = {
-    _cache: new Map(), _CACHE_TTL: 30 * 60 * 1000, _CACHE_MAX: 200,
-    _getCache(key) { const x = this._cache.get(key); if (x && Date.now() - x.t < this._CACHE_TTL) return x.d; if (x) this._cache.delete(key); },
-    _setCache(key, data) { if (this._cache.size >= this._CACHE_MAX) this._cache.delete(this._cache.keys().next().value); this._cache.set(key, { d: data, t: Date.now() }); },
-    async _cached(key, fn) {
-        const cached = this._getCache(key);
-        if (cached !== undefined) return cached;
-        const account = MY_ID;
-        const storageKey = `onika:api-cache:posters-v2:${key}`;
+    _cache: new Map(), _CACHE_MAX: 200,
+    _CACHE_STALE_MAX: 7 * 24 * 60 * 60 * 1000,
+    _cacheKey(key) { return `onika:api-cache:v3:${key}`; },
+    _setCache(key, data, time = Date.now()) {
+        if (this._cache.size >= this._CACHE_MAX && !this._cache.has(key)) {
+            this._cache.delete(this._cache.keys().next().value);
+        }
+        this._cache.set(key, { d: data, t: time });
         try {
-            const stored = account ? JSON.parse(sessionStorage.getItem(storageKey) || 'null') : null;
-            if (stored && Array.isArray(stored.data) && Date.now() - stored.time < 10 * 60 * 1000) {
-                this._setCache(key, stored.data);
-                return stored.data;
+            localStorage.setItem(this._cacheKey(key), JSON.stringify({ time, data }));
+        } catch (error) {
+            // Storage can be disabled or full. Keep the in-memory fallback.
+            if (error?.name !== 'QuotaExceededError') console.debug('Onika API cache storage unavailable');
+        }
+    },
+    _getStaleCache(key) {
+        const memory = this._cache.get(key);
+        if (memory && Date.now() - memory.t <= this._CACHE_STALE_MAX) return memory;
+        try {
+            const stored = JSON.parse(localStorage.getItem(this._cacheKey(key)) || 'null');
+            if (stored && Number.isFinite(stored.time) && Object.prototype.hasOwnProperty.call(stored, 'data') &&
+                Date.now() - stored.time <= this._CACHE_STALE_MAX) {
+                this._cache.set(key, { d: stored.data, t: stored.time });
+                return { d: stored.data, t: stored.time };
             }
         } catch {}
-        const data = await fn();
-        if (data) {
+        return null;
+    },
+    _isTemporaryCacheError(error) {
+        if (!error || error.name === 'AbortError') return false;
+        if (error instanceof TypeError) return true;
+        const message = String(error.message || error);
+        const status = Number(message.match(/HTTP\s+(\d{3})/i)?.[1] || error.status || 0);
+        if (status >= 500 && status <= 599) return true;
+        return !status && /network|failed to fetch|load failed|timeout|temporar|fetch failed/i.test(message);
+    },
+    async _cached(key, fn) {
+        // Network-first: every visit asks the public API for fresh data.
+        // The last successful exact-query response is used only on transient failure.
+        const stale = this._getStaleCache(key);
+        try {
+            const data = await fn();
+            // Empty arrays are valid fresh results and must replace old data.
             this._setCache(key, data);
-            try { if (account && MY_ID === account) sessionStorage.setItem(storageKey, JSON.stringify({ time: Date.now(), data })); } catch {}
+            return data;
+        } catch (error) {
+            if (error?.name === 'AbortError') throw error;
+            if (stale && this._isTemporaryCacheError(error)) {
+                console.warn('API временно недоступен, использую сохранённый ответ:', key, error);
+                return stale.d;
+            }
+            throw error;
         }
-        return data;
     },
     async _resolve(shiki, signal) {
         if (!shiki || oaShikiHasHentai(shiki) || (shiki.kind && !OA_SHIKI_KINDS.has(oaShikiCode(shiki.kind)))) return null;
@@ -1083,12 +1115,14 @@ const API = {
         return this._cached(`detail_${sid}`, async () => this._resolve(await API_Shikimori.get(sid, signal), signal));
     },
     async getHome(signal) {
-        const response = await oaApiFetch(`${BACKEND_URL}/api/home`, {
-            signal,
-            headers: { Accept: 'application/json' }
+        const payload = await this._cached('home_payload_v1', async () => {
+            const response = await oaApiFetch(`${BACKEND_URL}/api/home`, {
+                signal,
+                headers: { Accept: 'application/json' }
+            });
+            if (!response.ok) throw new Error(`Home API HTTP ${response.status}`);
+            return response.json();
         });
-        if (!response.ok) throw new Error(`Home API HTTP ${response.status}`);
-        const payload = await response.json();
         const toList = value => Array.isArray(value) ? this._list(value, signal) : Promise.resolve([]);
         const [hero, seasonal, popular, upcoming] = await Promise.all([
             toList(payload.hero), toList(payload.seasonal),
@@ -6149,7 +6183,7 @@ async function oaSettingsClearCatalogCache() {
     try {
         for (let i=localStorage.length-1;i>=0;i--) {
             const key = localStorage.key(i);
-            if (key && key.startsWith('onika:api-cache:posters-v2:')) { localStorage.removeItem(key); removed++; }
+            if (key && (key.startsWith('onika:api-cache:posters-v2:') || key.startsWith('onika:api-cache:v3:'))) { localStorage.removeItem(key); removed++; }
         }
         for (let i=sessionStorage.length-1;i>=0;i--) {
             const key = sessionStorage.key(i);
