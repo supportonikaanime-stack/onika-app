@@ -4361,6 +4361,46 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 }
 </style>
 
+    <style id="oa-auth-glass-redesign">
+        .auth-screen{isolation:isolate;padding:clamp(14px,3vw,34px);overflow-y:auto;background:radial-gradient(ellipse at 18% 18%,rgba(124,58,237,.25),transparent 38%),radial-gradient(ellipse at 84% 78%,rgba(192,75,255,.16),transparent 42%),linear-gradient(135deg,rgba(7,6,18,.94),rgba(12,8,27,.97));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+        .auth-screen::before,.auth-screen::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+        .auth-screen::before{width:42vw;height:42vw;min-width:260px;min-height:260px;top:-18vw;left:-12vw;background:radial-gradient(circle,rgba(164,91,255,.17),transparent 68%)}
+        .auth-screen::after{width:48vw;height:48vw;min-width:300px;min-height:300px;right:-20vw;bottom:-24vw;background:radial-gradient(circle,rgba(92,54,190,.18),transparent 68%)}
+        .auth-box{position:relative;width:min(100%,440px);max-width:440px;max-height:min(92dvh,850px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(24px,5vw,36px);border:1px solid rgba(204,166,255,.38);border-radius:26px;background:linear-gradient(145deg,rgba(30,22,51,.88),rgba(15,12,30,.94));box-shadow:0 28px 90px rgba(0,0,0,.58),0 0 42px rgba(143,77,255,.14),inset 0 1px rgba(255,255,255,.09);-webkit-backdrop-filter:blur(24px) saturate(135%);backdrop-filter:blur(24px) saturate(135%);animation:oaAuthGlassIn .42s cubic-bezier(.2,.8,.2,1) both}
+        @keyframes oaAuthGlassIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+        .auth-close{position:absolute;top:15px;right:17px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.055);color:#c9bddc;font-size:26px;line-height:1;cursor:pointer;transition:background .2s,color .2s}
+        .auth-close:hover{background:rgba(190,117,255,.18);color:#fff}
+        .auth-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 25px}
+        .auth-brand img{width:48px;height:48px;object-fit:cover;border-radius:14px;box-shadow:0 0 24px rgba(171,93,255,.38)}
+        .auth-logo{margin:0;text-align:left;font-size:clamp(25px,6vw,30px);line-height:1.05;letter-spacing:-1.2px;font-weight:900;color:#f8f3ff;background:none;-webkit-text-fill-color:initial}
+        .auth-logo span{color:#c16bff}
+        .auth-tagline{margin-top:5px;color:#a99bbd;font-size:10px;font-weight:800;letter-spacing:2px}
+        .auth-prompt{margin:-8px 0 14px;color:#e5d7ff;font-size:13px}
+        .auth-tabs{gap:4px;padding:4px;margin:0 0 22px;border:1px solid rgba(198,166,255,.13);border-radius:14px;background:rgba(8,7,19,.52)}
+        .auth-tab{min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:11px;color:#a99dbb;font-size:14px;transition:background .22s,color .22s,box-shadow .22s}
+        button.auth-tab.active{background:linear-gradient(110deg,#9b35df,#6826c7);color:#fff;box-shadow:0 5px 20px rgba(145,52,224,.35),inset 0 1px rgba(255,255,255,.2)}
+        .auth-intro{text-align:center;margin:0 0 20px}
+        .auth-intro h2{margin:0 0 7px;color:#fbf8ff;font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-.4px}
+        .auth-intro p{max-width:330px;margin:0 auto;color:#b9adc9;font-size:13px;line-height:1.55}
+        .auth-form{display:block}
+        .auth-field{display:block;margin:0 0 13px}
+        .auth-field>span{display:block;margin:0 0 7px 3px;color:#c9bddb;font-size:12px;font-weight:700;letter-spacing:.2px}
+        .auth-input{display:block;width:100%;height:51px;margin:0;padding:0 15px;border:1px solid rgba(196,169,235,.24);border-radius:13px;background:rgba(10,8,23,.57);color:#fff;font-size:14px;box-shadow:inset 0 1px 5px rgba(0,0,0,.16);transition:border-color .2s,box-shadow .2s,background .2s}
+        .auth-input::placeholder{color:#81768f}
+        .auth-input:focus{border-color:#b56aff;background:rgba(20,13,39,.8);box-shadow:0 0 0 3px rgba(169,91,255,.13),0 0 20px rgba(154,75,255,.12)}
+        .auth-btn{min-height:53px;margin-top:8px;padding:13px 18px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:linear-gradient(105deg,#c04de9 0%,#8d35df 48%,#6528c6 100%);box-shadow:0 9px 24px rgba(129,45,205,.3),inset 0 1px rgba(255,255,255,.25);font-size:15px;letter-spacing:.1px;transition:transform .18s,filter .18s,box-shadow .18s}
+        .auth-btn:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 11px 28px rgba(151,57,224,.4),inset 0 1px rgba(255,255,255,.3)}
+        .auth-btn:active:not(:disabled){transform:scale(.985)}
+        .auth-btn:focus-visible,.auth-tab:focus-visible,.auth-close:focus-visible,.auth-link:focus-visible,.auth-guest:focus-visible{outline:2px solid #d6a5ff;outline-offset:3px}
+        .auth-error{padding:11px 13px;border:1px solid rgba(255,93,137,.38);border-radius:12px;background:rgba(111,24,57,.22);color:#ff9ab6;line-height:1.45}
+        .auth-footer{margin-top:17px;color:#a99dbb;font-size:12px}
+        .auth-link{padding:0;border:0;background:none;color:#d18aff;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+        .auth-guest{width:100%;min-height:42px;margin-top:19px;border:1px solid rgba(198,166,255,.16);border-radius:12px;background:rgba(255,255,255,.035);color:#a99dbb;font-size:12px;transition:background .2s,color .2s}
+        .auth-guest:hover{background:rgba(184,115,255,.1);color:#eee2ff}
+        @media(max-width:520px){.auth-screen{align-items:center;padding:12px}.auth-box{max-height:calc(100dvh - 24px);padding:24px 19px;border-radius:22px}.auth-brand{margin-bottom:20px}.auth-intro h2{font-size:21px}.auth-input{height:49px}}
+        @media(max-height:680px){.auth-screen{align-items:flex-start}.auth-box{margin:auto 0;max-height:calc(100dvh - 24px);padding-top:20px;padding-bottom:20px}.auth-brand{margin-bottom:15px}.auth-intro{margin-bottom:13px}.auth-tabs{margin-bottom:15px}.auth-field{margin-bottom:9px}.auth-guest{margin-top:12px}}
+        @media(prefers-reduced-motion:reduce){.auth-box{animation:none}.auth-tab,.auth-input,.auth-btn,.auth-guest{transition:none}}
+    </style>
 </head>
 <body>
 
@@ -4432,35 +4472,40 @@ body.oa-detail-lightbox-open { overflow:hidden; }
 
     <div class="auth-screen" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authTitle">
         <div class="auth-box">
-            <div class="auth-logo" id="authTitle">OnikaAnime</div>
-            <p class="auth-prompt" id="authPrompt"></p>
-            <div class="auth-tabs">
-                <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Вход</button>
-                <button type="button" class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Регистрация</button>
+            <button type="button" class="auth-close" onclick="hideAuthScreen()" aria-label="Закрыть окно авторизации">×</button>
+            <div class="auth-brand">
+                <img src="./onika-logo.webp" alt="" width="48" height="48">
+                <div><div class="auth-logo" id="authTitle">Onika<span>Anime</span></div><div class="auth-tagline">ТВОЙ МИР АНИМЕ</div></div>
             </div>
-            <div class="auth-error" id="authError"></div>
+            <p class="auth-prompt" id="authPrompt"></p>
+            <div class="auth-tabs" role="tablist" aria-label="Авторизация">
+                <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true" aria-controls="form-login" onclick="switchAuthTab('login')">Вход</button>
+                <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false" aria-controls="form-register" onclick="switchAuthTab('register')">Регистрация</button>
+            </div>
+            <div class="auth-intro" id="authIntro"><h2>С возвращением!</h2><p>Продолжай смотреть, сохраняй прогресс и управляй списками.</p></div>
+            <div class="auth-error" id="authError" role="alert" aria-live="polite"></div>
             <div id="authCaptchaContainer" style="display:flex;justify-content:center;margin:14px 0;" aria-label="Проверка безопасности"></div>
             
-            <div id="form-login">
-                <input type="email" id="login-email" class="auth-input" placeholder="Почта (Email)" autocomplete="email">
-                <input type="password" id="login-password" class="auth-input" placeholder="Пароль" autocomplete="current-password">
+            <div id="form-login" class="auth-form">
+                <label class="auth-field"><span>Электронная почта</span><input type="email" id="login-email" class="auth-input" placeholder="name@example.com" autocomplete="email"></label>
+                <label class="auth-field"><span>Пароль</span><input type="password" id="login-password" class="auth-input" placeholder="Введите пароль" autocomplete="current-password"></label>
                 <button class="auth-btn" id="login-btn" onclick="handleLogin()">Войти</button>
-                <div class="auth-footer">Нет аккаунта? <span class="auth-link" onclick="switchAuthTab('register')">Зарегистрироваться</span></div>
+                <div class="auth-footer">Нет аккаунта? <button type="button" class="auth-link" onclick="switchAuthTab('register')">Зарегистрироваться</button></div>
             </div>
             
-            <div id="form-register" style="display:none;">
-                <input type="email" id="reg-email" class="auth-input" placeholder="Настоящая почта (Email)" autocomplete="email">
-                <input type="text" id="reg-nickname" class="auth-input" placeholder="Никнейм (макс. 12 символов)" maxlength="12" autocomplete="username">
-                <input type="password" id="reg-password" class="auth-input" placeholder="Пароль (мин. 6 символов)" autocomplete="new-password">
-                <button class="auth-btn" id="register-btn" onclick="handleRegister()">Создать аккаунт</button>
-                <div class="auth-footer">Уже есть аккаунт? <span class="auth-link" onclick="switchAuthTab('login')">Войти</span></div>
+            <div id="form-register" class="auth-form" style="display:none;">
+                <label class="auth-field"><span>Электронная почта</span><input type="email" id="reg-email" class="auth-input" placeholder="name@example.com" autocomplete="email"></label>
+                <label class="auth-field"><span>Никнейм</span><input type="text" id="reg-nickname" class="auth-input" placeholder="От 3 до 12 символов" maxlength="12" autocomplete="username"></label>
+                <label class="auth-field"><span>Пароль</span><input type="password" id="reg-password" class="auth-input" placeholder="Не менее 6 символов" autocomplete="new-password"></label>
+                <button class="auth-btn" id="register-btn" onclick="handleRegister()">Зарегистрироваться</button>
+                <div class="auth-footer">Уже есть аккаунт? <button type="button" class="auth-link" onclick="switchAuthTab('login')">Войти</button></div>
             </div>
 
-            <div id="form-verify" style="display:none;">
-                <p style="text-align: center; color: #ccc; margin-bottom: 20px; font-size: 14px;">Мы отправили код на вашу почту. Введите его ниже:</p>
-                <input type="text" id="verify-code" class="auth-input" placeholder="8-значный код" maxlength="8" inputmode="numeric" onkeypress="if(event.key === 'Enter') handleVerifyCode()">
+            <div id="form-verify" class="auth-form" style="display:none;">
+                <div class="auth-intro"><h2>Проверь почту</h2><p>Мы отправили код подтверждения. Введи его ниже.</p></div>
+                <label class="auth-field"><span>Код подтверждения</span><input type="text" id="verify-code" class="auth-input" placeholder="8-значный код" maxlength="8" inputmode="numeric" autocomplete="one-time-code" onkeypress="if(event.key === 'Enter') handleVerifyCode()"></label>
                 <button class="auth-btn" id="verify-btn" onclick="handleVerifyCode()">Подтвердить</button>
-                <div class="auth-footer"><span class="auth-link" onclick="switchAuthTab('login')">Назад ко входу</span></div>
+                <div class="auth-footer"><button type="button" class="auth-link" onclick="switchAuthTab('login')">Назад ко входу</button></div>
             </div>
             <button type="button" class="auth-guest" onclick="hideAuthScreen()">Продолжить без входа</button>
         </div>
