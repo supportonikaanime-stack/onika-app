@@ -5363,16 +5363,53 @@ function mountOaPlayer(stage, streams, ordinal, episode, autoplay, resumeRow) {
         }
         announce('Включён горизонтальный режим плеера');
     }
-    async function pictureInPicture() {
-        try {
-            if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
-            else if (document.pictureInPictureEnabled && video.requestPictureInPicture) await video.requestPictureInPicture();
-            else if (video.webkitSupportsPresentationMode?.('picture-in-picture')) video.webkitSetPresentationMode(video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture');
-            else return;
-            toggleMenu(false);
-        } catch (_) { announce('PiP недоступен'); }
+    let pipTransition = false;
+    function syncPictureInPicture() {
+        const active = document.pictureInPictureElement === video || video.webkitPresentationMode === 'picture-in-picture';
+        control('pip').setAttribute('aria-pressed',String(active));
+        control('pip').setAttribute('aria-label',active ? 'Выйти из режима картинки в картинке' : 'Картинка в картинке');
+        stage.classList.toggle('oa-pip-active',active);
     }
-    control('pip').hidden = !(document.pictureInPictureEnabled && video.requestPictureInPicture) && !video.webkitSetPresentationMode;
+    async function pictureInPicture() {
+        if (pipTransition || disposed) return;
+        pipTransition = true;
+        control('pip').disabled = true;
+        try {
+            if (document.pictureInPictureElement === video) {
+                await document.exitPictureInPicture();
+            } else if (document.pictureInPictureEnabled && typeof video.requestPictureInPicture === 'function') {
+                if (video.readyState < 1 || video.disablePictureInPicture) {
+                    announce('Картинка в картинке сейчас недоступна');
+                    return;
+                }
+                await video.requestPictureInPicture();
+            } else if (video.webkitSupportsPresentationMode?.('picture-in-picture')) {
+                const next = video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture';
+                video.webkitSetPresentationMode(next);
+            } else {
+                announce('Браузер не поддерживает PiP');
+                return;
+            }
+            toggleMenu(false);
+            syncPictureInPicture();
+        } catch (error) {
+            console.warn('OnikaPlayer PiP:',error?.name || 'Error',error?.message || '');
+            announce(error?.name === 'NotAllowedError'
+                ? 'Браузер не разрешил включить PiP'
+                : 'Не удалось переключить PiP');
+        } finally {
+            pipTransition = false;
+            control('pip').disabled = false;
+            syncPictureInPicture();
+        }
+    }
+    control('pip').hidden = !(document.pictureInPictureEnabled && typeof video.requestPictureInPicture === 'function') && !video.webkitSetPresentationMode;
+    for (const eventName of ['enterpictureinpicture','leavepictureinpicture']) {
+        on(video,eventName,syncPictureInPicture);
+    }
+    on(document,'leavepictureinpicture',syncPictureInPicture);
+    on(video,'webkitpresentationmodechanged',syncPictureInPicture);
+    syncPictureInPicture();
     const mediaHandlers = { play, pause:() => video.pause(), seekbackward:event => seek(video.currentTime-(event.seekOffset || 10)), seekforward:event => seek(video.currentTime+(event.seekOffset || 10)), seekto:event => seek(event.seekTime), previoustrack:() => goEpisode(-1), nexttrack:() => goEpisode(1) };
     function mediaSession(state) {
         if (!navigator.mediaSession) return;
