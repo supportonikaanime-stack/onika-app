@@ -7069,6 +7069,149 @@ body.oa-modal-open{overflow:hidden}
         rgba(8,8,14,.97) 100%) !important;
   }
 }
+
+/* OnikaPlayer mobile visual refresh: quieter glass, smaller controls, same actions. */
+@media (max-width:900px) and (orientation:portrait) {
+    #screen-watch .oa-player-heading {
+        padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 48px;
+        background:linear-gradient(180deg,rgba(0,0,0,.68),rgba(0,0,0,.22) 70%,transparent);
+        gap:8px;
+    }
+    #screen-watch .oa-title-block {
+        max-width:calc(100% - 48px);
+        padding:7px 10px;
+        border-radius:12px;
+        border-color:rgba(255,255,255,.11);
+        background:rgba(15,14,20,.58);
+        box-shadow:0 4px 18px rgba(0,0,0,.18);
+        backdrop-filter:blur(12px);
+        -webkit-backdrop-filter:blur(12px);
+    }
+    #watch-title { font-size:clamp(14px,4vw,17px); line-height:1.18; }
+    #screen-watch .oa-meta { margin-top:5px; gap:6px; font-size:11px; }
+    #screen-watch .oa-voice {
+        padding:3px 7px;
+        border:1px solid rgba(201,184,255,.22);
+        border-radius:7px;
+        background:rgba(103,78,160,.68);
+        box-shadow:none;
+        font-size:10px;
+    }
+    #watch-episode-label { color:rgba(245,241,255,.78); }
+    #screen-watch .oa-player-heading > [data-control=back] {
+        --control:36px;
+        width:36px;
+        border-color:rgba(255,255,255,.14);
+        background:rgba(14,14,18,.5);
+        box-shadow:none;
+        backdrop-filter:blur(10px);
+        -webkit-backdrop-filter:blur(10px);
+    }
+    #screen-watch .oa-transport { gap:clamp(17px,5vw,25px); }
+    #screen-watch .oa-transport .oa-icon {
+        --control:40px;
+        border-color:rgba(255,255,255,.13);
+        background:rgba(12,12,16,.48);
+        box-shadow:0 3px 12px rgba(0,0,0,.2);
+    }
+    #screen-watch .oa-transport .oa-play {
+        --control:58px;
+        border:1px solid rgba(220,207,255,.3);
+        background:rgba(91,70,139,.72);
+        box-shadow:0 5px 18px rgba(0,0,0,.24);
+    }
+    #screen-watch .oa-transport .oa-icon svg { width:20px; height:20px; }
+    #screen-watch .oa-transport .oa-play svg { width:25px; height:25px; }
+    #screen-watch .oa-transport small { font-size:9px; }
+    #screen-watch .oa-controls {
+        padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 9px);
+        background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.55) 58%,transparent);
+    }
+    #screen-watch .oa-slider-row { margin:0 4px 4px; }
+    #screen-watch .oa-seek { height:19px; }
+    #screen-watch .oa-seek::-webkit-slider-runnable-track,
+    #screen-watch .oa-seek::-moz-range-track { height:3px; }
+    #screen-watch .oa-seek::-webkit-slider-thumb {
+        width:10px; height:10px;
+        margin-top:-3.5px;
+        box-shadow:0 0 0 3px rgba(177,151,232,.2);
+    }
+    #screen-watch .oa-seek::-moz-range-thumb { width:10px; height:10px; }
+    #screen-watch .oa-control-row {
+        gap:4px;
+        padding:5px 7px;
+        border:1px solid rgba(255,255,255,.1);
+        border-radius:13px;
+        background:rgba(13,13,17,.62);
+        box-shadow:0 5px 18px rgba(0,0,0,.2);
+        backdrop-filter:blur(14px);
+        -webkit-backdrop-filter:blur(14px);
+    }
+    #screen-watch .oa-control-row .oa-icon {
+        --control:34px;
+        width:34px;
+        border-color:transparent;
+        background:transparent;
+        box-shadow:none;
+    }
+    #screen-watch .oa-control-row .oa-icon svg { width:18px; height:18px; }
+    #screen-watch .oa-clock {
+        min-width:78px;
+        font-size:11px;
+        font-weight:600;
+        color:rgba(255,255,255,.82);
+    }
+    #screen-watch .oa-badge {
+        top:-2px; right:-3px;
+        min-width:1.35em;
+        padding:.1em .25em;
+        font-size:8px;
+        border:0;
+        box-shadow:none;
+    }
+    #screen-watch .oa-stage .oa-panel {
+        bottom:calc(86px + env(safe-area-inset-bottom,0px));
+        border-color:rgba(255,255,255,.12);
+        border-radius:15px;
+        background:rgba(18,18,22,.94);
+        box-shadow:0 12px 36px rgba(0,0,0,.45);
+    }
+    #screen-watch .oa-skip { bottom:112px; }
+}
+@media (max-width:900px) and (orientation:landscape) {
+    #screen-watch .oa-player-heading {
+        padding:10px 14px 38px;
+        background:linear-gradient(180deg,rgba(0,0,0,.62),transparent);
+    }
+    #screen-watch .oa-title-block {
+        padding:6px 10px;
+        border-radius:11px;
+        background:rgba(14,13,18,.55);
+        box-shadow:none;
+    }
+    #watch-title { font-size:clamp(13px,3.2cqh,20px); }
+    #screen-watch .oa-meta { margin-top:4px; font-size:clamp(10px,2.4cqh,14px); }
+    #screen-watch .oa-voice { box-shadow:none; }
+    #screen-watch .oa-transport { gap:clamp(14px,2.8cqw,34px); }
+    #screen-watch .oa-transport .oa-icon { --control:clamp(38px,8cqh,54px); }
+    #screen-watch .oa-transport .oa-play { --control:clamp(54px,12cqh,78px); }
+    #screen-watch .oa-controls {
+        padding:clamp(12px,3.5cqh,25px) 14px 10px;
+        background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.42) 58%,transparent);
+    }
+    #screen-watch .oa-control-row {
+        padding:5px 8px;
+        border-radius:13px;
+        background:rgba(13,13,17,.55);
+        box-shadow:none;
+    }
+    #screen-watch .oa-control-row .oa-icon { --control:clamp(34px,6.8cqh,46px); }
+    #screen-watch .oa-clock { font-size:clamp(11px,2.7cqh,16px); }
+    #screen-watch .oa-slider-row { margin-bottom:3px; }
+    #screen-watch .oa-seek { height:18px; }
+    #screen-watch .oa-stage .oa-panel { border-radius:14px; }
+}
+
 </style>
 </body>
 </html>
