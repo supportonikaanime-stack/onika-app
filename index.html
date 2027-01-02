@@ -7270,6 +7270,92 @@ body.oa-modal-open{overflow:hidden}
     }
 }
 
+
+/* Compact menus in portrait inline mode only. Fullscreen landscape keeps its current sizing. */
+@media (orientation:portrait) and (max-width:900px) {
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-panel {
+        right:12px !important;
+        bottom:calc(94px + env(safe-area-inset-bottom,0px)) !important;
+        width:min(248px,calc(100% - 24px)) !important;
+        max-height: min(46%, 340px) !important;
+        padding:11px !important;
+        border-radius:14px !important;
+        font-size:13px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-panel h2 {
+        margin:0 0 8px !important;
+        font-size:15px !important;
+        line-height:1.2 !important;
+        letter-spacing:0 !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-drawer-list {
+        grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+        gap:6px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-drawer-list button {
+        min-height:36px !important;
+        padding:4px 2px !important;
+        border-radius:9px !important;
+        font-size:13px !important;
+        line-height:1.1 !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-quality-panel {
+        width:112px !important;
+        max-height: min(38%, 220px) !important;
+        padding:7px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) #watch-quality {
+        gap:2px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) #watch-quality button {
+        min-height:32px !important;
+        padding:5px 8px !important;
+        border-radius:8px !important;
+        font-size:13px !important;
+        line-height:1.1 !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-settings {
+        width:min(260px,calc(100% - 24px)) !important;
+        max-height: min(52%, 390px) !important;
+        padding:11px !important;
+        font-size:13px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-settings h2 {
+        margin:0 0 7px !important;
+        font-size:13px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-settings label {
+        gap:8px !important;
+        margin:5px 0 !important;
+        padding:3px 0 !important;
+        font-size:13px !important;
+        line-height:1.25 !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-rates {
+        gap:5px !important;
+        margin-bottom:7px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-rates button {
+        min-height:34px !important;
+        padding:4px 7px !important;
+        border-radius:8px !important;
+        font-size:12px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-settings .oa-switch-row {
+        min-height:34px !important;
+        font-size:13px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-switch {
+        width:38px !important;
+        height:22px !important;
+        min-height:22px !important;
+    }
+    #screen-watch #watch-player-container.oa-stage:not(:fullscreen) .oa-extra-settings summary {
+        padding:6px 0 2px !important;
+        font-size:12px !important;
+    }
+}
+
 </style>
 </body>
 </html>
